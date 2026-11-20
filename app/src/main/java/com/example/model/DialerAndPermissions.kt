@@ -1,0 +1,57 @@
+package com.example.model
+
+data class DialerCandidate(
+    val packageName: String,
+    val label: String,
+    val isSuggestedDefault: Boolean = false,
+    val isObservedCallSource: Boolean = false,
+    val isInstalled: Boolean = true,
+    val isVoipCallSource: Boolean = false
+)
+
+data class PermissionHealth(
+    val notificationAccessGranted: Boolean = false,
+    val dndAccessGranted: Boolean = false,
+    val postNotificationsGranted: Boolean = true,
+    val selectedDialerInstalled: Boolean = false,
+    val selectedDialerPackage: String? = null,
+    val listenerConnected: Boolean = true,
+    val unavailableTrustedPackages: Set<String> = emptySet(),
+    val batteryOptimizationIgnored: Boolean = true
+) {
+    val hasRequiredSpecialAccess: Boolean
+        get() = notificationAccessGranted && dndAccessGranted
+
+    val isFullyConfigured: Boolean
+        get() = notificationAccessGranted && dndAccessGranted &&
+            !selectedDialerPackage.isNullOrBlank() && selectedDialerInstalled
+}
+
+enum class WarningType {
+    NOTIFICATION_ACCESS_MISSING,
+    DND_ACCESS_MISSING,
+    CALL_SOURCE_MISSING,
+    CALL_SOURCE_UNAVAILABLE,
+    TEST_FAILED,
+    RINGER_CONTROL_FAILED
+}
+
+data class WarningBanner(
+    val type: WarningType,
+    val detail: String? = null
+)
+
+data class PersistedAppState(
+    val monitoringEnabled: Boolean = false,
+    val protectionState: ProtectionState = ProtectionState.SetupRequired,
+    val activeEvents: List<MissedCallEvent> = emptyList(),
+    val processedNotifications: List<ProcessedNotificationRecord> = emptyList(),
+    val emergencySession: EmergencySession? = null,
+    val cooldownEndAtMillis: Long? = null,
+    val lastErrorMessage: String? = null,
+    val lastTestFailedReason: String? = null,
+    val observedCandidatePackages: Set<String> = emptySet(),
+    val lastLoggedMissingHealthSignature: String? = null,
+    val lastLoggedCooldownBlockedAtMillis: Long? = null,
+    val lastLoggedExpiredCleanupAtMillis: Long? = null
+)

@@ -1,0 +1,282 @@
+<resources>
+    <string name="app_name">Urgent Call</string>
+    <string name="app_tagline">Nu rata niciodată un apel repetat urgent.</string>
+    <string name="notification_listener_label">Detector Urgent Call</string>
+
+    <!-- Navigation & Top Bar -->
+    <string name="cd_history_action">Deschide istoricul activității</string>
+    <string name="cd_settings_action">Deschide setările</string>
+    <string name="cd_back_action">Înapoi</string>
+    <string name="cd_setup_action">Deschide configurarea</string>
+    <string name="cd_status_icon">Pictogramă stare protecție</string>
+    <string name="cd_expand_details">Comută detaliile de diagnosticare</string>
+    <string name="cd_clear_search">Șterge căutarea</string>
+
+    <!-- Main Statuses -->
+    <string name="status_ready">Pregătit</string>
+    <string name="status_protection_off">Protecție oprită</string>
+    <string name="status_setup_required">Necesită configurare</string>
+    <string name="status_calls_detected">%1$d din %2$d apeluri detectate</string>
+    <string name="status_emergency_starting">Se pornește soneria de urgență</string>
+    <string name="status_emergency_ringing">Sonerie de urgență activă</string>
+    <string name="status_restoring">Se restabilește modul anterior</string>
+    <string name="status_cooldown">Pauză de răcire</string>
+    <string name="status_error">Eroare ce necesită atenție</string>
+
+    <!-- Main Screen Labels -->
+    <string name="protection_switch_label">Protecție</string>
+    <string name="protection_switch_active">Monitorizare apeluri pierdute</string>
+    <string name="protection_switch_paused">Monitorizare întreruptă</string>
+    <string name="configured_rule_label">Regulă activă</string>
+    <string name="configured_rule_format">%1$d apeluri pierdute în %2$d minute</string>
+    <string name="resulting_action_until_manual">Soneria pornește până la oprirea manuală</string>
+    <string name="resulting_action_timed">Soneria pornește până la %1$d minute</string>
+    <string name="finish_setup_button">Finalizează configurarea</string>
+
+    <!-- Progress Card -->
+    <string name="progress_card_title">Fereastră apeluri pierdute</string>
+    <string name="progress_waiting">Se așteaptă apeluri pierdute repetate</string>
+    <string name="progress_count_format">%1$d din %2$d apeluri pierdute</string>
+    <string name="progress_last_event_time">Ultimul eveniment acceptat: %1$s</string>
+    <string name="progress_expires_at">Fereastra expiră: %1$s</string>
+    <string name="progress_current_mode">Mod curent telefon: %1$s</string>
+    <string name="progress_normal_mode_hint">Telefonul este în modul Normal. Comută pe Silențios sau Vibrații pentru a arma protecția apelurilor urgente.</string>
+    <string name="progress_trusted_source">Sursă de apel de încredere: %1$s</string>
+    <string name="progress_trusted_sources">Surse de apel de încredere: %1$s</string>
+    <string name="progress_no_source">Neselectată</string>
+    <string name="reset_progress_button">Resetează progresul</string>
+
+    <!-- Emergency Card -->
+    <string name="emergency_card_title">Sonerie de urgență activă</string>
+    <string name="emergency_countdown_format">Se încheie automat în %1$s</string>
+    <string name="emergency_until_manual_note">Rămâne activă până la oprirea manuală</string>
+    <string name="emergency_previous_mode">Mod anterior: %1$s</string>
+    <string name="emergency_current_mode">Mod curent: %1$s</string>
+    <string name="end_emergency_button">Încheie modul de urgență</string>
+
+    <!-- Cooldown Card -->
+    <string name="cooldown_card_title">Pauză activă</string>
+    <string name="cooldown_remaining_format">Timp rămas: %1$s</string>
+    <string name="cooldown_resumes_at">Se reia automat la %1$s</string>
+    <string name="cooldown_explanation">Soneria automată este întreruptă temporar după restabilirea modului silențios, astfel încât apelurile repetate să nu o declanșeze din nou imediat.</string>
+    <string name="end_cooldown_early_button">Încheie pauza mai devreme</string>
+    <string name="end_cooldown_dialog_title">Închei pauza mai devreme?</string>
+    <string name="end_cooldown_dialog_body">Încheierea timpurie a pauzei reia imediat soneria automată dacă sosesc apeluri pierdute repetate. Continui?</string>
+    <string name="dialog_confirm">Confirmă</string>
+    <string name="dialog_cancel">Anulează</string>
+
+    <!-- Warnings -->
+    <string name="warning_notification_access_title">Lipsește accesul la notificări</string>
+    <string name="warning_notification_access_body">Urgent Call nu poate detecta notificările de apeluri pierdute până când Accesul la notificări nu este activat.</string>
+    <string name="warning_restricted_toggle_prompt">Comutatorul este gri sau blocat? (Android 13+)</string>
+    <string name="warning_restricted_title">Deblochează setările restricționate (pentru APK-uri descărcate)</string>
+    <string name="warning_restricted_steps">1. Atinge Deschide informații aplicație mai jos.\n2. Atinge meniul ⋮ (sus-dreapta) și alege Permite setările restricționate.\n3. Revino aici și atinge Remediază pentru a activa accesul la notificări.</string>
+    <string name="open_app_info_button">Deschide informații aplicație</string>
+    <string name="warning_dnd_access_title">Lipsește accesul Nu deranjați / sonerie</string>
+    <string name="warning_dnd_access_body">Urgent Call are nevoie de acces Nu deranjați pentru a comuta modul Silențios sau Vibrații pe Normal.</string>
+    <string name="warning_call_source_missing_title">Lipsește sursa de apel de încredere</string>
+    <string name="warning_call_source_missing_body">Alege aplicația Telefon astfel încât notificările neasociate să nu fie numărate niciodată.</string>
+    <string name="warning_call_source_unavailable_title">Sursa de apel necesită atenție</string>
+    <string name="warning_call_source_unavailable_body">Aplicația de telefon selectată (%1$s) a fost eliminată sau dezactivată. Selectează o nouă sursă de apel.</string>
+    <string name="warning_test_failed_title">Testul de protecție necesită atenție</string>
+    <string name="warning_ringer_failed_title">Controlul soneriei a eșuat</string>
+    <string name="fix_button">Remediază</string>
+    <string name="select_source_button">Selectează sursa</string>
+    <string name="retry_test_button">Rulează testul</string>
+    <string name="dismiss_button">Ignoră</string>
+
+    <!-- Ringer Mode Labels -->
+    <string name="ringer_mode_silent">Silențios</string>
+    <string name="ringer_mode_vibrate">Vibrații</string>
+    <string name="ringer_mode_normal">Normal</string>
+    <string name="ringer_mode_unknown">Necunoscut</string>
+
+    <!-- Setup Flow -->
+    <string name="quick_setup_card_title">Configurare rapidă ghidată</string>
+    <string name="quick_setup_card_progress">%1$d din 3 elemente esențiale gata</string>
+    <string name="quick_setup_item_notifications">Acces la notificări</string>
+    <string name="quick_setup_item_dnd">Acces Nu deranjați / Sonerie</string>
+    <string name="quick_setup_item_dialer">Sursă de apel de încredere</string>
+    <string name="setup_title">Configurare Urgent Call</string>
+    <string name="setup_step_indicator">Pasul %1$d din %2$d</string>
+    <string name="setup_nav_step1">1. Alerte</string>
+    <string name="setup_nav_step2">2. Sonerie</string>
+    <string name="setup_nav_step3">3. Telefon</string>
+    <string name="setup_nav_step4">4. Test</string>
+    <string name="setup_nav_step5">5. Final</string>
+    <string name="setup_step1_title">Permite detectarea apelurilor</string>
+    <string name="setup_step1_body">Urgent Call are nevoie de acces la notificări pentru a recunoaște apelurile pierdute din aplicația Telefon. Conținutul notificărilor rămâne pe acest dispozitiv.</string>
+    <string name="setup_step1_button">Deschide accesul la notificări</string>
+    <string name="setup_step1_granted_note">Accesul la notificări este activat. Atinge Continuă pentru pasul următor.</string>
+    <string name="setup_step2_title">Permite soneria de urgență</string>
+    <string name="setup_step2_body">Acest acces îi permite aplicației Urgent Call să schimbe temporar modul Silențios sau Vibrații în Normal după apeluri pierdute repetate.</string>
+    <string name="setup_step2_button">Deschide accesul Nu deranjați</string>
+    <string name="setup_step2_granted_note">Accesul Nu deranjați este activat. Urgent Call poate porni soneria când este necesar.</string>
+    <string name="setup_step3_title">Alege sursele de apel</string>
+    <string name="setup_step3_body">Selectează aplicația Telefon, WhatsApp sau ambele. Vor fi numărate doar apelurile pierdute din sursele selectate.</string>
+    <string name="setup_step3_suggested_badge">Sugerat</string>
+    <string name="setup_step3_observed_badge">Aplicație de apel detectată</string>
+    <string name="setup_step3_voip_badge">Apeluri audio și video</string>
+    <string name="setup_step3_quick_pick">Folosește sugerat: %1$s</string>
+    <string name="setup_step3_also_add_whatsapp">Adaugă și %1$s</string>
+    <string name="setup_step3_selected_banner">Surse de apel selectate: %1$s</string>
+    <string name="setup_step3_no_dialers">Nicio aplicație de apel nu a fost detectată automat. Reîmprospătează după instalarea unei aplicații de telefon sau WhatsApp.</string>
+    <string name="setup_step3_refresh">Reîmprospătează aplicațiile</string>
+    <string name="setup_step4_title">Testează protecția</string>
+    <string name="setup_step4_body">Rulează un test sigur de 10 secunde pentru a verifica dacă Urgent Call poate comuta pe Normal și restabili curat modul anterior.</string>
+    <string name="setup_step4_dnd_required_note">Accesul Nu deranjați lipsește încă. Activează-l mai întâi ca testul de 10 secunde să poată schimba soneria.</string>
+    <string name="setup_step4_passed_note">Testul de protecție a reușit! Dispozitivul tău acceptă soneria automată și restabilirea.</string>
+    <string name="setup_step4_skip">Sari peste test momentan</string>
+    <string name="setup_step5_title">Activează protecția</string>
+    <string name="setup_step5_summary_timed">După %1$d apeluri pierdute în %2$d minute, soneria va fi activată până la %3$d minute.</string>
+    <string name="setup_step5_summary_manual">După %1$d apeluri pierdute în %2$d minute, soneria va rămâne activată până când o oprești manual.</string>
+    <string name="setup_step5_checklist_title">Listă de verificare</string>
+    <string name="setup_step5_all_ready">Toate permisiunile necesare și sursa de apel sunt pregătite.</string>
+    <string name="setup_step5_tap_to_fix">Remediază acum</string>
+    <string name="setup_step5_notification_note">Notificările de stare (opțional) permit Urgent Call să afișeze o alertă și butonul Încheie modul de urgență cât timp sună.</string>
+    <string name="setup_step5_allow_notifications">Permite notificările de stare</string>
+    <string name="setup_step5_notifications_granted">Notificări de stare permise</string>
+    <string name="setup_step5_notifications_denied">Notificări de stare oprite (detectarea apelurilor funcționează în continuare)</string>
+    <string name="setup_step5_enable_button">Activează protecția</string>
+    <string name="setup_granted_badge">Acordat</string>
+    <string name="setup_missing_badge">Necesar</string>
+    <string name="setup_next_button">Continuă</string>
+    <string name="setup_back_button">Înapoi</string>
+
+    <!-- Settings Screen -->
+    <string name="settings_title">Setări</string>
+    <string name="settings_section_rule">Regulă de urgență</string>
+    <string name="settings_missed_calls_title">Apeluri pierdute necesare</string>
+    <string name="settings_missed_calls_value">%1$d apeluri</string>
+    <string name="settings_window_title">Fereastră de detectare</string>
+    <string name="settings_minutes_value">%1$d minute</string>
+    <string name="settings_duration_title">Durată sonerie de urgență</string>
+    <string name="settings_duration_manual">Până la oprirea manuală</string>
+    <string name="settings_cooldown_title">Durată pauză</string>
+    <string name="settings_cooldown_off">Oprit (Fără pauză)</string>
+    <string name="settings_restore_title">Restabilește modul anterior</string>
+    <string name="settings_restore_subtitle">Revino în siguranță la Silențios sau Vibrații după soneria de urgență, dacă nu ai schimbat manual</string>
+    <string name="settings_section_source_and_test">Sursă apel &amp; verificare</string>
+    <string name="settings_call_source_title">Surse de apel</string>
+    <string name="settings_call_source_none">Nicio sursă de apel de încredere selectată</string>
+    <string name="settings_test_protection_title">Testează protecția</string>
+    <string name="settings_test_protection_subtitle">Verifică accesul DND, activarea modului Normal și restabilirea sigură</string>
+    <string name="settings_section_history">Istoric și păstrare</string>
+    <string name="settings_retention_title">Păstrare istoric</string>
+    <string name="settings_retention_days">%1$d zile</string>
+    <string name="settings_retention_year">1 an</string>
+    <string name="settings_retention_forever">Permanent</string>
+    <string name="settings_section_privacy">Confidențialitate</string>
+    <string name="privacy_statement">Toată detectarea apelurilor și istoricul activității rămân pe acest dispozitiv. Urgent Call nu încarcă informații despre notificări sau apeluri.</string>
+    <string name="privacy_details">Urgent Call nu solicită acces la internet, contacte, jurnal de apeluri, starea telefonului sau locație. Nu se stochează numere de telefon, nume sau texte din notificări.</string>
+    <string name="settings_rerun_setup">Redeschide configurarea ghidată</string>
+    <string name="settings_section_language">Limbă</string>
+    <string name="settings_language_title">Limba aplicației</string>
+    <string name="settings_language_system">Urmează limba sistemului</string>
+    <string name="settings_version_format">Versiunea %1$s (Build %2$d)</string>
+
+    <!-- Test Protection Screen -->
+    <string name="test_title">Testează protecția</string>
+    <string name="test_explanation_title">Verificare sigură a soneriei de 10 secunde</string>
+    <string name="test_explanation_body">Acest test verifică accesul Nu deranjați, comută telefonul în modul Normal timp de 10 secunde, confirmă schimbarea și restabilește în siguranță modul inițial. Nu modifică progresul apelurilor pierdute și nu pornește o pauză. Dacă schimbi manual soneria în timpul testului, restabilirea nu va suprascrie alegerea ta.</string>
+    <string name="test_start_button">Pornește testul de 10 secunde</string>
+    <string name="test_cancel_button">Anulează testul</string>
+    <string name="test_running_title">Test în desfășurare</string>
+    <string name="test_countdown_format">Se restabilește în %1$d secunde…</string>
+    <string name="test_original_mode_format">Mod inițial salvat: %1$s</string>
+    <string name="test_passed_title">Test reușit</string>
+    <string name="test_passed_body">Urgent Call a activat cu succes soneria Normală și a verificat restabilirea sigură.</string>
+    <string name="test_failed_title">Test eșuat</string>
+    <string name="test_confirm_title">Rulezi testul de sonerie de 10 secunde?</string>
+    <string name="test_confirm_body">Soneria telefonului va trece temporar în modul Normal timp de 10 secunde și apoi va reveni la modul anterior.</string>
+    <string name="test_confirm_action">Rulează testul</string>
+
+    <!-- History Screen -->
+    <string name="history_title">Istoric activitate</string>
+    <string name="history_search_hint">Caută mesaje, pachete, motive…</string>
+    <string name="history_empty_title">Nicio activitate înregistrată încă</string>
+    <string name="history_empty_subtitle">Evenimentele, tranzițiile de stare, notificările ignorate și modificările de setări vor apărea aici local.</string>
+    <string name="history_filter_all">Toate</string>
+    <string name="history_filter_calls">Apeluri</string>
+    <string name="history_filter_emergency">Urgență</string>
+    <string name="history_filter_permissions">Permisiuni</string>
+    <string name="history_filter_ignored">Ignorate</string>
+    <string name="history_filter_errors">Erori</string>
+    <string name="history_filter_tests">Teste</string>
+    <string name="history_filter_settings">Setări</string>
+    <string name="history_export_action">Exportă istoricul</string>
+    <string name="history_clear_action">Șterge istoricul</string>
+    <string name="history_clear_dialog_title">Ștergi istoricul activității?</string>
+    <string name="history_clear_dialog_body">Ștergi tot istoricul salvat al activității? Acțiunea este ireversibilă.</string>
+    <string name="history_clear_confirm">Șterge tot</string>
+    <string name="history_export_dialog_title">Exportă istoricul</string>
+    <string name="history_export_dialog_body">Alege un format local de export. Sunt exportate doar date de diagnostic anonimizate; fără numere de telefon, contacte sau textul notificărilor.</string>
+    <string name="history_export_csv">Exportă CSV</string>
+    <string name="history_export_json">Exportă JSON</string>
+    <string name="history_export_success">Istoricul a fost exportat cu succes</string>
+    <string name="history_export_failure">Nu s-a putut exporta istoricul: %1$s</string>
+    <string name="history_meta_category">Categorie</string>
+    <string name="history_meta_type">Tip eveniment</string>
+    <string name="history_meta_result">Rezultat</string>
+    <string name="history_meta_reason">Motiv</string>
+    <string name="history_meta_package">Pachet sursă</string>
+    <string name="history_meta_modes">Schimbare mod</string>
+    <string name="history_meta_progress">Progres</string>
+    <string name="history_meta_session">ID sesiune</string>
+    <string name="history_date_today">Astăzi</string>
+    <string name="history_date_yesterday">Ieri</string>
+    <string name="history_cat_call_detection">Detectare apel</string>
+    <string name="history_cat_emergency_mode">Mod urgență</string>
+    <string name="history_cat_ringer_change">Schimbare sonerie</string>
+    <string name="history_cat_restoration">Restabilire</string>
+    <string name="history_cat_cooldown">Pauză</string>
+    <string name="history_cat_permission">Permisiune</string>
+    <string name="history_cat_setup">Configurare</string>
+    <string name="history_cat_setting">Setare</string>
+    <string name="history_cat_test">Test</string>
+    <string name="history_cat_recovery">Recuperare</string>
+    <string name="history_cat_ignored_event">Eveniment ignorat</string>
+    <string name="history_cat_error">Eroare</string>
+    <string name="history_cat_user_action">Acțiune utilizator</string>
+    <string name="history_msg_missed_call_accepted">Apel pierdut înregistrat (%1$d)</string>
+    <string name="history_msg_threshold_reached">Pragul de apeluri pierdute a fost atins (%1$d apeluri)</string>
+    <string name="history_msg_emergency_started">Sonerie de urgență activată</string>
+    <string name="history_msg_emergency_ended">Sesiunea de sonerie de urgență s-a încheiat în siguranță</string>
+    <string name="history_msg_emergency_manual_end">Soneria de urgență a fost oprită manual</string>
+    <string name="history_msg_mode_restored">Modul anterior al soneriei a fost restabilit</string>
+    <string name="history_msg_cooldown_started">Pauză activă</string>
+    <string name="history_msg_cooldown_completed">Pauză finalizată</string>
+    <string name="history_msg_cooldown_ended_early">Pauză încheiată mai devreme de utilizator</string>
+    <string name="history_msg_cooldown_skipped_disabled">Pauză omisă (dezactivată în Setări)</string>
+    <string name="history_msg_progress_reset">Progresul apelurilor pierdute resetat manual</string>
+    <string name="history_msg_protection_enabled">Protecție activată</string>
+    <string name="history_msg_protection_disabled">Protecție oprită</string>
+    <string name="history_msg_test_started">Testul de protecție a început</string>
+    <string name="history_msg_test_passed">Testul de protecție a reușit</string>
+    <string name="history_msg_test_cancelled">Testul de protecție anulat de utilizator</string>
+    <string name="history_msg_history_cleared">Istoricul a fost șters de utilizator</string>
+
+    <!-- Local Notifications -->
+    <string name="channel_emergency_name">Sonerie de urgență</string>
+    <string name="channel_emergency_desc">Apare când Urgent Call a activat temporar soneria Normală după apeluri pierdute.</string>
+    <string name="channel_alerts_name">Configurare și avertismente</string>
+    <string name="channel_alerts_desc">Alerte importante când permisiunile sunt revocate sau controlul soneriei eșuează.</string>
+    <string name="notif_emergency_title">Urgent Call a pornit soneria după %1$d apeluri pierdute.</string>
+    <string name="notif_emergency_body_timed">Soneria Normală este activă (era %1$s). Restabilire automată la %2$s.</string>
+    <string name="notif_emergency_body_manual">Soneria Normală este activă (era %1$s). Atinge Încheie modul de urgență când ai terminat.</string>
+    <string name="notif_end_emergency_action">Încheie modul de urgență</string>
+    <string name="notif_permission_warning_title">Configurarea Urgent Call necesită atenție</string>
+    <string name="notif_permission_warning_body">Accesul necesar a fost eliminat. Deschide aplicația pentru a restabili protecția.</string>
+
+    <!-- Dialer Picker -->
+    <string name="dialer_picker_title">Selectează sursele de apel de încredere</string>
+    <string name="dialer_picker_subtitle">Alege aplicația Telefon, WhatsApp sau ambele pentru monitorizarea apelurilor pierdute.</string>
+    <string name="dialer_picker_done">Gata</string>
+
+    <!-- Battery Reliability Guidance -->
+    <string name="settings_battery_title">Acces baterie în fundal</string>
+    <string name="settings_battery_unrestricted">Nerestricționat (Recomandat)</string>
+    <string name="settings_battery_optimized">Baterie optimizată — atingeți pentru nerestricționat</string>
+    <string name="setup_step5_battery_tip">Mențineți detectarea fiabilă: setați Bateria pe Nerestricționat dacă telefonul oprește aplicațiile.</string>
+    <string name="setup_step5_battery_button">Deschide setările bateriei</string>
+</resources>

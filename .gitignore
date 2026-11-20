@@ -1,0 +1,41 @@
+# Gradle & Build outputs
+.gradle/
+.kotlin/
+**/build/
+captures/
+.externalNativeBuild/
+.cxx/
+
+# Generated APK & App Bundle artifacts
+*.apk
+*.aab
+*.ap_
+*.dex
+.build-outputs/
+
+# IDE & OS files
+*.iml
+.idea/
+.DS_Store
+Thumbs.db
+
+# Local configuration & secrets (NEVER commit)
+local.properties
+.env
+.env.*
+!.env.example
+
+# Signing keys & keystores (NEVER commit private keys)
+debug.keystore
+*.jks
+*.keystore
+*.p12
+*.pfx
+*.pem
+keystore.properties
+
+# Memory / heap dumps
+*.hprof
+
+# AI Studio container / chat media artifacts
+public/

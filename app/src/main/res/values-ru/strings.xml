@@ -1,0 +1,282 @@
+<resources>
+    <string name="app_name">Urgent Call</string>
+    <string name="app_tagline">Не пропустите срочный повторный звонок.</string>
+    <string name="notification_listener_label">Детектор срочных звонков</string>
+
+    <!-- Navigation & Top Bar -->
+    <string name="cd_history_action">Открыть историю активности</string>
+    <string name="cd_settings_action">Открыть настройки</string>
+    <string name="cd_back_action">Назад</string>
+    <string name="cd_setup_action">Открыть настройку</string>
+    <string name="cd_status_icon">Значок состояния защиты</string>
+    <string name="cd_expand_details">Показать диагностику</string>
+    <string name="cd_clear_search">Очистить поиск</string>
+
+    <!-- Main Statuses -->
+    <string name="status_ready">Готово</string>
+    <string name="status_protection_off">Защита выключена</string>
+    <string name="status_setup_required">Требуется настройка</string>
+    <string name="status_calls_detected">Обнаружено %1$d из %2$d звонков</string>
+    <string name="status_emergency_starting">Включение экстренного звонка</string>
+    <string name="status_emergency_ringing">Экстренный звонок</string>
+    <string name="status_restoring">Восстановление режима</string>
+    <string name="status_cooldown">Пауза</string>
+    <string name="status_error">Ошибка требует внимания</string>
+
+    <!-- Main Screen Labels -->
+    <string name="protection_switch_label">Защита</string>
+    <string name="protection_switch_active">Отслеживание пропущенных звонков</string>
+    <string name="protection_switch_paused">Отслеживание приостановлено</string>
+    <string name="configured_rule_label">Активное правило</string>
+    <string name="configured_rule_format">%1$d пропущенных звонков за %2$d мин.</string>
+    <string name="resulting_action_until_manual">Звук включается до ручного отключения</string>
+    <string name="resulting_action_timed">Звук включается до %1$d мин.</string>
+    <string name="finish_setup_button">Завершить настройку</string>
+
+    <!-- Progress Card -->
+    <string name="progress_card_title">Окно пропущенных звонков</string>
+    <string name="progress_waiting">Ожидание повторных пропущенных звонков</string>
+    <string name="progress_count_format">%1$d из %2$d пропущенных звонков</string>
+    <string name="progress_last_event_time">Последнее принятое событие: %1$s</string>
+    <string name="progress_expires_at">Окно истекает: %1$s</string>
+    <string name="progress_current_mode">Текущий режим телефона: %1$s</string>
+    <string name="progress_normal_mode_hint">Телефон сейчас в обычном режиме. Переключите на Без звука или Вибрацию для активации защиты.</string>
+    <string name="progress_trusted_source">Надёжный источник звонков: %1$s</string>
+    <string name="progress_trusted_sources">Надёжные источники звонков: %1$s</string>
+    <string name="progress_no_source">Не выбрано</string>
+    <string name="reset_progress_button">Сбросить прогресс</string>
+
+    <!-- Emergency Card -->
+    <string name="emergency_card_title">Экстренный звонок активен</string>
+    <string name="emergency_countdown_format">Автоматическое завершение через %1$s</string>
+    <string name="emergency_until_manual_note">Активно до ручного отключения</string>
+    <string name="emergency_previous_mode">Предыдущий режим: %1$s</string>
+    <string name="emergency_current_mode">Текущий режим: %1$s</string>
+    <string name="end_emergency_button">Завершить экстренный режим</string>
+
+    <!-- Cooldown Card -->
+    <string name="cooldown_card_title">Пауза активна</string>
+    <string name="cooldown_remaining_format">Осталось времени: %1$s</string>
+    <string name="cooldown_resumes_at">Автовозобновление в %1$s</string>
+    <string name="cooldown_explanation">Автоматическое включение звука временно приостановлено после возврата тихого режима, чтобы повторные звонки не сработали сразу снова.</string>
+    <string name="end_cooldown_early_button">Завершить паузу досрочно</string>
+    <string name="end_cooldown_dialog_title">Завершить паузу досрочно?</string>
+    <string name="end_cooldown_dialog_body">Досрочное завершение паузы сразу возобновит автоматическое включение звука при повторных пропущенных звонках. Продолжить?</string>
+    <string name="dialog_confirm">Подтвердить</string>
+    <string name="dialog_cancel">Отмена</string>
+
+    <!-- Warnings -->
+    <string name="warning_notification_access_title">Нет доступа к уведомлениям</string>
+    <string name="warning_notification_access_body">Urgent Call не может определять пропущенные звонки, пока не включён доступ к уведомлениям.</string>
+    <string name="warning_restricted_toggle_prompt">Переключатель неактивен или заблокирован? (Android 13+)</string>
+    <string name="warning_restricted_title">Разблокировать ограниченные настройки (для APK)</string>
+    <string name="warning_restricted_steps">1. Нажмите «О приложении» ниже.\n2. Нажмите меню ⋮ (справа вверху) и выберите «Разрешить ограниченные настройки».\n3. Вернитесь сюда и нажмите «Исправить», чтобы включить доступ к уведомлениям.</string>
+    <string name="open_app_info_button">О приложении</string>
+    <string name="warning_dnd_access_title">Нет доступа к режиму «Не беспокоить»</string>
+    <string name="warning_dnd_access_body">Urgent Call нужен доступ к «Не беспокоить», чтобы переключить телефон с Без звука или Вибрации на Обычный режим.</string>
+    <string name="warning_call_source_missing_title">Не выбран источник звонков</string>
+    <string name="warning_call_source_missing_body">Выберите приложение телефона, чтобы посторонние уведомления никогда не учитывались.</string>
+    <string name="warning_call_source_unavailable_title">Источник звонков требует внимания</string>
+    <string name="warning_call_source_unavailable_body">Выбранное приложение телефона (%1$s) удалено или отключено. Выберите новый источник звонков.</string>
+    <string name="warning_test_failed_title">Тест защиты требует внимания</string>
+    <string name="warning_ringer_failed_title">Ошибка управления звонком</string>
+    <string name="fix_button">Исправить</string>
+    <string name="select_source_button">Выбрать источник</string>
+    <string name="retry_test_button">Запустить тест</string>
+    <string name="dismiss_button">Скрыть</string>
+
+    <!-- Ringer Mode Labels -->
+    <string name="ringer_mode_silent">Без звука</string>
+    <string name="ringer_mode_vibrate">Вибрация</string>
+    <string name="ringer_mode_normal">Обычный</string>
+    <string name="ringer_mode_unknown">Неизвестно</string>
+
+    <!-- Setup Flow -->
+    <string name="quick_setup_card_title">Быстрая настройка</string>
+    <string name="quick_setup_card_progress">Готово %1$d из 3 шагов</string>
+    <string name="quick_setup_item_notifications">Доступ к уведомлениям</string>
+    <string name="quick_setup_item_dnd">Доступ «Не беспокоить»</string>
+    <string name="quick_setup_item_dialer">Надёжный источник звонков</string>
+    <string name="setup_title">Настройка Urgent Call</string>
+    <string name="setup_step_indicator">Шаг %1$d из %2$d</string>
+    <string name="setup_nav_step1">1. Сигналы</string>
+    <string name="setup_nav_step2">2. Звонок</string>
+    <string name="setup_nav_step3">3. Источник</string>
+    <string name="setup_nav_step4">4. Тест</string>
+    <string name="setup_nav_step5">5. Готово</string>
+    <string name="setup_step1_title">Разрешите распознавание звонков</string>
+    <string name="setup_step1_body">Urgent Call требуется доступ к уведомлениям для распознавания пропущенных звонков из приложения телефона. Содержимое уведомлений остаётся на этом устройстве.</string>
+    <string name="setup_step1_button">Открыть доступ к уведомлениям</string>
+    <string name="setup_step1_granted_note">Доступ к уведомлениям включён. Нажмите «Продолжить» для следующего шага.</string>
+    <string name="setup_step2_title">Разрешите экстренный звонок</string>
+    <string name="setup_step2_body">Этот доступ позволяет Urgent Call временно переключать режим «Без звука» или «Вибрация» в «Обычный» после повторных пропущенных звонков.</string>
+    <string name="setup_step2_button">Открыть доступ DND</string>
+    <string name="setup_step2_granted_note">Доступ «Не беспокоить» включён. Urgent Call может включать звонок при необходимости.</string>
+    <string name="setup_step3_title">Выберите источники звонков</string>
+    <string name="setup_step3_body">Выберите приложение «Телефон», WhatsApp или оба. Учитываются только пропущенные звонки из выбранных источников.</string>
+    <string name="setup_step3_suggested_badge">Рекомендуется</string>
+    <string name="setup_step3_observed_badge">Обнаруженное приложение</string>
+    <string name="setup_step3_voip_badge">Голосовые и видеозвонки</string>
+    <string name="setup_step3_quick_pick">Выбрать рекомендуемое: %1$s</string>
+    <string name="setup_step3_also_add_whatsapp">Также добавить %1$s</string>
+    <string name="setup_step3_selected_banner">Выбранные источники: %1$s</string>
+    <string name="setup_step3_no_dialers">Приложения для звонков не обнаружены автоматически. Обновите после установки телефона или WhatsApp.</string>
+    <string name="setup_step3_refresh">Обновить приложения</string>
+    <string name="setup_step4_title">Проверка защиты</string>
+    <string name="setup_step4_body">Запустите безопасный 10-секундный тест, чтобы убедиться, что Urgent Call может включить обычный звонок и аккуратно вернуть прежний режим.</string>
+    <string name="setup_step4_dnd_required_note">Доступ DND всё ещё отсутствует. Сначала включите доступ «Не беспокоить», чтобы тест мог переключить звонок.</string>
+    <string name="setup_step4_passed_note">Тест защиты пройден! Устройство поддерживает автоматическое включение и восстановление звонка.</string>
+    <string name="setup_step4_skip">Пропустить тест</string>
+    <string name="setup_step5_title">Включите защиту</string>
+    <string name="setup_step5_summary_timed">После %1$d пропущенных звонков за %2$d мин. звук включится на срок до %3$d мин.</string>
+    <string name="setup_step5_summary_manual">После %1$d пропущенных звонков за %2$d мин. звук останется включённым до ручного отключения.</string>
+    <string name="setup_step5_checklist_title">Контрольный список готовности</string>
+    <string name="setup_step5_all_ready">Все необходимые разрешения и источник звонков готовы.</string>
+    <string name="setup_step5_tap_to_fix">Исправить сейчас</string>
+    <string name="setup_step5_notification_note">Уведомления о состоянии (необязательно) позволяют Urgent Call показывать оповещение и кнопку отключения экстренного режима.</string>
+    <string name="setup_step5_allow_notifications">Разрешить уведомления о состоянии</string>
+    <string name="setup_step5_notifications_granted">Уведомления о состоянии разрешены</string>
+    <string name="setup_step5_notifications_denied">Уведомления о состоянии выкл. (обнаружение звонков работает)</string>
+    <string name="setup_step5_enable_button">Включить защиту</string>
+    <string name="setup_granted_badge">Разрешено</string>
+    <string name="setup_missing_badge">Требуется</string>
+    <string name="setup_next_button">Продолжить</string>
+    <string name="setup_back_button">Назад</string>
+
+    <!-- Settings Screen -->
+    <string name="settings_title">Настройки</string>
+    <string name="settings_section_rule">Правило экстренного срабатывания</string>
+    <string name="settings_missed_calls_title">Требуется пропущенных звонков</string>
+    <string name="settings_missed_calls_value">%1$d звонк.</string>
+    <string name="settings_window_title">Окно обнаружения</string>
+    <string name="settings_minutes_value">%1$d минут</string>
+    <string name="settings_duration_title">Длительность экстренного звонка</string>
+    <string name="settings_duration_manual">До ручного отключения</string>
+    <string name="settings_cooldown_title">Длительность паузы</string>
+    <string name="settings_cooldown_off">Выкл. (без паузы)</string>
+    <string name="settings_restore_title">Восстанавливать прежний режим</string>
+    <string name="settings_restore_subtitle">Безопасно возвращать «Без звука» или «Вибрация» после экстренного звонка, если вы не изменили режим вручную</string>
+    <string name="settings_section_source_and_test">Источник и проверка</string>
+    <string name="settings_call_source_title">Источники звонков</string>
+    <string name="settings_call_source_none">Надёжный источник не выбран</string>
+    <string name="settings_test_protection_title">Проверить защиту</string>
+    <string name="settings_test_protection_subtitle">Проверить доступ DND, обычный режим и безопасное восстановление</string>
+    <string name="settings_section_history">История и хранение</string>
+    <string name="settings_retention_title">Хранение истории</string>
+    <string name="settings_retention_days">%1$d дней</string>
+    <string name="settings_retention_year">1 год</string>
+    <string name="settings_retention_forever">Всегда</string>
+    <string name="settings_section_privacy">Конфиденциальность</string>
+    <string name="privacy_statement">Всё распознавание звонков и история активности хранятся только на устройстве. Urgent Call ничего не отправляет в сеть.</string>
+    <string name="privacy_details">Urgent Call не запрашивает доступ к интернету, контактам, журналу звонков, состоянию телефона или геолокации. Номера, имена и тексты уведомлений не сохраняются.</string>
+    <string name="settings_rerun_setup">Открыть мастер настройки</string>
+    <string name="settings_section_language">Язык</string>
+    <string name="settings_language_title">Язык приложения</string>
+    <string name="settings_language_system">Как в системе</string>
+    <string name="settings_version_format">Версия %1$s (сборка %2$d)</string>
+
+    <!-- Test Protection Screen -->
+    <string name="test_title">Проверка защиты</string>
+    <string name="test_explanation_title">Безопасная 10-секундная проверка звонка</string>
+    <string name="test_explanation_body">Тест проверяет доступ «Не беспокоить», включает обычный режим на 10 секунд, проверяет изменение и безопасно возвращает исходный режим. Он не меняет счётчик звонков и не запускает паузу. При ручном переключении режим пользователя не перезаписывается.</string>
+    <string name="test_start_button">Начать 10-секундный тест</string>
+    <string name="test_cancel_button">Отменить тест</string>
+    <string name="test_running_title">Выполняется тест</string>
+    <string name="test_countdown_format">Восстановление через %1$d сек.…</string>
+    <string name="test_original_mode_format">Исходный режим: %1$s</string>
+    <string name="test_passed_title">Тест пройден</string>
+    <string name="test_passed_body">Urgent Call успешно включил обычный звонок и проверил безопасное восстановление.</string>
+    <string name="test_failed_title">Тест не пройден</string>
+    <string name="test_confirm_title">Запустить 10-секундный тест звонка?</string>
+    <string name="test_confirm_body">Звонок телефона временно переключится в обычный режим на 10 секунд, а затем вернётся в прежний режим.</string>
+    <string name="test_confirm_action">Запустить тест</string>
+
+    <!-- History Screen -->
+    <string name="history_title">История активности</string>
+    <string name="history_search_hint">Поиск сообщений, пакетов, причин…</string>
+    <string name="history_empty_title">Активность пока не записана</string>
+    <string name="history_empty_subtitle">События, переходы состояний, пропущенные уведомления и изменения настроек будут отображаться здесь локально.</string>
+    <string name="history_filter_all">Все</string>
+    <string name="history_filter_calls">Звонки</string>
+    <string name="history_filter_emergency">Тревога</string>
+    <string name="history_filter_permissions">Доступы</string>
+    <string name="history_filter_ignored">Игнор.</string>
+    <string name="history_filter_errors">Ошибки</string>
+    <string name="history_filter_tests">Тесты</string>
+    <string name="history_filter_settings">Настройки</string>
+    <string name="history_export_action">Экспорт истории</string>
+    <string name="history_clear_action">Очистить историю</string>
+    <string name="history_clear_dialog_title">Очистить историю активности?</string>
+    <string name="history_clear_dialog_body">Удалить всю сохранённую историю активности? Это действие нельзя отменить.</string>
+    <string name="history_clear_confirm">Удалить всё</string>
+    <string name="history_export_dialog_title">Экспорт истории</string>
+    <string name="history_export_dialog_body">Выберите локальный формат экспорта. Экспортируется только обезличенная диагностика без номеров, контактов и текстов.</string>
+    <string name="history_export_csv">Экспорт CSV</string>
+    <string name="history_export_json">Экспорт JSON</string>
+    <string name="history_export_success">История успешно экспортирована</string>
+    <string name="history_export_failure">Не удалось экспортировать историю: %1$s</string>
+    <string name="history_meta_category">Категория</string>
+    <string name="history_meta_type">Тип события</string>
+    <string name="history_meta_result">Результат</string>
+    <string name="history_meta_reason">Причина</string>
+    <string name="history_meta_package">Пакет источника</string>
+    <string name="history_meta_modes">Смена режима</string>
+    <string name="history_meta_progress">Прогресс</string>
+    <string name="history_meta_session">ID сеанса</string>
+    <string name="history_date_today">Сегодня</string>
+    <string name="history_date_yesterday">Вчера</string>
+    <string name="history_cat_call_detection">Обнаружение звонка</string>
+    <string name="history_cat_emergency_mode">Экстренный режим</string>
+    <string name="history_cat_ringer_change">Смена звонка</string>
+    <string name="history_cat_restoration">Восстановление</string>
+    <string name="history_cat_cooldown">Пауза</string>
+    <string name="history_cat_permission">Разрешение</string>
+    <string name="history_cat_setup">Настройка</string>
+    <string name="history_cat_setting">Параметр</string>
+    <string name="history_cat_test">Тест</string>
+    <string name="history_cat_recovery">Восстановление состояния</string>
+    <string name="history_cat_ignored_event">Пропущенное событие</string>
+    <string name="history_cat_error">Ошибка</string>
+    <string name="history_cat_user_action">Действие пользователя</string>
+    <string name="history_msg_missed_call_accepted">Зафиксирован пропущенный звонок (%1$d)</string>
+    <string name="history_msg_threshold_reached">Достигнут порог пропущенных звонков (%1$d)</string>
+    <string name="history_msg_emergency_started">Экстренный звонок активирован</string>
+    <string name="history_msg_emergency_ended">Сеанс экстренного звонка завершён безопасно</string>
+    <string name="history_msg_emergency_manual_end">Экстренный звонок завершён вручную</string>
+    <string name="history_msg_mode_restored">Восстановлен предыдущий режим звонка</string>
+    <string name="history_msg_cooldown_started">Пауза активна</string>
+    <string name="history_msg_cooldown_completed">Пауза завершена</string>
+    <string name="history_msg_cooldown_ended_early">Пауза завершена пользователем досрочно</string>
+    <string name="history_msg_cooldown_skipped_disabled">Пауза пропущена (отключена в настройках)</string>
+    <string name="history_msg_progress_reset">Прогресс пропущенных звонков сброшен вручную</string>
+    <string name="history_msg_protection_enabled">Защита включена</string>
+    <string name="history_msg_protection_disabled">Защита выключена</string>
+    <string name="history_msg_test_started">Тест защиты запущен</string>
+    <string name="history_msg_test_passed">Тест защиты пройден</string>
+    <string name="history_msg_test_cancelled">Тест защиты отменён пользователем</string>
+    <string name="history_msg_history_cleared">История очищена пользователем</string>
+
+    <!-- Local Notifications -->
+    <string name="channel_emergency_name">Экстренный звонок</string>
+    <string name="channel_emergency_desc">Показывается, когда Urgent Call временно включает обычный звонок после пропущенных вызовов.</string>
+    <string name="channel_alerts_name">Настройка и предупреждения</string>
+    <string name="channel_alerts_desc">Важные предупреждения при отзыве разрешений или сбое управления звуком.</string>
+    <string name="notif_emergency_title">Urgent Call включил звонок после %1$d пропущенных вызовов.</string>
+    <string name="notif_emergency_body_timed">Обычный звонок активен (было: %1$s). Автовозврат в %2$s.</string>
+    <string name="notif_emergency_body_manual">Обычный звонок активен (было: %1$s). Нажмите «Завершить экстренный режим» по окончании.</string>
+    <string name="notif_end_emergency_action">Завершить экстренный режим</string>
+    <string name="notif_permission_warning_title">Настройка Urgent Call требует внимания</string>
+    <string name="notif_permission_warning_body">Необходимый доступ был удалён. Откройте приложение для восстановления защиты.</string>
+
+    <!-- Dialer Picker -->
+    <string name="dialer_picker_title">Выберите источники звонков</string>
+    <string name="dialer_picker_subtitle">Выберите приложение телефона, WhatsApp или оба для отслеживания пропущенных звонков.</string>
+    <string name="dialer_picker_done">Готово</string>
+
+    <!-- Battery Reliability Guidance -->
+    <string name="settings_battery_title">Работа от батареи в фоне</string>
+    <string name="settings_battery_unrestricted">Без ограничений (Рекомендуется)</string>
+    <string name="settings_battery_optimized">Оптимизация батареи — нажмите, чтобы снять ограничения</string>
+    <string name="setup_step5_battery_tip">Для надёжной работы в фоне выберите режим батареи «Без ограничений», если телефон усыпляет приложения.</string>
+    <string name="setup_step5_battery_button">Открыть настройки батареи</string>
+</resources>

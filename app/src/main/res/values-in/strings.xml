@@ -1,0 +1,282 @@
+<resources>
+    <string name="app_name">Urgent Call</string>
+    <string name="app_tagline">Jangan pernah lewatkan panggilan berulang yang mendesak.</string>
+    <string name="notification_listener_label">Detektor Urgent Call</string>
+
+    <!-- Navigation & Top Bar -->
+    <string name="cd_history_action">Buka riwayat aktivitas</string>
+    <string name="cd_settings_action">Buka pengaturan</string>
+    <string name="cd_back_action">Kembali</string>
+    <string name="cd_setup_action">Buka penyiapan</string>
+    <string name="cd_status_icon">Ikon status perlindungan</string>
+    <string name="cd_expand_details">Tampilkan atau sembunyikan detail diagnostik</string>
+    <string name="cd_clear_search">Hapus pencarian</string>
+
+    <!-- Main Statuses -->
+    <string name="status_ready">Siap</string>
+    <string name="status_protection_off">Perlindungan Mati</string>
+    <string name="status_setup_required">Penyiapan Diperlukan</string>
+    <string name="status_calls_detected">%1$d dari %2$d Panggilan Terdeteksi</string>
+    <string name="status_emergency_starting">Memulai Dering Darurat</string>
+    <string name="status_emergency_ringing">Dering Darurat Aktif</string>
+    <string name="status_restoring">Memulihkan Mode Sebelumnya</string>
+    <string name="status_cooldown">Masa Jeda</string>
+    <string name="status_error">Kesalahan Perlu Perhatian</string>
+
+    <!-- Main Screen Labels -->
+    <string name="protection_switch_label">Perlindungan</string>
+    <string name="protection_switch_active">Memantau panggilan tak terjawab</string>
+    <string name="protection_switch_paused">Pemantauan dijeda</string>
+    <string name="configured_rule_label">Aturan aktif</string>
+    <string name="configured_rule_format">%1$d panggilan tak terjawab dalam %2$d menit</string>
+    <string name="resulting_action_until_manual">Dering menyala sampai dihentikan manual</string>
+    <string name="resulting_action_timed">Dering menyala hingga %1$d menit</string>
+    <string name="finish_setup_button">Selesaikan Penyiapan</string>
+
+    <!-- Progress Card -->
+    <string name="progress_card_title">Jendela Panggilan Tak Terjawab</string>
+    <string name="progress_waiting">Menunggu panggilan tak terjawab berulang</string>
+    <string name="progress_count_format">%1$d dari %2$d panggilan tak terjawab</string>
+    <string name="progress_last_event_time">Kejadian diterima terakhir: %1$s</string>
+    <string name="progress_expires_at">Jendela berakhir: %1$s</string>
+    <string name="progress_current_mode">Mode ponsel saat ini: %1$s</string>
+    <string name="progress_normal_mode_hint">Ponsel saat ini dalam mode Normal. Beralihlah ke Senyap atau Getar untuk mengaktifkan perlindungan panggilan mendesak.</string>
+    <string name="progress_trusted_source">Sumber panggilan tepercaya: %1$s</string>
+    <string name="progress_trusted_sources">Sumber panggilan tepercaya: %1$s</string>
+    <string name="progress_no_source">Belum dipilih</string>
+    <string name="reset_progress_button">Atur Ulang Kemajuan</string>
+
+    <!-- Emergency Card -->
+    <string name="emergency_card_title">Dering darurat aktif</string>
+    <string name="emergency_countdown_format">Berakhir otomatis dalam %1$s</string>
+    <string name="emergency_until_manual_note">Tetap aktif sampai diakhiri secara manual</string>
+    <string name="emergency_previous_mode">Mode sebelumnya: %1$s</string>
+    <string name="emergency_current_mode">Mode saat ini: %1$s</string>
+    <string name="end_emergency_button">Akhiri Mode Darurat</string>
+
+    <!-- Cooldown Card -->
+    <string name="cooldown_card_title">Masa jeda aktif</string>
+    <string name="cooldown_remaining_format">Sisa waktu: %1$s</string>
+    <string name="cooldown_resumes_at">Berlanjut otomatis pada %1$s</string>
+    <string name="cooldown_explanation">Dering otomatis dijeda sementara setelah mode senyap dipulihkan agar panggilan berulang tidak langsung memicu lagi.</string>
+    <string name="end_cooldown_early_button">Akhiri Jeda Lebih Awal</string>
+    <string name="end_cooldown_dialog_title">Akhiri masa jeda lebih awal?</string>
+    <string name="end_cooldown_dialog_body">Mengakhiri masa jeda lebih awal langsung mengaktifkan kembali dering otomatis jika panggilan tak terjawab berulang datang. Lanjutkan?</string>
+    <string name="dialog_confirm">Konfirmasi</string>
+    <string name="dialog_cancel">Batal</string>
+
+    <!-- Warnings -->
+    <string name="warning_notification_access_title">Akses notifikasi belum ada</string>
+    <string name="warning_notification_access_body">Urgent Call tidak dapat mendeteksi notifikasi panggilan tak terjawab sampai Akses Notifikasi diaktifkan.</string>
+    <string name="warning_restricted_toggle_prompt">Tombol abu-abu atau diblokir? (Android 13+)</string>
+    <string name="warning_restricted_title">Buka Pengaturan Terbatas (untuk APK unduhan)</string>
+    <string name="warning_restricted_steps">1. Ketuk Buka Info Aplikasi di bawah.\n2. Ketuk menu ⋮ (kanan atas) dan pilih Izinkan pengaturan terbatas.\n3. Kembali ke sini dan ketuk Perbaiki untuk mengaktifkan Akses Notifikasi.</string>
+    <string name="open_app_info_button">Buka Info Aplikasi</string>
+    <string name="warning_dnd_access_title">Akses JGM / dering belum ada</string>
+    <string name="warning_dnd_access_body">Urgent Call memerlukan akses Jangan Ganggu untuk mengubah mode Senyap atau Getar ke Normal.</string>
+    <string name="warning_call_source_missing_title">Sumber panggilan tepercaya belum ada</string>
+    <string name="warning_call_source_missing_body">Pilih aplikasi telepon atau dialer Anda agar notifikasi lain tidak pernah dihitung.</string>
+    <string name="warning_call_source_unavailable_title">Sumber panggilan perlu perhatian</string>
+    <string name="warning_call_source_unavailable_body">Aplikasi telepon terpilih (%1$s) telah dihapus atau dinonaktifkan. Pilih sumber panggilan baru.</string>
+    <string name="warning_test_failed_title">Uji perlindungan perlu perhatian</string>
+    <string name="warning_ringer_failed_title">Kontrol dering gagal</string>
+    <string name="fix_button">Perbaiki</string>
+    <string name="select_source_button">Pilih Sumber</string>
+    <string name="retry_test_button">Jalankan Uji</string>
+    <string name="dismiss_button">Tutup</string>
+
+    <!-- Ringer Mode Labels -->
+    <string name="ringer_mode_silent">Senyap</string>
+    <string name="ringer_mode_vibrate">Getar</string>
+    <string name="ringer_mode_normal">Normal</string>
+    <string name="ringer_mode_unknown">Tidak dikenal</string>
+
+    <!-- Setup Flow -->
+    <string name="quick_setup_card_title">Penyiapan Terpandu Cepat</string>
+    <string name="quick_setup_card_progress">%1$d dari 3 hal penting siap</string>
+    <string name="quick_setup_item_notifications">Akses Notifikasi</string>
+    <string name="quick_setup_item_dnd">Akses JGM / Dering</string>
+    <string name="quick_setup_item_dialer">Sumber Panggilan Tepercaya</string>
+    <string name="setup_title">Penyiapan Urgent Call</string>
+    <string name="setup_step_indicator">Langkah %1$d dari %2$d</string>
+    <string name="setup_nav_step1">1. Peringatan</string>
+    <string name="setup_nav_step2">2. Dering</string>
+    <string name="setup_nav_step3">3. Dialer</string>
+    <string name="setup_nav_step4">4. Uji</string>
+    <string name="setup_nav_step5">5. Selesai</string>
+    <string name="setup_step1_title">Izinkan deteksi panggilan</string>
+    <string name="setup_step1_body">Urgent Call memerlukan akses notifikasi untuk mengenali panggilan tak terjawab dari aplikasi telepon Anda. Isi notifikasi tetap di perangkat ini.</string>
+    <string name="setup_step1_button">Buka Akses Notifikasi</string>
+    <string name="setup_step1_granted_note">Akses notifikasi aktif. Ketuk Lanjutkan untuk langkah berikutnya.</string>
+    <string name="setup_step2_title">Izinkan dering darurat</string>
+    <string name="setup_step2_body">Akses ini mengizinkan Urgent Call mengubah mode Senyap atau Getar ke Normal sementara setelah panggilan tak terjawab berulang.</string>
+    <string name="setup_step2_button">Buka Akses JGM</string>
+    <string name="setup_step2_granted_note">Akses Jangan Ganggu aktif. Urgent Call kini dapat menyalakan dering saat dibutuhkan.</string>
+    <string name="setup_step3_title">Pilih sumber panggilan</string>
+    <string name="setup_step3_body">Pilih aplikasi telepon, WhatsApp, atau keduanya. Hanya panggilan tak terjawab dari sumber terpilih yang akan dihitung.</string>
+    <string name="setup_step3_suggested_badge">Disarankan</string>
+    <string name="setup_step3_observed_badge">Aplikasi panggilan terdeteksi</string>
+    <string name="setup_step3_voip_badge">Panggilan Suara &amp; Video</string>
+    <string name="setup_step3_quick_pick">Gunakan yang Disarankan: %1$s</string>
+    <string name="setup_step3_also_add_whatsapp">Tambahkan Juga %1$s</string>
+    <string name="setup_step3_selected_banner">Sumber panggilan terpilih: %1$s</string>
+    <string name="setup_step3_no_dialers">Aplikasi telepon atau panggilan tidak terdeteksi otomatis. Muat ulang setelah memasang aplikasi telepon atau WhatsApp.</string>
+    <string name="setup_step3_refresh">Muat Ulang Aplikasi</string>
+    <string name="setup_step4_title">Uji perlindungan</string>
+    <string name="setup_step4_body">Jalankan uji aman 10 detik untuk memastikan Urgent Call dapat mengalihkan dering ke Normal dan memulihkannya dengan rapi.</string>
+    <string name="setup_step4_dnd_required_note">Akses JGM masih belum ada. Aktifkan akses Jangan Ganggu terlebih dahulu agar uji 10 detik dapat mengubah dering.</string>
+    <string name="setup_step4_passed_note">Uji perlindungan berhasil! Perangkat Anda mendukung dering otomatis dan pemulihan.</string>
+    <string name="setup_step4_skip">Lewati Uji Sekarang</string>
+    <string name="setup_step5_title">Aktifkan perlindungan</string>
+    <string name="setup_step5_summary_timed">Setelah %1$d panggilan tak terjawab dalam %2$d menit, dering akan menyala hingga %3$d menit.</string>
+    <string name="setup_step5_summary_manual">Setelah %1$d panggilan tak terjawab dalam %2$d menit, dering akan menyala sampai Anda menghentikannya manual.</string>
+    <string name="setup_step5_checklist_title">Daftar Kesiapan</string>
+    <string name="setup_step5_all_ready">Semua izin yang diperlukan dan sumber panggilan Anda sudah siap.</string>
+    <string name="setup_step5_tap_to_fix">Perbaiki sekarang</string>
+    <string name="setup_step5_notification_note">Notifikasi status (opsional) memungkinkan Urgent Call menampilkan peringatan dan tombol Akhiri Mode Darurat saat dering aktif.</string>
+    <string name="setup_step5_allow_notifications">Izinkan Notifikasi Status</string>
+    <string name="setup_step5_notifications_granted">Notifikasi status diizinkan</string>
+    <string name="setup_step5_notifications_denied">Notifikasi status mati (deteksi panggilan tetap berjalan)</string>
+    <string name="setup_step5_enable_button">Aktifkan Perlindungan</string>
+    <string name="setup_granted_badge">Diizinkan</string>
+    <string name="setup_missing_badge">Diperlukan</string>
+    <string name="setup_next_button">Lanjutkan</string>
+    <string name="setup_back_button">Kembali</string>
+
+    <!-- Settings Screen -->
+    <string name="settings_title">Pengaturan</string>
+    <string name="settings_section_rule">Aturan Darurat</string>
+    <string name="settings_missed_calls_title">Panggilan tak terjawab diperlukan</string>
+    <string name="settings_missed_calls_value">%1$d panggilan</string>
+    <string name="settings_window_title">Jendela deteksi</string>
+    <string name="settings_minutes_value">%1$d menit</string>
+    <string name="settings_duration_title">Durasi dering darurat</string>
+    <string name="settings_duration_manual">Sampai dihentikan manual</string>
+    <string name="settings_cooldown_title">Durasi masa jeda</string>
+    <string name="settings_cooldown_off">Mati (Tanpa jeda)</string>
+    <string name="settings_restore_title">Pulihkan mode sebelumnya</string>
+    <string name="settings_restore_subtitle">Kembali aman ke Senyap atau Getar setelah dering darurat kecuali Anda mengubahnya secara manual</string>
+    <string name="settings_section_source_and_test">Sumber Panggilan &amp; Verifikasi</string>
+    <string name="settings_call_source_title">Sumber panggilan</string>
+    <string name="settings_call_source_none">Belum ada sumber panggilan tepercaya dipilih</string>
+    <string name="settings_test_protection_title">Uji Perlindungan</string>
+    <string name="settings_test_protection_subtitle">Verifikasi akses JGM, aktivasi mode Normal, dan pemulihan aman</string>
+    <string name="settings_section_history">Riwayat &amp; Penyimpanan</string>
+    <string name="settings_retention_title">Penyimpanan riwayat</string>
+    <string name="settings_retention_days">%1$d hari</string>
+    <string name="settings_retention_year">1 tahun</string>
+    <string name="settings_retention_forever">Selamanya</string>
+    <string name="settings_section_privacy">Privasi</string>
+    <string name="privacy_statement">Semua deteksi panggilan dan riwayat aktivitas tetap di perangkat ini. Urgent Call tidak mengunggah informasi notifikasi atau panggilan.</string>
+    <string name="privacy_details">Urgent Call tidak meminta akses internet, kontak, riwayat panggilan, status telepon, atau lokasi. Nomor telepon, nama penelepon, atau teks notifikasi tidak pernah disimpan.</string>
+    <string name="settings_rerun_setup">Buka Ulang Penyiapan Terpandu</string>
+    <string name="settings_section_language">Bahasa</string>
+    <string name="settings_language_title">Bahasa aplikasi</string>
+    <string name="settings_language_system">Ikuti bahasa sistem</string>
+    <string name="settings_version_format">Versi %1$s (Build %2$d)</string>
+
+    <!-- Test Protection Screen -->
+    <string name="test_title">Uji Perlindungan</string>
+    <string name="test_explanation_title">Verifikasi dering aman 10 detik</string>
+    <string name="test_explanation_body">Uji ini memeriksa akses Jangan Ganggu, mengalihkan ponsel ke mode Normal selama 10 detik, memverifikasi perubahan, dan memulihkan mode awal dengan aman. Ini tidak mengubah kemajuan panggilan tak terjawab atau memulai masa jeda. Jika Anda mengubah dering secara manual saat uji, pemulihan tidak akan menimpa pilihan Anda.</string>
+    <string name="test_start_button">Mulai Uji 10 Detik</string>
+    <string name="test_cancel_button">Batalkan Uji</string>
+    <string name="test_running_title">Uji sedang berjalan</string>
+    <string name="test_countdown_format">Memulihkan dalam %1$d detik…</string>
+    <string name="test_original_mode_format">Mode awal terekam: %1$s</string>
+    <string name="test_passed_title">Uji berhasil</string>
+    <string name="test_passed_body">Urgent Call berhasil mengaktifkan dering Normal dan memverifikasi pemulihan dengan aman.</string>
+    <string name="test_failed_title">Uji gagal</string>
+    <string name="test_confirm_title">Jalankan uji dering 10 detik?</string>
+    <string name="test_confirm_body">Dering ponsel Anda akan beralih sementara ke mode Normal selama 10 detik lalu kembali ke mode sebelumnya.</string>
+    <string name="test_confirm_action">Jalankan Uji</string>
+
+    <!-- History Screen -->
+    <string name="history_title">Riwayat Aktivitas</string>
+    <string name="history_search_hint">Cari pesan, paket, alasan…</string>
+    <string name="history_empty_title">Belum ada aktivitas tercatat</string>
+    <string name="history_empty_subtitle">Kejadian, transisi status, notifikasi terabaikan, dan perubahan pengaturan akan muncul di sini secara lokal.</string>
+    <string name="history_filter_all">Semua</string>
+    <string name="history_filter_calls">Panggilan</string>
+    <string name="history_filter_emergency">Darurat</string>
+    <string name="history_filter_permissions">Izin</string>
+    <string name="history_filter_ignored">Diabaikan</string>
+    <string name="history_filter_errors">Kesalahan</string>
+    <string name="history_filter_tests">Uji</string>
+    <string name="history_filter_settings">Pengaturan</string>
+    <string name="history_export_action">Ekspor riwayat</string>
+    <string name="history_clear_action">Hapus riwayat</string>
+    <string name="history_clear_dialog_title">Hapus riwayat aktivitas?</string>
+    <string name="history_clear_dialog_body">Hapus semua riwayat aktivitas tersimpan? Tindakan ini tidak dapat dibatalkan.</string>
+    <string name="history_clear_confirm">Hapus Semua</string>
+    <string name="history_export_dialog_title">Ekspor Riwayat</string>
+    <string name="history_export_dialog_body">Pilih format ekspor lokal. Hanya diagnostik bersih yang diekspor; tanpa nomor telepon, kontak, atau teks notifikasi.</string>
+    <string name="history_export_csv">Ekspor CSV</string>
+    <string name="history_export_json">Ekspor JSON</string>
+    <string name="history_export_success">Riwayat berhasil diekspor</string>
+    <string name="history_export_failure">Gagal mengekspor riwayat: %1$s</string>
+    <string name="history_meta_category">Kategori</string>
+    <string name="history_meta_type">Jenis kejadian</string>
+    <string name="history_meta_result">Hasil</string>
+    <string name="history_meta_reason">Alasan</string>
+    <string name="history_meta_package">Paket sumber</string>
+    <string name="history_meta_modes">Perubahan mode</string>
+    <string name="history_meta_progress">Kemajuan</string>
+    <string name="history_meta_session">ID Sesi</string>
+    <string name="history_date_today">Hari ini</string>
+    <string name="history_date_yesterday">Kemarin</string>
+    <string name="history_cat_call_detection">Deteksi Panggilan</string>
+    <string name="history_cat_emergency_mode">Mode Darurat</string>
+    <string name="history_cat_ringer_change">Perubahan Dering</string>
+    <string name="history_cat_restoration">Pemulihan</string>
+    <string name="history_cat_cooldown">Masa Jeda</string>
+    <string name="history_cat_permission">Izin</string>
+    <string name="history_cat_setup">Penyiapan</string>
+    <string name="history_cat_setting">Pengaturan</string>
+    <string name="history_cat_test">Uji</string>
+    <string name="history_cat_recovery">Pemulihan Sistem</string>
+    <string name="history_cat_ignored_event">Kejadian Diabaikan</string>
+    <string name="history_cat_error">Kesalahan</string>
+    <string name="history_cat_user_action">Tindakan Pengguna</string>
+    <string name="history_msg_missed_call_accepted">Panggilan tak terjawab dicatat (%1$d)</string>
+    <string name="history_msg_threshold_reached">Batas panggilan tak terjawab tercapai (%1$d panggilan)</string>
+    <string name="history_msg_emergency_started">Dering darurat diaktifkan</string>
+    <string name="history_msg_emergency_ended">Sesi dering darurat selesai dengan aman</string>
+    <string name="history_msg_emergency_manual_end">Dering darurat diakhiri secara manual</string>
+    <string name="history_msg_mode_restored">Mode dering sebelumnya dipulihkan</string>
+    <string name="history_msg_cooldown_started">Masa jeda aktif</string>
+    <string name="history_msg_cooldown_completed">Masa jeda selesai</string>
+    <string name="history_msg_cooldown_ended_early">Masa jeda diakhiri lebih awal oleh pengguna</string>
+    <string name="history_msg_cooldown_skipped_disabled">Masa jeda dilewati (nonaktif di Pengaturan)</string>
+    <string name="history_msg_progress_reset">Kemajuan panggilan tak terjawab diatur ulang manual</string>
+    <string name="history_msg_protection_enabled">Perlindungan diaktifkan</string>
+    <string name="history_msg_protection_disabled">Perlindungan dimatikan</string>
+    <string name="history_msg_test_started">Uji perlindungan dimulai</string>
+    <string name="history_msg_test_passed">Uji perlindungan berhasil</string>
+    <string name="history_msg_test_cancelled">Uji perlindungan dibatalkan oleh pengguna</string>
+    <string name="history_msg_history_cleared">Riwayat dihapus oleh pengguna</string>
+
+    <!-- Local Notifications -->
+    <string name="channel_emergency_name">Dering Darurat</string>
+    <string name="channel_emergency_desc">Muncul saat Urgent Call menyalakan dering Normal sementara setelah panggilan tak terjawab.</string>
+    <string name="channel_alerts_name">Penyiapan &amp; Peringatan</string>
+    <string name="channel_alerts_desc">Peringatan penting saat izin dicabut atau kontrol dering gagal.</string>
+    <string name="notif_emergency_title">Urgent Call menyalakan dering setelah %1$d panggilan tak terjawab.</string>
+    <string name="notif_emergency_body_timed">Dering Normal aktif (sebelumnya %1$s). Pulih otomatis pada %2$s.</string>
+    <string name="notif_emergency_body_manual">Dering Normal aktif (sebelumnya %1$s). Ketuk Akhiri Mode Darurat jika selesai.</string>
+    <string name="notif_end_emergency_action">Akhiri mode darurat</string>
+    <string name="notif_permission_warning_title">Penyiapan Urgent Call perlu perhatian</string>
+    <string name="notif_permission_warning_body">Akses yang diperlukan telah dihapus. Buka aplikasi untuk memulihkan perlindungan.</string>
+
+    <!-- Dialer Picker -->
+    <string name="dialer_picker_title">Pilih Sumber Panggilan Tepercaya</string>
+    <string name="dialer_picker_subtitle">Pilih aplikasi telepon, WhatsApp, atau keduanya untuk memantau panggilan tak terjawab.</string>
+    <string name="dialer_picker_done">Selesai</string>
+
+    <!-- Battery Reliability Guidance -->
+    <string name="settings_battery_title">Akses baterai latar belakang</string>
+    <string name="settings_battery_unrestricted">Tidak dibatasi (Disarankan)</string>
+    <string name="settings_battery_optimized">Baterai dioptimalkan — ketuk untuk tidak dibatasi</string>
+    <string name="setup_step5_battery_tip">Jaga deteksi latar belakang tetap andal: atur Baterai ke Tidak Dibatasi jika ponsel menjeda aplikasi.</string>
+    <string name="setup_step5_battery_button">Buka Pengaturan Baterai</string>
+</resources>

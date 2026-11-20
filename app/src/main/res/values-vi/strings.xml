@@ -1,0 +1,282 @@
+<resources>
+    <string name="app_name">Urgent Call</string>
+    <string name="app_tagline">Không bao giờ bỏ lỡ cuộc gọi lặp lại khẩn cấp.</string>
+    <string name="notification_listener_label">Trình phát hiện Urgent Call</string>
+
+    <!-- Navigation & Top Bar -->
+    <string name="cd_history_action">Mở lịch sử hoạt động</string>
+    <string name="cd_settings_action">Mở cài đặt</string>
+    <string name="cd_back_action">Quay lại</string>
+    <string name="cd_setup_action">Mở thiết lập</string>
+    <string name="cd_status_icon">Biểu tượng trạng thái bảo vệ</string>
+    <string name="cd_expand_details">Bật/tắt chi tiết chẩn đoán</string>
+    <string name="cd_clear_search">Xóa tìm kiếm</string>
+
+    <!-- Main Statuses -->
+    <string name="status_ready">Sẵn sàng</string>
+    <string name="status_protection_off">Đã tắt bảo vệ</string>
+    <string name="status_setup_required">Cần thiết lập</string>
+    <string name="status_calls_detected">Đã phát hiện %1$d trên %2$d cuộc gọi</string>
+    <string name="status_emergency_starting">Đang bật chuông khẩn cấp</string>
+    <string name="status_emergency_ringing">Đang đổ chuông khẩn cấp</string>
+    <string name="status_restoring">Đang khôi phục chế độ trước</string>
+    <string name="status_cooldown">Thời gian nghỉ</string>
+    <string name="status_error">Lỗi cần chú ý</string>
+
+    <!-- Main Screen Labels -->
+    <string name="protection_switch_label">Bảo vệ</string>
+    <string name="protection_switch_active">Đang theo dõi cuộc gọi nhỡ</string>
+    <string name="protection_switch_paused">Đã tạm dừng theo dõi</string>
+    <string name="configured_rule_label">Quy tắc đang bật</string>
+    <string name="configured_rule_format">%1$d cuộc gọi nhỡ trong vòng %2$d phút</string>
+    <string name="resulting_action_until_manual">Nhạc chuông bật cho đến khi tắt thủ công</string>
+    <string name="resulting_action_timed">Nhạc chuông bật tối đa %1$d phút</string>
+    <string name="finish_setup_button">Hoàn tất thiết lập</string>
+
+    <!-- Progress Card -->
+    <string name="progress_card_title">Khung giờ cuộc gọi nhỡ</string>
+    <string name="progress_waiting">Đang chờ cuộc gọi nhỡ lặp lại</string>
+    <string name="progress_count_format">%1$d trên %2$d cuộc gọi nhỡ</string>
+    <string name="progress_last_event_time">Sự kiện được chấp nhận gần nhất: %1$s</string>
+    <string name="progress_expires_at">Hết hạn khung giờ: %1$s</string>
+    <string name="progress_current_mode">Chế độ điện thoại hiện tại: %1$s</string>
+    <string name="progress_normal_mode_hint">Điện thoại đang ở chế độ Bình thường. Hãy chuyển sang Im lặng hoặc Rung để kích hoạt bảo vệ cuộc gọi khẩn cấp.</string>
+    <string name="progress_trusted_source">Nguồn cuộc gọi tin cậy: %1$s</string>
+    <string name="progress_trusted_sources">Các nguồn cuộc gọi tin cậy: %1$s</string>
+    <string name="progress_no_source">Chưa chọn</string>
+    <string name="reset_progress_button">Đặt lại tiến trình</string>
+
+    <!-- Emergency Card -->
+    <string name="emergency_card_title">Chuông khẩn cấp đang bật</string>
+    <string name="emergency_countdown_format">Tự động kết thúc sau %1$s</string>
+    <string name="emergency_until_manual_note">Duy trì cho đến khi tắt thủ công</string>
+    <string name="emergency_previous_mode">Chế độ trước: %1$s</string>
+    <string name="emergency_current_mode">Chế độ hiện tại: %1$s</string>
+    <string name="end_emergency_button">Kết thúc chế độ khẩn cấp</string>
+
+    <!-- Cooldown Card -->
+    <string name="cooldown_card_title">Đang trong thời gian nghỉ</string>
+    <string name="cooldown_remaining_format">Thời gian còn lại: %1$s</string>
+    <string name="cooldown_resumes_at">Tự động tiếp tục lúc %1$s</string>
+    <string name="cooldown_explanation">Chuông tự động tạm dừng sau khi khôi phục chế độ yên lặng để các cuộc gọi lặp lại không kích hoạt ngay lập tức.</string>
+    <string name="end_cooldown_early_button">Kết thúc nghỉ sớm</string>
+    <string name="end_cooldown_dialog_title">Kết thúc thời gian nghỉ sớm?</string>
+    <string name="end_cooldown_dialog_body">Kết thúc sớm sẽ kích hoạt lại ngay chuông tự động khi có cuộc gọi nhỡ lặp lại. Tiếp tục?</string>
+    <string name="dialog_confirm">Xác nhận</string>
+    <string name="dialog_cancel">Hủy</string>
+
+    <!-- Warnings -->
+    <string name="warning_notification_access_title">Thiếu quyền truy cập thông báo</string>
+    <string name="warning_notification_access_body">Urgent Call không thể phát hiện thông báo cuộc gọi nhỡ cho đến khi bật Quyền truy cập thông báo.</string>
+    <string name="warning_restricted_toggle_prompt">Công tắc bị mờ hoặc bị chặn? (Android 13+)</string>
+    <string name="warning_restricted_title">Mở khóa Cài đặt bị hạn chế (cho file APK)</string>
+    <string name="warning_restricted_steps">1. Nhấn Mở thông tin ứng dụng bên dưới.\n2. Nhấn menu ⋮ (góc trên bên phải) và chọn Cho phép cài đặt bị hạn chế.\n3. Quay lại đây và nhấn Sửa để bật quyền truy cập thông báo.</string>
+    <string name="open_app_info_button">Mở thông tin ứng dụng</string>
+    <string name="warning_dnd_access_title">Thiếu quyền Không làm phiền / chuông</string>
+    <string name="warning_dnd_access_body">Urgent Call cần quyền Không làm phiền để chuyển chế độ Im lặng hoặc Rung sang Bình thường.</string>
+    <string name="warning_call_source_missing_title">Thiếu nguồn cuộc gọi tin cậy</string>
+    <string name="warning_call_source_missing_body">Chọn ứng dụng điện thoại của bạn để không bao giờ tính nhầm các thông báo khác.</string>
+    <string name="warning_call_source_unavailable_title">Nguồn cuộc gọi cần chú ý</string>
+    <string name="warning_call_source_unavailable_body">Ứng dụng điện thoại đã chọn (%1$s) đã bị gỡ hoặc tắt. Hãy chọn nguồn cuộc gọi mới.</string>
+    <string name="warning_test_failed_title">Kiểm tra bảo vệ cần chú ý</string>
+    <string name="warning_ringer_failed_title">Điều khiển chuông thất bại</string>
+    <string name="fix_button">Sửa</string>
+    <string name="select_source_button">Chọn nguồn</string>
+    <string name="retry_test_button">Chạy kiểm tra</string>
+    <string name="dismiss_button">Bỏ qua</string>
+
+    <!-- Ringer Mode Labels -->
+    <string name="ringer_mode_silent">Im lặng</string>
+    <string name="ringer_mode_vibrate">Rung</string>
+    <string name="ringer_mode_normal">Bình thường</string>
+    <string name="ringer_mode_unknown">Không rõ</string>
+
+    <!-- Setup Flow -->
+    <string name="quick_setup_card_title">Thiết lập nhanh có hướng dẫn</string>
+    <string name="quick_setup_card_progress">Đã sẵn sàng %1$d trên 3 mục thiết yếu</string>
+    <string name="quick_setup_item_notifications">Quyền truy cập thông báo</string>
+    <string name="quick_setup_item_dnd">Quyền Không làm phiền / Chuông</string>
+    <string name="quick_setup_item_dialer">Nguồn cuộc gọi tin cậy</string>
+    <string name="setup_title">Thiết lập Urgent Call</string>
+    <string name="setup_step_indicator">Bước %1$d trên %2$d</string>
+    <string name="setup_nav_step1">1. Thông báo</string>
+    <string name="setup_nav_step2">2. Chuông</string>
+    <string name="setup_nav_step3">3. Điện thoại</string>
+    <string name="setup_nav_step4">4. Kiểm tra</string>
+    <string name="setup_nav_step5">5. Hoàn tất</string>
+    <string name="setup_step1_title">Cho phép phát hiện cuộc gọi</string>
+    <string name="setup_step1_body">Urgent Call cần quyền truy cập thông báo để nhận biết thông báo cuộc gọi nhỡ từ ứng dụng điện thoại. Nội dung thông báo chỉ lưu trên thiết bị này.</string>
+    <string name="setup_step1_button">Mở quyền truy cập thông báo</string>
+    <string name="setup_step1_granted_note">Đã bật quyền truy cập thông báo. Nhấn Tiếp tục cho bước tiếp theo.</string>
+    <string name="setup_step2_title">Cho phép đổ chuông khẩn cấp</string>
+    <string name="setup_step2_body">Quyền này cho phép Urgent Call tạm thời chuyển chế độ Im lặng hoặc Rung sang Bình thường sau các cuộc gọi nhỡ lặp lại.</string>
+    <string name="setup_step2_button">Mở quyền Không làm phiền</string>
+    <string name="setup_step2_granted_note">Đã bật quyền Không làm phiền. Urgent Call giờ có thể bật chuông khi cần.</string>
+    <string name="setup_step3_title">Chọn nguồn cuộc gọi</string>
+    <string name="setup_step3_body">Chọn ứng dụng điện thoại, WhatsApp hoặc cả hai. Chỉ cuộc gọi nhỡ từ các nguồn đã chọn mới được tính.</string>
+    <string name="setup_step3_suggested_badge">Đề xuất</string>
+    <string name="setup_step3_observed_badge">Ứng dụng gọi được phát hiện</string>
+    <string name="setup_step3_voip_badge">Cuộc gọi Thoại &amp; Video</string>
+    <string name="setup_step3_quick_pick">Dùng đề xuất: %1$s</string>
+    <string name="setup_step3_also_add_whatsapp">Thêm cả %1$s</string>
+    <string name="setup_step3_selected_banner">Nguồn cuộc gọi đã chọn: %1$s</string>
+    <string name="setup_step3_no_dialers">Không tự động phát hiện ứng dụng gọi nào. Hãy làm mới sau khi cài đặt ứng dụng điện thoại hoặc WhatsApp.</string>
+    <string name="setup_step3_refresh">Làm mới ứng dụng</string>
+    <string name="setup_step4_title">Kiểm tra bảo vệ</string>
+    <string name="setup_step4_body">Chạy kiểm tra an toàn 10 giây để xác minh Urgent Call có thể chuyển chuông sang Bình thường và khôi phục lại gọn gàng.</string>
+    <string name="setup_step4_dnd_required_note">Vẫn thiếu quyền Không làm phiền. Hãy bật quyền này trước để kiểm tra 10 giây có thể đổi chế độ chuông.</string>
+    <string name="setup_step4_passed_note">Kiểm tra bảo vệ thành công! Thiết bị của bạn hỗ trợ bật chuông và khôi phục tự động.</string>
+    <string name="setup_step4_skip">Tạm bỏ qua kiểm tra</string>
+    <string name="setup_step5_title">Bật bảo vệ</string>
+    <string name="setup_step5_summary_timed">Sau %1$d cuộc gọi nhỡ trong %2$d phút, chuông sẽ bật tối đa %3$d phút.</string>
+    <string name="setup_step5_summary_manual">Sau %1$d cuộc gọi nhỡ trong %2$d phút, chuông sẽ bật cho đến khi bạn tắt thủ công.</string>
+    <string name="setup_step5_checklist_title">Danh sách kiểm tra sẵn sàng</string>
+    <string name="setup_step5_all_ready">Mọi quyền cần thiết và nguồn cuộc gọi của bạn đã sẵn sàng.</string>
+    <string name="setup_step5_tap_to_fix">Sửa ngay</string>
+    <string name="setup_step5_notification_note">Thông báo trạng thái (tùy chọn) cho phép Urgent Call hiển thị cảnh báo và nút Kết thúc chế độ khẩn cấp khi chuông đang bật.</string>
+    <string name="setup_step5_allow_notifications">Cho phép thông báo trạng thái</string>
+    <string name="setup_step5_notifications_granted">Đã cho phép thông báo trạng thái</string>
+    <string name="setup_step5_notifications_denied">Thông báo trạng thái tắt (phát hiện cuộc gọi vẫn hoạt động)</string>
+    <string name="setup_step5_enable_button">Bật bảo vệ</string>
+    <string name="setup_granted_badge">Đã cấp</string>
+    <string name="setup_missing_badge">Bắt buộc</string>
+    <string name="setup_next_button">Tiếp tục</string>
+    <string name="setup_back_button">Quay lại</string>
+
+    <!-- Settings Screen -->
+    <string name="settings_title">Cài đặt</string>
+    <string name="settings_section_rule">Quy tắc khẩn cấp</string>
+    <string name="settings_missed_calls_title">Số cuộc gọi nhỡ cần thiết</string>
+    <string name="settings_missed_calls_value">%1$d cuộc gọi</string>
+    <string name="settings_window_title">Khung thời gian phát hiện</string>
+    <string name="settings_minutes_value">%1$d phút</string>
+    <string name="settings_duration_title">Thời lượng chuông khẩn cấp</string>
+    <string name="settings_duration_manual">Cho đến khi tắt thủ công</string>
+    <string name="settings_cooldown_title">Thời gian nghỉ</string>
+    <string name="settings_cooldown_off">Tắt (Không nghỉ)</string>
+    <string name="settings_restore_title">Khôi phục chế độ trước</string>
+    <string name="settings_restore_subtitle">Tự động quay về Im lặng hoặc Rung sau chuông khẩn cấp trừ khi bạn tự thay đổi</string>
+    <string name="settings_section_source_and_test">Nguồn gọi &amp; Xác minh</string>
+    <string name="settings_call_source_title">Nguồn cuộc gọi</string>
+    <string name="settings_call_source_none">Chưa chọn nguồn cuộc gọi tin cậy</string>
+    <string name="settings_test_protection_title">Kiểm tra bảo vệ</string>
+    <string name="settings_test_protection_subtitle">Kiểm tra quyền DND, bật chế độ Bình thường và khôi phục an toàn</string>
+    <string name="settings_section_history">Lịch sử &amp; Lưu trữ</string>
+    <string name="settings_retention_title">Thời gian lưu lịch sử</string>
+    <string name="settings_retention_days">%1$d ngày</string>
+    <string name="settings_retention_year">1 năm</string>
+    <string name="settings_retention_forever">Mãi mãi</string>
+    <string name="settings_section_privacy">Quyền riêng tư</string>
+    <string name="privacy_statement">Mọi dữ liệu phát hiện cuộc gọi và lịch sử hoạt động đều nằm trên thiết bị này. Urgent Call không tải lên bất kỳ thông tin nào.</string>
+    <string name="privacy_details">Urgent Call không yêu cầu quyền internet, danh bạ, nhật ký cuộc gọi, trạng thái điện thoại hay vị trí. Số điện thoại, tên người gọi và nội dung thông báo không bao giờ được lưu.</string>
+    <string name="settings_rerun_setup">Mở lại thiết lập hướng dẫn</string>
+    <string name="settings_section_language">Ngôn ngữ</string>
+    <string name="settings_language_title">Ngôn ngữ ứng dụng</string>
+    <string name="settings_language_system">Theo ngôn ngữ hệ thống</string>
+    <string name="settings_version_format">Phiên bản %1$s (Bản dựng %2$d)</string>
+
+    <!-- Test Protection Screen -->
+    <string name="test_title">Kiểm tra bảo vệ</string>
+    <string name="test_explanation_title">Kiểm tra chuông an toàn trong 10 giây</string>
+    <string name="test_explanation_body">Bài kiểm tra này kiểm tra quyền Không làm phiền, chuyển điện thoại sang Bình thường trong 10 giây, xác nhận thay đổi và khôi phục lại chế độ ban đầu. Không ảnh hưởng tiến trình cuộc gọi nhỡ hay bắt đầu thời gian nghỉ. Nếu bạn tự đổi chế độ trong lúc thử, quá trình khôi phục sẽ không ghi đè lựa chọn của bạn.</string>
+    <string name="test_start_button">Bắt đầu kiểm tra 10 giây</string>
+    <string name="test_cancel_button">Hủy kiểm tra</string>
+    <string name="test_running_title">Đang kiểm tra</string>
+    <string name="test_countdown_format">Khôi phục sau %1$d giây…</string>
+    <string name="test_original_mode_format">Chế độ ban đầu đã lưu: %1$s</string>
+    <string name="test_passed_title">Kiểm tra thành công</string>
+    <string name="test_passed_body">Urgent Call đã bật chuông Bình thường và xác minh khôi phục an toàn thành công.</string>
+    <string name="test_failed_title">Kiểm tra thất bại</string>
+    <string name="test_confirm_title">Chạy kiểm tra chuông 10 giây?</string>
+    <string name="test_confirm_body">Chuông điện thoại sẽ tạm thời chuyển sang Bình thường trong 10 giây rồi trở lại chế độ trước đó.</string>
+    <string name="test_confirm_action">Chạy kiểm tra</string>
+
+    <!-- History Screen -->
+    <string name="history_title">Lịch sử hoạt động</string>
+    <string name="history_search_hint">Tìm thông báo, gói, lý do…</string>
+    <string name="history_empty_title">Chưa có hoạt động nào được ghi lại</string>
+    <string name="history_empty_subtitle">Các sự kiện, chuyển đổi trạng thái, thông báo bị bỏ qua và thay đổi cài đặt sẽ hiển thị cục bộ tại đây.</string>
+    <string name="history_filter_all">Tất cả</string>
+    <string name="history_filter_calls">Cuộc gọi</string>
+    <string name="history_filter_emergency">Khẩn cấp</string>
+    <string name="history_filter_permissions">Quyền</string>
+    <string name="history_filter_ignored">Đã bỏ qua</string>
+    <string name="history_filter_errors">Lỗi</string>
+    <string name="history_filter_tests">Kiểm tra</string>
+    <string name="history_filter_settings">Cài đặt</string>
+    <string name="history_export_action">Xuất lịch sử</string>
+    <string name="history_clear_action">Xóa lịch sử</string>
+    <string name="history_clear_dialog_title">Xóa lịch sử hoạt động?</string>
+    <string name="history_clear_dialog_body">Xóa toàn bộ lịch sử hoạt động đã lưu? Không thể hoàn tác.</string>
+    <string name="history_clear_confirm">Xóa tất cả</string>
+    <string name="history_export_dialog_title">Xuất lịch sử</string>
+    <string name="history_export_dialog_body">Chọn định dạng xuất cục bộ. Chỉ dữ liệu chẩn đoán đã lọc sạch được xuất; không bao gồm số điện thoại, danh bạ hay nội dung thông báo.</string>
+    <string name="history_export_csv">Xuất CSV</string>
+    <string name="history_export_json">Xuất JSON</string>
+    <string name="history_export_success">Xuất lịch sử thành công</string>
+    <string name="history_export_failure">Không thể xuất lịch sử: %1$s</string>
+    <string name="history_meta_category">Danh mục</string>
+    <string name="history_meta_type">Loại sự kiện</string>
+    <string name="history_meta_result">Kết quả</string>
+    <string name="history_meta_reason">Lý do</string>
+    <string name="history_meta_package">Gói nguồn</string>
+    <string name="history_meta_modes">Đổi chế độ</string>
+    <string name="history_meta_progress">Tiến trình</string>
+    <string name="history_meta_session">ID phiên</string>
+    <string name="history_date_today">Hôm nay</string>
+    <string name="history_date_yesterday">Hôm qua</string>
+    <string name="history_cat_call_detection">Phát hiện cuộc gọi</string>
+    <string name="history_cat_emergency_mode">Chế độ khẩn cấp</string>
+    <string name="history_cat_ringer_change">Đổi chuông</string>
+    <string name="history_cat_restoration">Khôi phục</string>
+    <string name="history_cat_cooldown">Thời gian nghỉ</string>
+    <string name="history_cat_permission">Quyền</string>
+    <string name="history_cat_setup">Thiết lập</string>
+    <string name="history_cat_setting">Cài đặt</string>
+    <string name="history_cat_test">Kiểm tra</string>
+    <string name="history_cat_recovery">Phục hồi</string>
+    <string name="history_cat_ignored_event">Sự kiện bị bỏ qua</string>
+    <string name="history_cat_error">Lỗi</string>
+    <string name="history_cat_user_action">Thao tác người dùng</string>
+    <string name="history_msg_missed_call_accepted">Đã ghi nhận cuộc gọi nhỡ (%1$d)</string>
+    <string name="history_msg_threshold_reached">Đã đạt ngưỡng cuộc gọi nhỡ (%1$d cuộc gọi)</string>
+    <string name="history_msg_emergency_started">Đã bật chuông khẩn cấp</string>
+    <string name="history_msg_emergency_ended">Phiên chuông khẩn cấp hoàn tất an toàn</string>
+    <string name="history_msg_emergency_manual_end">Đã tắt chuông khẩn cấp thủ công</string>
+    <string name="history_msg_mode_restored">Đã khôi phục chế độ chuông trước đó</string>
+    <string name="history_msg_cooldown_started">Thời gian nghỉ đang hoạt động</string>
+    <string name="history_msg_cooldown_completed">Đã hoàn tất thời gian nghỉ</string>
+    <string name="history_msg_cooldown_ended_early">Người dùng kết thúc thời gian nghỉ sớm</string>
+    <string name="history_msg_cooldown_skipped_disabled">Đã bỏ qua thời gian nghỉ (tắt trong Cài đặt)</string>
+    <string name="history_msg_progress_reset">Đã đặt lại thủ công tiến trình cuộc gọi nhỡ</string>
+    <string name="history_msg_protection_enabled">Đã bật bảo vệ</string>
+    <string name="history_msg_protection_disabled">Đã tắt bảo vệ</string>
+    <string name="history_msg_test_started">Đã bắt đầu kiểm tra bảo vệ</string>
+    <string name="history_msg_test_passed">Kiểm tra bảo vệ đạt yêu cầu</string>
+    <string name="history_msg_test_cancelled">Người dùng đã hủy kiểm tra bảo vệ</string>
+    <string name="history_msg_history_cleared">Người dùng đã xóa lịch sử</string>
+
+    <!-- Local Notifications -->
+    <string name="channel_emergency_name">Chuông khẩn cấp</string>
+    <string name="channel_emergency_desc">Hiển thị khi Urgent Call tạm thời bật chuông Bình thường sau các cuộc gọi nhỡ.</string>
+    <string name="channel_alerts_name">Thiết lập &amp; Cảnh báo</string>
+    <string name="channel_alerts_desc">Cảnh báo quan trọng khi quyền bị thu hồi hoặc điều khiển chuông gặp lỗi.</string>
+    <string name="notif_emergency_title">Urgent Call đã bật chuông sau %1$d cuộc gọi nhỡ.</string>
+    <string name="notif_emergency_body_timed">Chuông Bình thường đang bật (trước đó: %1$s). Tự động khôi phục lúc %2$s.</string>
+    <string name="notif_emergency_body_manual">Chuông Bình thường đang bật (trước đó: %1$s). Nhấn Kết thúc chế độ khẩn cấp khi xong.</string>
+    <string name="notif_end_emergency_action">Kết thúc chế độ khẩn cấp</string>
+    <string name="notif_permission_warning_title">Thiết lập Urgent Call cần chú ý</string>
+    <string name="notif_permission_warning_body">Quyền truy cập bắt buộc đã bị xóa. Mở ứng dụng để khôi phục bảo vệ.</string>
+
+    <!-- Dialer Picker -->
+    <string name="dialer_picker_title">Chọn nguồn cuộc gọi tin cậy</string>
+    <string name="dialer_picker_subtitle">Chọn ứng dụng điện thoại, WhatsApp hoặc cả hai để theo dõi cuộc gọi nhỡ.</string>
+    <string name="dialer_picker_done">Xong</string>
+
+    <!-- Battery Reliability Guidance -->
+    <string name="settings_battery_title">Quyền pin chạy nền</string>
+    <string name="settings_battery_unrestricted">Không hạn chế (Khuyên dùng)</string>
+    <string name="settings_battery_optimized">Pin đang tối ưu — chạm để bỏ hạn chế</string>
+    <string name="setup_step5_battery_tip">Để phát hiện nền ổn định: đặt Pin thành Không hạn chế nếu điện thoại hay tạm dừng ứng dụng.</string>
+    <string name="setup_step5_battery_button">Mở cài đặt pin</string>
+</resources>

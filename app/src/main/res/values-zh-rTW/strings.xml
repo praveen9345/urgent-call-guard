@@ -1,0 +1,282 @@
+<resources>
+    <string name="app_name">Urgent Call</string>
+    <string name="app_tagline">絕不錯過任何緊急重複來電。</string>
+    <string name="notification_listener_label">Urgent Call 偵測器</string>
+
+    <!-- Navigation & Top Bar -->
+    <string name="cd_history_action">開啟活動紀錄</string>
+    <string name="cd_settings_action">開啟設定</string>
+    <string name="cd_back_action">返回</string>
+    <string name="cd_setup_action">開啟設定精靈</string>
+    <string name="cd_status_icon">保護狀態圖示</string>
+    <string name="cd_expand_details">切換診斷詳細資料</string>
+    <string name="cd_clear_search">清除搜尋</string>
+
+    <!-- Main Statuses -->
+    <string name="status_ready">就緒</string>
+    <string name="status_protection_off">保護已關閉</string>
+    <string name="status_setup_required">需要設定</string>
+    <string name="status_calls_detected">已偵測 %1$d / %2$d 通來電</string>
+    <string name="status_emergency_starting">正在啟動緊急響鈴</string>
+    <string name="status_emergency_ringing">緊急響鈴中</string>
+    <string name="status_restoring">正在恢復先前模式</string>
+    <string name="status_cooldown">冷卻中</string>
+    <string name="status_error">錯誤需要注意</string>
+
+    <!-- Main Screen Labels -->
+    <string name="protection_switch_label">保護</string>
+    <string name="protection_switch_active">正在監測未接來電</string>
+    <string name="protection_switch_paused">監測已暫停</string>
+    <string name="configured_rule_label">目前規則</string>
+    <string name="configured_rule_format">%2$d 分鐘內 %1$d 通未接來電</string>
+    <string name="resulting_action_until_manual">響鈴開啟直到手動結束</string>
+    <string name="resulting_action_timed">響鈴開啟最多 %1$d 分鐘</string>
+    <string name="finish_setup_button">完成設定</string>
+
+    <!-- Progress Card -->
+    <string name="progress_card_title">未接來電時間窗</string>
+    <string name="progress_waiting">正在等待重複未接來電</string>
+    <string name="progress_count_format">未接來電 %1$d / %2$d</string>
+    <string name="progress_last_event_time">上次接受的事件：%1$s</string>
+    <string name="progress_expires_at">時間窗到期：%1$s</string>
+    <string name="progress_current_mode">目前手機模式：%1$s</string>
+    <string name="progress_normal_mode_hint">手機目前處於正常模式。請切換至靜音或震動以啟動緊急來電救援。</string>
+    <string name="progress_trusted_source">受信任的通話來源：%1$s</string>
+    <string name="progress_trusted_sources">受信任的通話來源：%1$s</string>
+    <string name="progress_no_source">未選擇</string>
+    <string name="reset_progress_button">重設進度</string>
+
+    <!-- Emergency Card -->
+    <string name="emergency_card_title">緊急響鈴已開啟</string>
+    <string name="emergency_countdown_format">將於 %1$s 後自動結束</string>
+    <string name="emergency_until_manual_note">保持開啟直到手動結束</string>
+    <string name="emergency_previous_mode">先前模式：%1$s</string>
+    <string name="emergency_current_mode">目前模式：%1$s</string>
+    <string name="end_emergency_button">結束緊急模式</string>
+
+    <!-- Cooldown Card -->
+    <string name="cooldown_card_title">冷卻期已開啟</string>
+    <string name="cooldown_remaining_format">剩餘時間：%1$s</string>
+    <string name="cooldown_resumes_at">將於 %1$s 自動恢復</string>
+    <string name="cooldown_explanation">恢復安靜模式後暫時暫停自動響鈴，以防止連續來電立即再次觸發。</string>
+    <string name="end_cooldown_early_button">提早結束冷卻</string>
+    <string name="end_cooldown_dialog_title">提早結束冷卻期？</string>
+    <string name="end_cooldown_dialog_body">提早結束冷卻後，若再次收到重複未接來電，將立即恢復自動響鈴。是否繼續？</string>
+    <string name="dialog_confirm">確認</string>
+    <string name="dialog_cancel">取消</string>
+
+    <!-- Warnings -->
+    <string name="warning_notification_access_title">缺少通知存取權限</string>
+    <string name="warning_notification_access_body">在開啟通知存取權之前，Urgent Call 無法偵測未接來電通知。</string>
+    <string name="warning_restricted_toggle_prompt">開關呈灰色或被封鎖？(Android 13+)</string>
+    <string name="warning_restricted_title">解鎖受限設定（適用於下載的 APK）</string>
+    <string name="warning_restricted_steps">1. 點選下方的「開啟應用程式資訊」。\n2. 點選右上角的 ⋮ 選單並選擇「允許受限設定」。\n3. 返回此處並點選「修復」以開啟通知存取權。</string>
+    <string name="open_app_info_button">開啟應用程式資訊</string>
+    <string name="warning_dnd_access_title">缺少零打擾 / 響鈴控制權限</string>
+    <string name="warning_dnd_access_body">Urgent Call 需要零打擾存取權才能將靜音或震動模式切換為正常模式。</string>
+    <string name="warning_call_source_missing_title">缺少受信任的通話來源</string>
+    <string name="warning_call_source_missing_body">請選擇您的電話或撥號應用程式，確保不會計入無關通知。</string>
+    <string name="warning_call_source_unavailable_title">通話來源需要注意</string>
+    <string name="warning_call_source_unavailable_body">所選電話應用程式 (%1$s) 已被移除或停用。請選擇新的通話來源。</string>
+    <string name="warning_test_failed_title">保護測試需要注意</string>
+    <string name="warning_ringer_failed_title">響鈴控制失敗</string>
+    <string name="fix_button">修復</string>
+    <string name="select_source_button">選擇來源</string>
+    <string name="retry_test_button">執行測試</string>
+    <string name="dismiss_button">忽略</string>
+
+    <!-- Ringer Mode Labels -->
+    <string name="ringer_mode_silent">靜音</string>
+    <string name="ringer_mode_vibrate">震動</string>
+    <string name="ringer_mode_normal">正常</string>
+    <string name="ringer_mode_unknown">未知</string>
+
+    <!-- Setup Flow -->
+    <string name="quick_setup_card_title">快速引導設定</string>
+    <string name="quick_setup_card_progress">3 項核心設定已就緒 %1$d 項</string>
+    <string name="quick_setup_item_notifications">通知存取權</string>
+    <string name="quick_setup_item_dnd">零打擾 / 響鈴權限</string>
+    <string name="quick_setup_item_dialer">受信任通話來源</string>
+    <string name="setup_title">設定 Urgent Call</string>
+    <string name="setup_step_indicator">第 %1$d 步 / 共 %2$d 步</string>
+    <string name="setup_nav_step1">1. 通知</string>
+    <string name="setup_nav_step2">2. 響鈴</string>
+    <string name="setup_nav_step3">3. 撥號</string>
+    <string name="setup_nav_step4">4. 測試</string>
+    <string name="setup_nav_step5">5. 完成</string>
+    <string name="setup_step1_title">允許偵測來電</string>
+    <string name="setup_step1_body">Urgent Call 需要通知存取權以識別電話應用程式發出的未接來電通知。通知內容只會保留在這部裝置上。</string>
+    <string name="setup_step1_button">開啟通知存取權</string>
+    <string name="setup_step1_granted_note">通知存取權已開啟。點選「繼續」進入下一步。</string>
+    <string name="setup_step2_title">允許緊急響鈴</string>
+    <string name="setup_step2_body">此權限允許 Urgent Call 在重複未接來電後暫時將靜音或震動模式切換為正常響鈴。</string>
+    <string name="setup_step2_button">開啟零打擾權限</string>
+    <string name="setup_step2_granted_note">零打擾權限已開啟。Urgent Call 現在可在需要時開啟響鈴。</string>
+    <string name="setup_step3_title">選擇通話來源</string>
+    <string name="setup_step3_body">選擇您的電話應用程式、WhatsApp 或兩者皆選。只會統計來自所選來源的未接來電。</string>
+    <string name="setup_step3_suggested_badge">建議</string>
+    <string name="setup_step3_observed_badge">偵測到的通話應用程式</string>
+    <string name="setup_step3_voip_badge">語音與視訊通話</string>
+    <string name="setup_step3_quick_pick">使用建議：%1$s</string>
+    <string name="setup_step3_also_add_whatsapp">同時新增 %1$s</string>
+    <string name="setup_step3_selected_banner">已選通話來源：%1$s</string>
+    <string name="setup_step3_no_dialers">未自動偵測到撥號或通話應用程式。安裝電話應用程式或 WhatsApp 後請重新整理。</string>
+    <string name="setup_step3_refresh">重新整理應用程式</string>
+    <string name="setup_step4_title">測試保護功能</string>
+    <string name="setup_step4_body">執行安全的 10 秒測試，驗證 Urgent Call 能否切換至正常響鈴並乾淨地恢復原模式。</string>
+    <string name="setup_step4_dnd_required_note">仍缺少零打擾權限。請先開啟零打擾權限，以便 10 秒測試切換響鈴。</string>
+    <string name="setup_step4_passed_note">保護測試通過！您的裝置支援自動響鈴和恢復。</string>
+    <string name="setup_step4_skip">暫時跳過測試</string>
+    <string name="setup_step5_title">啟用保護</string>
+    <string name="setup_step5_summary_timed">在 %2$d 分鐘內收到 %1$d 通未接來電後，將開啟響鈴最多 %3$d 分鐘。</string>
+    <string name="setup_step5_summary_manual">在 %2$d 分鐘內收到 %1$d 通未接來電後，響鈴將保持開啟直到您手動結束。</string>
+    <string name="setup_step5_checklist_title">就緒檢查清單</string>
+    <string name="setup_step5_all_ready">所有必要權限與通話來源均已就緒。</string>
+    <string name="setup_step5_tap_to_fix">立即修復</string>
+    <string name="setup_step5_notification_note">狀態通知（選用）可讓 Urgent Call 在響鈴期間顯示提醒及「結束緊急模式」按鈕。</string>
+    <string name="setup_step5_allow_notifications">允許狀態通知</string>
+    <string name="setup_step5_notifications_granted">已允許狀態通知</string>
+    <string name="setup_step5_notifications_denied">狀態通知已關閉（來電偵測仍可運作）</string>
+    <string name="setup_step5_enable_button">啟用保護</string>
+    <string name="setup_granted_badge">已授予</string>
+    <string name="setup_missing_badge">必要</string>
+    <string name="setup_next_button">繼續</string>
+    <string name="setup_back_button">返回</string>
+
+    <!-- Settings Screen -->
+    <string name="settings_title">設定</string>
+    <string name="settings_section_rule">緊急規則</string>
+    <string name="settings_missed_calls_title">所需未接來電次數</string>
+    <string name="settings_missed_calls_value">%1$d 通</string>
+    <string name="settings_window_title">偵測時間窗</string>
+    <string name="settings_minutes_value">%1$d 分鐘</string>
+    <string name="settings_duration_title">緊急響鈴時間</string>
+    <string name="settings_duration_manual">直到手動結束</string>
+    <string name="settings_cooldown_title">冷卻時間</string>
+    <string name="settings_cooldown_off">關閉（無冷卻）</string>
+    <string name="settings_restore_title">恢復先前模式</string>
+    <string name="settings_restore_subtitle">除非您手動更改，否則在緊急響鈴後安全恢復為靜音或震動</string>
+    <string name="settings_section_source_and_test">通話來源與驗證</string>
+    <string name="settings_call_source_title">通話來源</string>
+    <string name="settings_call_source_none">未選擇受信任的通話來源</string>
+    <string name="settings_test_protection_title">測試保護</string>
+    <string name="settings_test_protection_subtitle">驗證零打擾權限、正常模式啟用與安全恢復</string>
+    <string name="settings_section_history">紀錄與保留</string>
+    <string name="settings_retention_title">紀錄保留時間</string>
+    <string name="settings_retention_days">%1$d 天</string>
+    <string name="settings_retention_year">1 年</string>
+    <string name="settings_retention_forever">永久</string>
+    <string name="settings_section_privacy">隱私權</string>
+    <string name="privacy_statement">所有來電偵測和活動紀錄均保留在這部裝置上。Urgent Call 不會上傳通知或通話資訊。</string>
+    <string name="privacy_details">Urgent Call 不請求網際網路、聯絡人、通話紀錄、手機狀態或位置權限。絕不儲存電話號碼、來電者姓名或通知文字。</string>
+    <string name="settings_rerun_setup">重新開啟引導設定</string>
+    <string name="settings_section_language">語言</string>
+    <string name="settings_language_title">應用程式語言</string>
+    <string name="settings_language_system">跟隨系統語言</string>
+    <string name="settings_version_format">版本 %1$s（組建 %2$d）</string>
+
+    <!-- Test Protection Screen -->
+    <string name="test_title">測試保護</string>
+    <string name="test_explanation_title">安全的 10 秒響鈴驗證</string>
+    <string name="test_explanation_body">此測試會檢查零打擾權限，將手機切換至正常模式 10 秒，驗證變更後安全恢復原本模式。不會變更未接來電進度或啟動冷卻期。若您在測試期間手動變更響鈴模式，恢復時不會覆寫您的選擇。</string>
+    <string name="test_start_button">開始 10 秒測試</string>
+    <string name="test_cancel_button">取消測試</string>
+    <string name="test_running_title">測試進行中</string>
+    <string name="test_countdown_format">將於 %1$d 秒後恢復…</string>
+    <string name="test_original_mode_format">已記錄原始模式：%1$s</string>
+    <string name="test_passed_title">測試通過</string>
+    <string name="test_passed_body">Urgent Call 已成功開啟正常響鈴並驗證安全恢復。</string>
+    <string name="test_failed_title">測試失敗</string>
+    <string name="test_confirm_title">執行 10 秒響鈴測試？</string>
+    <string name="test_confirm_body">您的手機鈴聲將暫時切換為正常模式 10 秒，然後恢復到先前的模式。</string>
+    <string name="test_confirm_action">執行測試</string>
+
+    <!-- History Screen -->
+    <string name="history_title">活動紀錄</string>
+    <string name="history_search_hint">搜尋訊息、套件、原因…</string>
+    <string name="history_empty_title">尚未紀錄任何活動</string>
+    <string name="history_empty_subtitle">事件、狀態轉換、已忽略的通知與設定變更將會顯示於本機。</string>
+    <string name="history_filter_all">全部</string>
+    <string name="history_filter_calls">來電</string>
+    <string name="history_filter_emergency">緊急</string>
+    <string name="history_filter_permissions">權限</string>
+    <string name="history_filter_ignored">已忽略</string>
+    <string name="history_filter_errors">錯誤</string>
+    <string name="history_filter_tests">測試</string>
+    <string name="history_filter_settings">設定</string>
+    <string name="history_export_action">匯出紀錄</string>
+    <string name="history_clear_action">清除紀錄</string>
+    <string name="history_clear_dialog_title">清除活動紀錄？</string>
+    <string name="history_clear_dialog_body">刪除所有已儲存的活動紀錄？此操作無法復原。</string>
+    <string name="history_clear_confirm">全部刪除</string>
+    <string name="history_export_dialog_title">匯出紀錄</string>
+    <string name="history_export_dialog_body">選擇本機匯出格式。只會匯出已去識別化的診斷資料，不包含電話號碼、聯絡人或通知內容。</string>
+    <string name="history_export_csv">匯出 CSV</string>
+    <string name="history_export_json">匯出 JSON</string>
+    <string name="history_export_success">紀錄匯出成功</string>
+    <string name="history_export_failure">無法匯出紀錄：%1$s</string>
+    <string name="history_meta_category">類別</string>
+    <string name="history_meta_type">事件類型</string>
+    <string name="history_meta_result">結果</string>
+    <string name="history_meta_reason">原因</string>
+    <string name="history_meta_package">來源套件</string>
+    <string name="history_meta_modes">模式變更</string>
+    <string name="history_meta_progress">進度</string>
+    <string name="history_meta_session">工作階段 ID</string>
+    <string name="history_date_today">今天</string>
+    <string name="history_date_yesterday">昨天</string>
+    <string name="history_cat_call_detection">來電偵測</string>
+    <string name="history_cat_emergency_mode">緊急模式</string>
+    <string name="history_cat_ringer_change">響鈴變更</string>
+    <string name="history_cat_restoration">模式恢復</string>
+    <string name="history_cat_cooldown">冷卻</string>
+    <string name="history_cat_permission">權限</string>
+    <string name="history_cat_setup">設定精靈</string>
+    <string name="history_cat_setting">設定</string>
+    <string name="history_cat_test">測試</string>
+    <string name="history_cat_recovery">狀態恢復</string>
+    <string name="history_cat_ignored_event">已忽略事件</string>
+    <string name="history_cat_error">錯誤</string>
+    <string name="history_cat_user_action">使用者操作</string>
+    <string name="history_msg_missed_call_accepted">已紀錄未接來電 (%1$d)</string>
+    <string name="history_msg_threshold_reached">達到未接來電門檻 (%1$d 通)</string>
+    <string name="history_msg_emergency_started">已啟用緊急響鈴</string>
+    <string name="history_msg_emergency_ended">緊急響鈴工作階段已安全結束</string>
+    <string name="history_msg_emergency_manual_end">已手動結束緊急響鈴</string>
+    <string name="history_msg_mode_restored">已恢復先前的響鈴模式</string>
+    <string name="history_msg_cooldown_started">冷卻期已啟用</string>
+    <string name="history_msg_cooldown_completed">冷卻期已完成</string>
+    <string name="history_msg_cooldown_ended_early">使用者提早結束冷卻期</string>
+    <string name="history_msg_cooldown_skipped_disabled">已跳過冷卻期（在設定中關閉）</string>
+    <string name="history_msg_progress_reset">已手動重設未接來電進度</string>
+    <string name="history_msg_protection_enabled">保護已開啟</string>
+    <string name="history_msg_protection_disabled">保護已關閉</string>
+    <string name="history_msg_test_started">已開始保護測試</string>
+    <string name="history_msg_test_passed">保護測試通過</string>
+    <string name="history_msg_test_cancelled">使用者取消了保護測試</string>
+    <string name="history_msg_history_cleared">使用者清除了紀錄</string>
+
+    <!-- Local Notifications -->
+    <string name="channel_emergency_name">緊急響鈴</string>
+    <string name="channel_emergency_desc">當 Urgent Call 在未接來電後暫時開啟正常響鈴時顯示。</string>
+    <string name="channel_alerts_name">設定與警告</string>
+    <string name="channel_alerts_desc">權限被撤銷或響鈴控制失敗時的重要提醒。</string>
+    <string name="notif_emergency_title">Urgent Call 在 %1$d 通未接來電後開啟了響鈴。</string>
+    <string name="notif_emergency_body_timed">正常響鈴已開啟（原模式：%1$s）。將於 %2$s 自動恢復。</string>
+    <string name="notif_emergency_body_manual">正常響鈴已開啟（原模式：%1$s）。完成後點選結束緊急模式。</string>
+    <string name="notif_end_emergency_action">結束緊急模式</string>
+    <string name="notif_permission_warning_title">Urgent Call 設定需要注意</string>
+    <string name="notif_permission_warning_body">所需權限已被移除。開啟應用程式以恢復未接來電保護。</string>
+
+    <!-- Dialer Picker -->
+    <string name="dialer_picker_title">選擇受信任的通話來源</string>
+    <string name="dialer_picker_subtitle">選擇您的電話應用程式、WhatsApp 或兩者，以監測未接來電。</string>
+    <string name="dialer_picker_done">完成</string>
+
+    <!-- Battery Reliability Guidance -->
+    <string name="settings_battery_title">背景電池權限</string>
+    <string name="settings_battery_unrestricted">無限制（建議）</string>
+    <string name="settings_battery_optimized">已最佳化電池 — 點選設為無限制</string>
+    <string name="setup_step5_battery_tip">為保持背景偵測可靠：若您的手機會暫停閒置應用程式，請將電池設為「無限制」。</string>
+    <string name="setup_step5_battery_button">開啟電池設定</string>
+</resources>

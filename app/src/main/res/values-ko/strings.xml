@@ -1,0 +1,282 @@
+<resources>
+    <string name="app_name">Urgent Call</string>
+    <string name="app_tagline">긴급한 반복 전화를 절대 놓치지 마세요.</string>
+    <string name="notification_listener_label">Urgent Call 감지기</string>
+
+    <!-- Navigation & Top Bar -->
+    <string name="cd_history_action">활동 기록 열기</string>
+    <string name="cd_settings_action">설정 열기</string>
+    <string name="cd_back_action">뒤로 이동</string>
+    <string name="cd_setup_action">설정 마법사 열기</string>
+    <string name="cd_status_icon">보호 상태 아이콘</string>
+    <string name="cd_expand_details">진단 세부정보 전환</string>
+    <string name="cd_clear_search">검색 지우기</string>
+
+    <!-- Main Statuses -->
+    <string name="status_ready">대기 중</string>
+    <string name="status_protection_off">보호 꺼짐</string>
+    <string name="status_setup_required">설정 필요</string>
+    <string name="status_calls_detected">%2$d통 중 %1$d통 감지됨</string>
+    <string name="status_emergency_starting">긴급 벨소리 시작 중</string>
+    <string name="status_emergency_ringing">긴급 벨소리 울림</string>
+    <string name="status_restoring">이전 모드 복원 중</string>
+    <string name="status_cooldown">대기 시간</string>
+    <string name="status_error">오류 확인 필요</string>
+
+    <!-- Main Screen Labels -->
+    <string name="protection_switch_label">보호</string>
+    <string name="protection_switch_active">부재중 전화 모니터링 중</string>
+    <string name="protection_switch_paused">모니터링 일시 중지됨</string>
+    <string name="configured_rule_label">활성 규칙</string>
+    <string name="configured_rule_format">%2$d분 내 부재중 전화 %1$d회</string>
+    <string name="resulting_action_until_manual">수동으로 종료할 때까지 벨소리 켜짐</string>
+    <string name="resulting_action_timed">최대 %1$d분 동안 벨소리 켜짐</string>
+    <string name="finish_setup_button">설정 완료</string>
+
+    <!-- Progress Card -->
+    <string name="progress_card_title">부재중 전화 창</string>
+    <string name="progress_waiting">반복되는 부재중 전화를 기다리는 중</string>
+    <string name="progress_count_format">%2$d통 중 %1$d통 부재중</string>
+    <string name="progress_last_event_time">마지막 수락된 이벤트: %1$s</string>
+    <string name="progress_expires_at">창 만료 시간: %1$s</string>
+    <string name="progress_current_mode">현재 휴대전화 모드: %1$s</string>
+    <string name="progress_normal_mode_hint">현재 휴대전화가 일반 모드입니다. 긴급 전화 보호를 작동시키려면 무음 또는 진동으로 전환하세요.</string>
+    <string name="progress_trusted_source">신뢰할 수 있는 통화 앱: %1$s</string>
+    <string name="progress_trusted_sources">신뢰할 수 있는 통화 앱: %1$s</string>
+    <string name="progress_no_source">선택되지 않음</string>
+    <string name="reset_progress_button">진행 상황 초기화</string>
+
+    <!-- Emergency Card -->
+    <string name="emergency_card_title">긴급 벨소리 활성화됨</string>
+    <string name="emergency_countdown_format">%1$s 후 자동 종료</string>
+    <string name="emergency_until_manual_note">수동으로 종료할 때까지 유지됩니다</string>
+    <string name="emergency_previous_mode">이전 모드: %1$s</string>
+    <string name="emergency_current_mode">현재 모드: %1$s</string>
+    <string name="end_emergency_button">긴급 모드 종료</string>
+
+    <!-- Cooldown Card -->
+    <string name="cooldown_card_title">대기 시간 활성화됨</string>
+    <string name="cooldown_remaining_format">남은 시간: %1$s</string>
+    <string name="cooldown_resumes_at">%1$s에 자동 재개</string>
+    <string name="cooldown_explanation">무음 모드가 복원된 직후 반복 전화로 인해 바로 다시 울리지 않도록 자동 벨소리가 일시 중지됩니다.</string>
+    <string name="end_cooldown_early_button">대기 시간 조기 종료</string>
+    <string name="end_cooldown_dialog_title">대기 시간을 조기 종료할까요?</string>
+    <string name="end_cooldown_dialog_body">대기 시간을 일찍 종료하면 반복 부재중 전화가 올 때 자동 벨소리 전환이 즉시 다시 시작됩니다. 계속할까요?</string>
+    <string name="dialog_confirm">확인</string>
+    <string name="dialog_cancel">취소</string>
+
+    <!-- Warnings -->
+    <string name="warning_notification_access_title">알림 접근 권한 없음</string>
+    <string name="warning_notification_access_body">알림 접근 권한이 허용될 때까지 Urgent Call은 부재중 전화 알림을 감지할 수 없습니다.</string>
+    <string name="warning_restricted_toggle_prompt">스위치가 회색이거나 차단되었나요? (Android 13+)</string>
+    <string name="warning_restricted_title">제한된 설정 잠금 해제 (다운로드 APK용)</string>
+    <string name="warning_restricted_steps">1. 아래의 앱 정보 열기를 누르세요.\n2. 오른쪽 상단 ⋮ 메뉴를 누르고 제한된 설정 허용을 선택하세요.\n3. 여기로 돌아와 해결을 눌러 알림 접근 권한을 켜세요.</string>
+    <string name="open_app_info_button">앱 정보 열기</string>
+    <string name="warning_dnd_access_title">방해 금지 / 벨소리 권한 없음</string>
+    <string name="warning_dnd_access_body">Urgent Call은 무음 또는 진동 모드를 일반 모드로 바꾸기 위해 방해 금지 접근 권한이 필요합니다.</string>
+    <string name="warning_call_source_missing_title">신뢰할 수 있는 통화 앱 없음</string>
+    <string name="warning_call_source_missing_body">관련 없는 알림이 계산되지 않도록 전화 또는 다이얼러 앱을 선택하세요.</string>
+    <string name="warning_call_source_unavailable_title">통화 앱 확인 필요</string>
+    <string name="warning_call_source_unavailable_body">선택한 전화 앱(%1$s)이 삭제되었거나 비활성화되었습니다. 새 통화 앱을 선택하세요.</string>
+    <string name="warning_test_failed_title">보호 테스트 확인 필요</string>
+    <string name="warning_ringer_failed_title">벨소리 제어 실패</string>
+    <string name="fix_button">해결</string>
+    <string name="select_source_button">앱 선택</string>
+    <string name="retry_test_button">테스트 실행</string>
+    <string name="dismiss_button">닫기</string>
+
+    <!-- Ringer Mode Labels -->
+    <string name="ringer_mode_silent">무음</string>
+    <string name="ringer_mode_vibrate">진동</string>
+    <string name="ringer_mode_normal">일반</string>
+    <string name="ringer_mode_unknown">알 수 없음</string>
+
+    <!-- Setup Flow -->
+    <string name="quick_setup_card_title">빠른 안내 설정</string>
+    <string name="quick_setup_card_progress">필수 3개 항목 중 %1$d개 준비됨</string>
+    <string name="quick_setup_item_notifications">알림 접근 권한</string>
+    <string name="quick_setup_item_dnd">방해 금지 / 벨소리 권한</string>
+    <string name="quick_setup_item_dialer">신뢰할 수 있는 통화 앱</string>
+    <string name="setup_title">Urgent Call 설정</string>
+    <string name="setup_step_indicator">%1$d / %2$d단계</string>
+    <string name="setup_nav_step1">1. 알림</string>
+    <string name="setup_nav_step2">2. 벨소리</string>
+    <string name="setup_nav_step3">3. 전화</string>
+    <string name="setup_nav_step4">4. 테스트</string>
+    <string name="setup_nav_step5">5. 완료</string>
+    <string name="setup_step1_title">전화 감지 허용</string>
+    <string name="setup_step1_body">전화 앱의 부재중 전화 알림을 인식하려면 알림 접근 권한이 필요합니다. 알림 내용은 이 기기에만 머무릅니다.</string>
+    <string name="setup_step1_button">알림 접근 권한 열기</string>
+    <string name="setup_step1_granted_note">알림 접근 권한이 활성화되었습니다. 계속을 눌러 다음 단계로 진행하세요.</string>
+    <string name="setup_step2_title">긴급 벨소리 허용</string>
+    <string name="setup_step2_body">이 권한을 통해 반복 부재중 전화 후 무음 또는 진동 모드를 일시적으로 일반 모드로 전환할 수 있습니다.</string>
+    <string name="setup_step2_button">방해 금지 권한 열기</string>
+    <string name="setup_step2_granted_note">방해 금지 권한이 활성화되었습니다. 이제 필요 시 벨소리를 켤 수 있습니다.</string>
+    <string name="setup_step3_title">통화 앱 선택</string>
+    <string name="setup_step3_body">전화 앱, WhatsApp 또는 둘 다 선택하세요. 선택한 앱의 부재중 전화만 계산됩니다.</string>
+    <string name="setup_step3_suggested_badge">추천</string>
+    <string name="setup_step3_observed_badge">감지된 통화 앱</string>
+    <string name="setup_step3_voip_badge">음성 및 영상 통화</string>
+    <string name="setup_step3_quick_pick">추천 사용: %1$s</string>
+    <string name="setup_step3_also_add_whatsapp">%1$s도 추가</string>
+    <string name="setup_step3_selected_banner">선택된 통화 앱: %1$s</string>
+    <string name="setup_step3_no_dialers">통화 앱이 자동으로 감지되지 않았습니다. 전화 앱이나 WhatsApp 설치 후 새로고침하세요.</string>
+    <string name="setup_step3_refresh">앱 새로고침</string>
+    <string name="setup_step4_title">보호 테스트</string>
+    <string name="setup_step4_body">안전한 10초 테스트를 실행하여 Urgent Call이 벨소리를 일반 모드로 전환하고 깔끔하게 복원할 수 있는지 확인하세요.</string>
+    <string name="setup_step4_dnd_required_note">방해 금지 권한이 아직 없습니다. 10초 테스트가 벨소리를 변경하려면 먼저 방해 금지 권한을 켜세요.</string>
+    <string name="setup_step4_passed_note">보호 테스트 통과! 기기가 자동 벨소리 전환 및 복원을 지원합니다.</string>
+    <string name="setup_step4_skip">지금은 테스트 건너뛰기</string>
+    <string name="setup_step5_title">보호 활성화</string>
+    <string name="setup_step5_summary_timed">%2$d분 내 부재중 전화 %1$d회 후 최대 %3$d분 동안 벨소리가 켜집니다.</string>
+    <string name="setup_step5_summary_manual">%2$d분 내 부재중 전화 %1$d회 후 수동으로 종료할 때까지 벨소리가 켜집니다.</string>
+    <string name="setup_step5_checklist_title">준비 체크리스트</string>
+    <string name="setup_step5_all_ready">필요한 모든 권한과 통화 앱이 준비되었습니다.</string>
+    <string name="setup_step5_tap_to_fix">지금 해결</string>
+    <string name="setup_step5_notification_note">상태 알림(선택 사항)을 허용하면 벨소리가 켜진 동안 알림과 긴급 모드 종료 버튼이 표시됩니다.</string>
+    <string name="setup_step5_allow_notifications">상태 알림 허용</string>
+    <string name="setup_step5_notifications_granted">상태 알림 허용됨</string>
+    <string name="setup_step5_notifications_denied">상태 알림 꺼짐 (전화 감지는 계속 작동)</string>
+    <string name="setup_step5_enable_button">보호 활성화</string>
+    <string name="setup_granted_badge">허용됨</string>
+    <string name="setup_missing_badge">필수</string>
+    <string name="setup_next_button">계속</string>
+    <string name="setup_back_button">뒤로</string>
+
+    <!-- Settings Screen -->
+    <string name="settings_title">설정</string>
+    <string name="settings_section_rule">긴급 규칙</string>
+    <string name="settings_missed_calls_title">필요한 부재중 전화 수</string>
+    <string name="settings_missed_calls_value">%1$d회</string>
+    <string name="settings_window_title">감지 시간 범위</string>
+    <string name="settings_minutes_value">%1$d분</string>
+    <string name="settings_duration_title">긴급 벨소리 지속 시간</string>
+    <string name="settings_duration_manual">수동 종료 시까지</string>
+    <string name="settings_cooldown_title">대기 시간</string>
+    <string name="settings_cooldown_off">꺼짐 (대기 시간 없음)</string>
+    <string name="settings_restore_title">이전 모드 복원</string>
+    <string name="settings_restore_subtitle">수동으로 변경하지 않는 한 긴급 벨소리 후 무음 또는 진동 모드로 안전하게 돌아갑니다</string>
+    <string name="settings_section_source_and_test">통화 앱 및 확인</string>
+    <string name="settings_call_source_title">통화 앱</string>
+    <string name="settings_call_source_none">신뢰할 수 있는 통화 앱 선택 안 됨</string>
+    <string name="settings_test_protection_title">보호 테스트</string>
+    <string name="settings_test_protection_subtitle">방해 금지 권한, 일반 모드 전환 및 안전한 복원 확인</string>
+    <string name="settings_section_history">기록 및 보관</string>
+    <string name="settings_retention_title">기록 보관 기간</string>
+    <string name="settings_retention_days">%1$d일</string>
+    <string name="settings_retention_year">1년</string>
+    <string name="settings_retention_forever">영구</string>
+    <string name="settings_section_privacy">개인정보 보호</string>
+    <string name="privacy_statement">모든 전화 감지와 활동 기록은 이 기기에만 저장됩니다. Urgent Call은 알림이나 통화 정보를 업로드하지 않습니다.</string>
+    <string name="privacy_details">Urgent Call은 인터넷, 연락처, 통화 기록, 휴대전화 상태 또는 위치를 요청하지 않습니다. 전화번호, 발신자 이름, 알림 텍스트는 저장되지 않습니다.</string>
+    <string name="settings_rerun_setup">안내 설정 다시 열기</string>
+    <string name="settings_section_language">언어</string>
+    <string name="settings_language_title">앱 언어</string>
+    <string name="settings_language_system">시스템 언어 따르기</string>
+    <string name="settings_version_format">버전 %1$s (빌드 %2$d)</string>
+
+    <!-- Test Protection Screen -->
+    <string name="test_title">보호 테스트</string>
+    <string name="test_explanation_title">안전한 10초 벨소리 확인</string>
+    <string name="test_explanation_body">방해 금지 접근 권한을 확인하고 10초간 일반 모드로 전환한 뒤 원래 모드로 안전하게 복원합니다. 부재중 전화 진행률이나 대기 시간은 변경되지 않습니다. 테스트 중 수동으로 모드를 변경하면 선택을 덮어쓰지 않습니다.</string>
+    <string name="test_start_button">10초 테스트 시작</string>
+    <string name="test_cancel_button">테스트 취소</string>
+    <string name="test_running_title">테스트 진행 중</string>
+    <string name="test_countdown_format">%1$d초 후 복원…</string>
+    <string name="test_original_mode_format">저장된 원래 모드: %1$s</string>
+    <string name="test_passed_title">테스트 통과</string>
+    <string name="test_passed_body">Urgent Call이 일반 벨소리를 켜고 안전한 복원을 성공적으로 확인했습니다.</string>
+    <string name="test_failed_title">테스트 실패</string>
+    <string name="test_confirm_title">10초 벨소리 테스트를 실행할까요?</string>
+    <string name="test_confirm_body">휴대전화 벨소리가 10초 동안 임시로 일반 모드로 전환되었다가 이전 모드로 돌아갑니다.</string>
+    <string name="test_confirm_action">테스트 실행</string>
+
+    <!-- History Screen -->
+    <string name="history_title">활동 기록</string>
+    <string name="history_search_hint">메시지, 패키지, 사유 검색…</string>
+    <string name="history_empty_title">아직 기록된 활동이 없습니다</string>
+    <string name="history_empty_subtitle">이벤트, 상태 전환, 무시된 알림 및 설정 변경 사항이 여기에 로컬로 표시됩니다.</string>
+    <string name="history_filter_all">전체</string>
+    <string name="history_filter_calls">전화</string>
+    <string name="history_filter_emergency">긴급</string>
+    <string name="history_filter_permissions">권한</string>
+    <string name="history_filter_ignored">무시됨</string>
+    <string name="history_filter_errors">오류</string>
+    <string name="history_filter_tests">테스트</string>
+    <string name="history_filter_settings">설정</string>
+    <string name="history_export_action">기록 내보내기</string>
+    <string name="history_clear_action">기록 지우기</string>
+    <string name="history_clear_dialog_title">활동 기록을 지울까요?</string>
+    <string name="history_clear_dialog_body">저장된 모든 활동 기록을 삭제할까요? 되돌릴 수 없습니다.</string>
+    <string name="history_clear_confirm">모두 삭제</string>
+    <string name="history_export_dialog_title">기록 내보내기</string>
+    <string name="history_export_dialog_body">로컬 내보내기 형식을 선택하세요. 전화번호, 연락처, 알림 텍스트가 제외된 정제된 진단 정보만 내보내집니다.</string>
+    <string name="history_export_csv">CSV 내보내기</string>
+    <string name="history_export_json">JSON 내보내기</string>
+    <string name="history_export_success">기록을 성공적으로 내보냈습니다</string>
+    <string name="history_export_failure">기록을 내보내지 못했습니다: %1$s</string>
+    <string name="history_meta_category">분류</string>
+    <string name="history_meta_type">이벤트 유형</string>
+    <string name="history_meta_result">결과</string>
+    <string name="history_meta_reason">사유</string>
+    <string name="history_meta_package">원본 패키지</string>
+    <string name="history_meta_modes">모드 변경</string>
+    <string name="history_meta_progress">진행률</string>
+    <string name="history_meta_session">세션 ID</string>
+    <string name="history_date_today">오늘</string>
+    <string name="history_date_yesterday">어제</string>
+    <string name="history_cat_call_detection">전화 감지</string>
+    <string name="history_cat_emergency_mode">긴급 모드</string>
+    <string name="history_cat_ringer_change">벨소리 변경</string>
+    <string name="history_cat_restoration">복원</string>
+    <string name="history_cat_cooldown">대기 시간</string>
+    <string name="history_cat_permission">권한</string>
+    <string name="history_cat_setup">설정 마법사</string>
+    <string name="history_cat_setting">설정</string>
+    <string name="history_cat_test">테스트</string>
+    <string name="history_cat_recovery">복구</string>
+    <string name="history_cat_ignored_event">무시된 이벤트</string>
+    <string name="history_cat_error">오류</string>
+    <string name="history_cat_user_action">사용자 작업</string>
+    <string name="history_msg_missed_call_accepted">부재중 전화 등록됨 (%1$d)</string>
+    <string name="history_msg_threshold_reached">부재중 전화 기준 도달 (%1$d회)</string>
+    <string name="history_msg_emergency_started">긴급 벨소리 활성화됨</string>
+    <string name="history_msg_emergency_ended">긴급 벨소리 세션이 안전하게 종료됨</string>
+    <string name="history_msg_emergency_manual_end">긴급 벨소리가 수동으로 종료됨</string>
+    <string name="history_msg_mode_restored">이전 벨소리 모드 복원됨</string>
+    <string name="history_msg_cooldown_started">대기 시간 활성화</string>
+    <string name="history_msg_cooldown_completed">대기 시간 완료</string>
+    <string name="history_msg_cooldown_ended_early">사용자가 대기 시간을 조기 종료함</string>
+    <string name="history_msg_cooldown_skipped_disabled">대기 시간 건너뜀 (설정에서 꺼짐)</string>
+    <string name="history_msg_progress_reset">부재중 전화 진행률 수동 초기화</string>
+    <string name="history_msg_protection_enabled">보호 활성화됨</string>
+    <string name="history_msg_protection_disabled">보호 꺼짐</string>
+    <string name="history_msg_test_started">보호 테스트 시작됨</string>
+    <string name="history_msg_test_passed">보호 테스트 통과</string>
+    <string name="history_msg_test_cancelled">사용자가 보호 테스트를 취소함</string>
+    <string name="history_msg_history_cleared">사용자가 기록을 지움</string>
+
+    <!-- Local Notifications -->
+    <string name="channel_emergency_name">긴급 벨소리</string>
+    <string name="channel_emergency_desc">부재중 전화 후 Urgent Call이 일시적으로 일반 벨소리를 켤 때 표시됩니다.</string>
+    <string name="channel_alerts_name">설정 및 경고</string>
+    <string name="channel_alerts_desc">권한이 해제되거나 벨소리 제어가 실패할 때의 중요 알림입니다.</string>
+    <string name="notif_emergency_title">Urgent Call이 %1$d회 부재중 전화 후 벨소리를 켰습니다.</string>
+    <string name="notif_emergency_body_timed">일반 벨소리 활성화됨 (이전: %1$s). %2$s에 자동 복원됩니다.</string>
+    <string name="notif_emergency_body_manual">일반 벨소리 활성화됨 (이전: %1$s). 끝나면 긴급 모드 종료를 누르세요.</string>
+    <string name="notif_end_emergency_action">긴급 모드 종료</string>
+    <string name="notif_permission_warning_title">Urgent Call 설정 확인 필요</string>
+    <string name="notif_permission_warning_body">필수 권한이 제거되었습니다. 앱을 열어 부재중 전화 보호를 복구하세요.</string>
+
+    <!-- Dialer Picker -->
+    <string name="dialer_picker_title">신뢰할 수 있는 통화 앱 선택</string>
+    <string name="dialer_picker_subtitle">부재중 전화를 모니터링할 전화 앱, WhatsApp 또는 둘 다 선택하세요.</string>
+    <string name="dialer_picker_done">완료</string>
+
+    <!-- Battery Reliability Guidance -->
+    <string name="settings_battery_title">백그라운드 배터리 사용</string>
+    <string name="settings_battery_unrestricted">제한 없음 (권장)</string>
+    <string name="settings_battery_optimized">배터리 최적화됨 — 눌러서 제한 없음 설정</string>
+    <string name="setup_step5_battery_tip">백그라운드 감지를 안정적으로 유지하려면 사용하지 않는 앱을 절전하는 기기에서 배터리를 제한 없음으로 설정하세요.</string>
+    <string name="setup_step5_battery_button">배터리 설정 열기</string>
+</resources>

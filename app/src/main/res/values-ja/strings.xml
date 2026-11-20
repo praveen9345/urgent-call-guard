@@ -1,0 +1,282 @@
+<resources>
+    <string name="app_name">Urgent Call</string>
+    <string name="app_tagline">緊急の連続着信を二度と逃しません。</string>
+    <string name="notification_listener_label">Urgent Call 検出サービス</string>
+
+    <!-- Navigation & Top Bar -->
+    <string name="cd_history_action">アクティビティ履歴を開く</string>
+    <string name="cd_settings_action">設定を開く</string>
+    <string name="cd_back_action">戻る</string>
+    <string name="cd_setup_action">セットアップを開く</string>
+    <string name="cd_status_icon">保護ステータスアイコン</string>
+    <string name="cd_expand_details">診断詳細を切り替え</string>
+    <string name="cd_clear_search">検索をクリア</string>
+
+    <!-- Main Statuses -->
+    <string name="status_ready">待機中</string>
+    <string name="status_protection_off">保護オフ</string>
+    <string name="status_setup_required">セットアップが必要</string>
+    <string name="status_calls_detected">%2$d回中%1$d回の着信を検出</string>
+    <string name="status_emergency_starting">緊急着信音を開始中</string>
+    <string name="status_emergency_ringing">緊急着信中</string>
+    <string name="status_restoring">元のモードを復元中</string>
+    <string name="status_cooldown">クールダウン</string>
+    <string name="status_error">エラーの確認が必要</string>
+
+    <!-- Main Screen Labels -->
+    <string name="protection_switch_label">保護</string>
+    <string name="protection_switch_active">不在着信を監視中</string>
+    <string name="protection_switch_paused">監視を一時停止中</string>
+    <string name="configured_rule_label">有効なルール</string>
+    <string name="configured_rule_format">%2$d分以内に%1$d回の不在着信</string>
+    <string name="resulting_action_until_manual">手動で終了するまで着信音をオン</string>
+    <string name="resulting_action_timed">最大%1$d分間着信音をオン</string>
+    <string name="finish_setup_button">セットアップを完了</string>
+
+    <!-- Progress Card -->
+    <string name="progress_card_title">不在着信ウィンドウ</string>
+    <string name="progress_waiting">連続した不在着信を待機しています</string>
+    <string name="progress_count_format">%2$d回中%1$d回の不在着信</string>
+    <string name="progress_last_event_time">最後に記録された着信: %1$s</string>
+    <string name="progress_expires_at">ウィンドウ期限: %1$s</string>
+    <string name="progress_current_mode">現在の着信モード: %1$s</string>
+    <string name="progress_normal_mode_hint">現在は通常モードです。緊急着信保護を有効にするにはサイレントまたはマナー（振動）に切り替えてください。</string>
+    <string name="progress_trusted_source">信頼する通話アプリ: %1$s</string>
+    <string name="progress_trusted_sources">信頼する通話アプリ: %1$s</string>
+    <string name="progress_no_source">未選択</string>
+    <string name="reset_progress_button">カウントをリセット</string>
+
+    <!-- Emergency Card -->
+    <string name="emergency_card_title">緊急着信音が有効です</string>
+    <string name="emergency_countdown_format">%1$s 後に自動終了</string>
+    <string name="emergency_until_manual_note">手動で終了するまで継続します</string>
+    <string name="emergency_previous_mode">以前のモード: %1$s</string>
+    <string name="emergency_current_mode">現在のモード: %1$s</string>
+    <string name="end_emergency_button">緊急モードを終了</string>
+
+    <!-- Cooldown Card -->
+    <string name="cooldown_card_title">クールダウン中</string>
+    <string name="cooldown_remaining_format">残り時間: %1$s</string>
+    <string name="cooldown_resumes_at">%1$s に自動再開します</string>
+    <string name="cooldown_explanation">消音モード復元直後に連続着信で再び鳴動しないよう、自動着信を一時停止しています。</string>
+    <string name="end_cooldown_early_button">クールダウンを早期終了</string>
+    <string name="end_cooldown_dialog_title">クールダウンを今すぐ終了しますか？</string>
+    <string name="end_cooldown_dialog_body">早期終了すると、連続した不在着信があった際にすぐ自動着信が再開されます。続行しますか？</string>
+    <string name="dialog_confirm">確定</string>
+    <string name="dialog_cancel">キャンセル</string>
+
+    <!-- Warnings -->
+    <string name="warning_notification_access_title">通知へのアクセスが未許可</string>
+    <string name="warning_notification_access_body">通知へのアクセスを有効にするまで、Urgent Call は不在着信通知を検出できません。</string>
+    <string name="warning_restricted_toggle_prompt">スイッチがグレー表示またはブロックされていますか？ (Android 13+)</string>
+    <string name="warning_restricted_title">制限付き設定を解除（ダウンロードAPK用）</string>
+    <string name="warning_restricted_steps">1. 下の「アプリ情報を開く」をタップします。\n2. 右上の ⋮ メニューから「制限付き設定を許可」を選択します。\n3. ここに戻り「修正」をタップして通知へのアクセスをオンにします。</string>
+    <string name="open_app_info_button">アプリ情報を開く</string>
+    <string name="warning_dnd_access_title">サイレント設定 / 着信権限が未許可</string>
+    <string name="warning_dnd_access_body">サイレントや振動モードを通常モードへ切り替えるため、サイレントモードへのアクセス権限が必要です。</string>
+    <string name="warning_call_source_missing_title">信頼する通話アプリが未選択</string>
+    <string name="warning_call_source_missing_body">無関係な通知を誤カウントしないよう、電話アプリを選択してください。</string>
+    <string name="warning_call_source_unavailable_title">通話アプリの確認が必要</string>
+    <string name="warning_call_source_unavailable_body">選択された電話アプリ (%1$s) が削除または無効化されました。新しい通話アプリを選択してください。</string>
+    <string name="warning_test_failed_title">保護テストの確認が必要</string>
+    <string name="warning_ringer_failed_title">着信制御に失敗しました</string>
+    <string name="fix_button">修正</string>
+    <string name="select_source_button">アプリを選択</string>
+    <string name="retry_test_button">テスト実行</string>
+    <string name="dismiss_button">閉じる</string>
+
+    <!-- Ringer Mode Labels -->
+    <string name="ringer_mode_silent">サイレント</string>
+    <string name="ringer_mode_vibrate">マナー（振動）</string>
+    <string name="ringer_mode_normal">通常</string>
+    <string name="ringer_mode_unknown">不明</string>
+
+    <!-- Setup Flow -->
+    <string name="quick_setup_card_title">クイックガイド設定</string>
+    <string name="quick_setup_card_progress">必須3項目のうち %1$d 完了</string>
+    <string name="quick_setup_item_notifications">通知へのアクセス</string>
+    <string name="quick_setup_item_dnd">DND / 着信権限</string>
+    <string name="quick_setup_item_dialer">信頼する通話アプリ</string>
+    <string name="setup_title">Urgent Call セットアップ</string>
+    <string name="setup_step_indicator">ステップ %1$d / %2$d</string>
+    <string name="setup_nav_step1">1. 通知</string>
+    <string name="setup_nav_step2">2. 着信音</string>
+    <string name="setup_nav_step3">3. 電話</string>
+    <string name="setup_nav_step4">4. テスト</string>
+    <string name="setup_nav_step5">5. 完了</string>
+    <string name="setup_step1_title">着信検出を許可</string>
+    <string name="setup_step1_body">電話アプリの不在着信通知を認識するため通知アクセスが必要です。通知内容はこの端末内に留まります。</string>
+    <string name="setup_step1_button">通知へのアクセスを開く</string>
+    <string name="setup_step1_granted_note">通知アクセスが有効です。「続行」をタップして次へ進んでください。</string>
+    <string name="setup_step2_title">緊急着信を許可</string>
+    <string name="setup_step2_body">この権限により、連続不在着信の後にサイレントや振動モードを一時的に通常モードへ切り替えられます。</string>
+    <string name="setup_step2_button">DNDアクセスを開く</string>
+    <string name="setup_step2_granted_note">DNDアクセスが有効になりました。必要時に着信音をオンにできます。</string>
+    <string name="setup_step3_title">通話アプリを選択</string>
+    <string name="setup_step3_body">電話アプリ、WhatsApp、または両方を選択してください。選択したアプリの不在着信のみカウントされます。</string>
+    <string name="setup_step3_suggested_badge">推奨</string>
+    <string name="setup_step3_observed_badge">検出された通話アプリ</string>
+    <string name="setup_step3_voip_badge">音声・ビデオ通話</string>
+    <string name="setup_step3_quick_pick">推奨を使用: %1$s</string>
+    <string name="setup_step3_also_add_whatsapp">%1$s も追加</string>
+    <string name="setup_step3_selected_banner">選択中の通話アプリ: %1$s</string>
+    <string name="setup_step3_no_dialers">通話アプリが自動検出されませんでした。電話アプリまたは WhatsApp のインストール後に更新してください。</string>
+    <string name="setup_step3_refresh">アプリを更新</string>
+    <string name="setup_step4_title">保護をテスト</string>
+    <string name="setup_step4_body">安全な10秒テストを実行し、通常モードへの切り替えと元のモードの復元が正しく動作するか確認します。</string>
+    <string name="setup_step4_dnd_required_note">DNDアクセスがまだ未許可です。10秒テストを実行する前にDNDアクセスを有効にしてください。</string>
+    <string name="setup_step4_passed_note">保護テストに合格しました！自動着信と復元に対応しています。</string>
+    <string name="setup_step4_skip">今はテストをスキップ</string>
+    <string name="setup_step5_title">保護を有効化</string>
+    <string name="setup_step5_summary_timed">%2$d分以内に%1$d回の不在着信があると、最大%3$d分間着信音がオンになります。</string>
+    <string name="setup_step5_summary_manual">%2$d分以内に%1$d回の不在着信があると、手動で終了するまで着信音がオンになります。</string>
+    <string name="setup_step5_checklist_title">準備チェックリスト</string>
+    <string name="setup_step5_all_ready">必要な権限と通話アプリの設定がすべて完了しています。</string>
+    <string name="setup_step5_tap_to_fix">今すぐ修正</string>
+    <string name="setup_step5_notification_note">ステータス通知（任意）を有効にすると、鳴動中に通知と「緊急モードを終了」ボタンを表示できます。</string>
+    <string name="setup_step5_allow_notifications">ステータス通知を許可</string>
+    <string name="setup_step5_notifications_granted">ステータス通知が許可されました</string>
+    <string name="setup_step5_notifications_denied">ステータス通知オフ（不在着信検出は動作します）</string>
+    <string name="setup_step5_enable_button">保護を有効にする</string>
+    <string name="setup_granted_badge">許可済み</string>
+    <string name="setup_missing_badge">必須</string>
+    <string name="setup_next_button">続行</string>
+    <string name="setup_back_button">戻る</string>
+
+    <!-- Settings Screen -->
+    <string name="settings_title">設定</string>
+    <string name="settings_section_rule">緊急ルール</string>
+    <string name="settings_missed_calls_title">必要な不在着信数</string>
+    <string name="settings_missed_calls_value">%1$d回</string>
+    <string name="settings_window_title">検出ウィンドウ</string>
+    <string name="settings_minutes_value">%1$d分</string>
+    <string name="settings_duration_title">緊急着信の継続時間</string>
+    <string name="settings_duration_manual">手動で終了するまで</string>
+    <string name="settings_cooldown_title">クールダウン時間</string>
+    <string name="settings_cooldown_off">オフ（クールダウンなし）</string>
+    <string name="settings_restore_title">元のモードを復元</string>
+    <string name="settings_restore_subtitle">手動で変更しない限り、緊急着信終了後にサイレントまたは振動へ安全に戻します</string>
+    <string name="settings_section_source_and_test">通話アプリと動作確認</string>
+    <string name="settings_call_source_title">通話アプリ</string>
+    <string name="settings_call_source_none">信頼する通話アプリが未選択</string>
+    <string name="settings_test_protection_title">保護をテスト</string>
+    <string name="settings_test_protection_subtitle">DND権限、通常モードへの切り替え、安全な復元を確認します</string>
+    <string name="settings_section_history">履歴と保存期間</string>
+    <string name="settings_retention_title">履歴の保持期間</string>
+    <string name="settings_retention_days">%1$d日</string>
+    <string name="settings_retention_year">1年</string>
+    <string name="settings_retention_forever">無期限</string>
+    <string name="settings_section_privacy">プライバシー</string>
+    <string name="privacy_statement">着信検出とアクティビティ履歴はすべてこの端末内に保存されます。Urgent Call が外部へ情報を送信することはありません。</string>
+    <string name="privacy_details">Urgent Call はインターネット、連絡先、通話履歴、端末状態、位置情報を要求しません。電話番号や発信者名、通知本文は一切保存されません。</string>
+    <string name="settings_rerun_setup">ガイド付きセットアップを再開</string>
+    <string name="settings_section_language">言語</string>
+    <string name="settings_language_title">アプリの言語</string>
+    <string name="settings_language_system">システム言語に従う</string>
+    <string name="settings_version_format">バージョン %1$s (ビルド %2$d)</string>
+
+    <!-- Test Protection Screen -->
+    <string name="test_title">保護をテスト</string>
+    <string name="test_explanation_title">安全な10秒着信音テスト</string>
+    <string name="test_explanation_body">サイレントモードアクセスを確認し、10秒間通常モードへ切り替えてから安全に元のモードへ戻します。不在着信カウントやクールダウンは変更されません。テスト中に手動で着信モードを変更した場合、上書き復元は行いません。</string>
+    <string name="test_start_button">10秒テストを開始</string>
+    <string name="test_cancel_button">テストを中止</string>
+    <string name="test_running_title">テスト実行中</string>
+    <string name="test_countdown_format">%1$d秒後に復元…</string>
+    <string name="test_original_mode_format">記録された元のモード: %1$s</string>
+    <string name="test_passed_title">テスト合格</string>
+    <string name="test_passed_body">通常着信の有効化と安全な復元が正常に確認されました。</string>
+    <string name="test_failed_title">テスト失敗</string>
+    <string name="test_confirm_title">10秒着信テストを実行しますか？</string>
+    <string name="test_confirm_body">着信音が一時的に10秒間通常モードになり、その後元のモードへ戻ります。</string>
+    <string name="test_confirm_action">テスト実行</string>
+
+    <!-- History Screen -->
+    <string name="history_title">アクティビティ履歴</string>
+    <string name="history_search_hint">メッセージ、パッケージ、理由を検索…</string>
+    <string name="history_empty_title">まだ記録されたアクティビティはありません</string>
+    <string name="history_empty_subtitle">イベント、状態遷移、無視された通知、設定変更がローカルに記録されます。</string>
+    <string name="history_filter_all">すべて</string>
+    <string name="history_filter_calls">通話</string>
+    <string name="history_filter_emergency">緊急</string>
+    <string name="history_filter_permissions">権限</string>
+    <string name="history_filter_ignored">無視</string>
+    <string name="history_filter_errors">エラー</string>
+    <string name="history_filter_tests">テスト</string>
+    <string name="history_filter_settings">設定</string>
+    <string name="history_export_action">履歴をエクスポート</string>
+    <string name="history_clear_action">履歴を消去</string>
+    <string name="history_clear_dialog_title">アクティビティ履歴を消去しますか？</string>
+    <string name="history_clear_dialog_body">保存されたすべてのアクティビティ履歴を削除しますか？元に戻せません。</string>
+    <string name="history_clear_confirm">すべて削除</string>
+    <string name="history_export_dialog_title">履歴をエクスポート</string>
+    <string name="history_export_dialog_body">ローカルの出力形式を選択してください。電話番号・連絡先・通知本文を含まない匿名化済み診断データのみが出力されます。</string>
+    <string name="history_export_csv">CSV エクスポート</string>
+    <string name="history_export_json">JSON エクスポート</string>
+    <string name="history_export_success">履歴をエクスポートしました</string>
+    <string name="history_export_failure">履歴のエクスポートに失敗しました: %1$s</string>
+    <string name="history_meta_category">カテゴリ</string>
+    <string name="history_meta_type">イベント種別</string>
+    <string name="history_meta_result">結果</string>
+    <string name="history_meta_reason">理由</string>
+    <string name="history_meta_package">元パッケージ</string>
+    <string name="history_meta_modes">モード変更</string>
+    <string name="history_meta_progress">進捗</string>
+    <string name="history_meta_session">セッションID</string>
+    <string name="history_date_today">今日</string>
+    <string name="history_date_yesterday">昨日</string>
+    <string name="history_cat_call_detection">着信検出</string>
+    <string name="history_cat_emergency_mode">緊急モード</string>
+    <string name="history_cat_ringer_change">着信モード変更</string>
+    <string name="history_cat_restoration">復元</string>
+    <string name="history_cat_cooldown">クールダウン</string>
+    <string name="history_cat_permission">権限</string>
+    <string name="history_cat_setup">セットアップ</string>
+    <string name="history_cat_setting">設定</string>
+    <string name="history_cat_test">テスト</string>
+    <string name="history_cat_recovery">復旧</string>
+    <string name="history_cat_ignored_event">無視されたイベント</string>
+    <string name="history_cat_error">エラー</string>
+    <string name="history_cat_user_action">ユーザー操作</string>
+    <string name="history_msg_missed_call_accepted">不在着信を記録しました (%1$d)</string>
+    <string name="history_msg_threshold_reached">不在着信のしきい値に到達 (%1$d回)</string>
+    <string name="history_msg_emergency_started">緊急着信音を有効化しました</string>
+    <string name="history_msg_emergency_ended">緊急着信セッションを安全に終了しました</string>
+    <string name="history_msg_emergency_manual_end">緊急着信を手動で終了しました</string>
+    <string name="history_msg_mode_restored">以前の着信モードを復元しました</string>
+    <string name="history_msg_cooldown_started">クールダウン開始</string>
+    <string name="history_msg_cooldown_completed">クールダウン完了</string>
+    <string name="history_msg_cooldown_ended_early">ユーザーがクールダウンを早期終了しました</string>
+    <string name="history_msg_cooldown_skipped_disabled">クールダウンをスキップしました（設定でオフ）</string>
+    <string name="history_msg_progress_reset">不在着信カウントを手動リセットしました</string>
+    <string name="history_msg_protection_enabled">保護を有効化しました</string>
+    <string name="history_msg_protection_disabled">保護をオフにしました</string>
+    <string name="history_msg_test_started">保護テストを開始しました</string>
+    <string name="history_msg_test_passed">保護テストに合格しました</string>
+    <string name="history_msg_test_cancelled">ユーザーが保護テストを中止しました</string>
+    <string name="history_msg_history_cleared">ユーザーが履歴を消去しました</string>
+
+    <!-- Local Notifications -->
+    <string name="channel_emergency_name">緊急着信音</string>
+    <string name="channel_emergency_desc">不在着信後に Urgent Call が一時的に通常着信を有効にした際に表示されます。</string>
+    <string name="channel_alerts_name">設定と警告</string>
+    <string name="channel_alerts_desc">権限が無効になった場合や着信制御に失敗した場合の重要な通知。</string>
+    <string name="notif_emergency_title">Urgent Call が %1$d 回の不在着信後に着信音をオンにしました。</string>
+    <string name="notif_emergency_body_timed">通常着信が有効です（元: %1$s）。%2$s に自動復元します。</string>
+    <string name="notif_emergency_body_manual">通常着信が有効です（元: %1$s）。終了したら「緊急モードを終了」をタップしてください。</string>
+    <string name="notif_end_emergency_action">緊急モードを終了</string>
+    <string name="notif_permission_warning_title">Urgent Call の設定に注意が必要です</string>
+    <string name="notif_permission_warning_body">必要な権限が削除されました。アプリを開いて保護を復元してください。</string>
+
+    <!-- Dialer Picker -->
+    <string name="dialer_picker_title">信頼する通話アプリを選択</string>
+    <string name="dialer_picker_subtitle">不在着信を監視する電話アプリ、WhatsApp、または両方を選択してください。</string>
+    <string name="dialer_picker_done">完了</string>
+
+    <!-- Battery Reliability Guidance -->
+    <string name="settings_battery_title">バックグラウンド電池アクセス</string>
+    <string name="settings_battery_unrestricted">制限なし（推奨）</string>
+    <string name="settings_battery_optimized">電池の最適化中 — タップして制限なしに設定</string>
+    <string name="setup_step5_battery_tip">バックグラウンド検出を安定させるため、使わないアプリを停止する機種では電池を「制限なし」に設定してください。</string>
+    <string name="setup_step5_battery_button">電池設定を開く</string>
+</resources>

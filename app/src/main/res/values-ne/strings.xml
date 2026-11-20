@@ -1,0 +1,282 @@
+<resources>
+    <string name="app_name">Urgent Call</string>
+    <string name="app_tagline">अत्यावश्यक दोहोरिएको कल कहिल्यै नछुटाउनुहोस्।</string>
+    <string name="notification_listener_label">Urgent Call डिटेक्टर</string>
+
+    <!-- Navigation & Top Bar -->
+    <string name="cd_history_action">गतिविधि इतिहास खोल्नुहोस्</string>
+    <string name="cd_settings_action">सेटिङहरू खोल्नुहोस्</string>
+    <string name="cd_back_action">पछाडि जानुहोस्</string>
+    <string name="cd_setup_action">सेटअप खोल्नुहोस्</string>
+    <string name="cd_status_icon">सुरक्षा स्थिति आइकन</string>
+    <string name="cd_expand_details">निदान विवरणहरू टगल गर्नुहोस्</string>
+    <string name="cd_clear_search">खोज मेटाउनुहोस्</string>
+
+    <!-- Main Statuses -->
+    <string name="status_ready">तयार</string>
+    <string name="status_protection_off">सुरक्षा बन्द</string>
+    <string name="status_setup_required">सेटअप आवश्यक</string>
+    <string name="status_calls_detected">%2$d मध्ये %1$d कल पत्ता लाग्यो</string>
+    <string name="status_emergency_starting">आपतकालीन घण्टी सुरु हुँदैछ</string>
+    <string name="status_emergency_ringing">आपतकालीन घण्टी बजिरहेको छ</string>
+    <string name="status_restoring">अघिल्लो मोड पुनर्स्थापना हुँदैछ</string>
+    <string name="status_cooldown">कुलडाउन</string>
+    <string name="status_error">त्रुटिमा ध्यान आवश्यक छ</string>
+
+    <!-- Main Screen Labels -->
+    <string name="protection_switch_label">सुरक्षा</string>
+    <string name="protection_switch_active">छुटेका कलहरू निगरानी हुँदैछ</string>
+    <string name="protection_switch_paused">निगरानी रोकिएको छ</string>
+    <string name="configured_rule_label">सक्रिय नियम</string>
+    <string name="configured_rule_format">%2$d मिनेटभित्र %1$d छुटेका कलहरू</string>
+    <string name="resulting_action_until_manual">आफैं बन्द नगरेसम्म घण्टी बजिरहन्छ</string>
+    <string name="resulting_action_timed">अधिकतम %1$d मिनेटसम्म घण्टी अन हुन्छ</string>
+    <string name="finish_setup_button">सेटअप पूरा गर्नुहोस्</string>
+
+    <!-- Progress Card -->
+    <string name="progress_card_title">छुटेका कलको अवधि</string>
+    <string name="progress_waiting">दोहोरिएका छुटेका कलहरूको प्रतीक्षामा</string>
+    <string name="progress_count_format">%2$d मध्ये %1$d छुटेका कल</string>
+    <string name="progress_last_event_time">अन्तिम स्वीकृत घटना: %1$s</string>
+    <string name="progress_expires_at">अवधि समाप्त: %1$s</string>
+    <string name="progress_current_mode">हालको फोन मोड: %1$s</string>
+    <string name="progress_normal_mode_hint">फोन हाल सामान्य मोडमा छ। अत्यावश्यक कल सुरक्षा सक्रिय गर्न साइलेन्ट वा भाइब्रेटमा बदल्नुहोस्।</string>
+    <string name="progress_trusted_source">विश्वसनीय कल स्रोत: %1$s</string>
+    <string name="progress_trusted_sources">विश्वसनीय कल स्रोतहरू: %1$s</string>
+    <string name="progress_no_source">छानिएको छैन</string>
+    <string name="reset_progress_button">प्रगति रिसेट गर्नुहोस्</string>
+
+    <!-- Emergency Card -->
+    <string name="emergency_card_title">आपतकालीन घण्टी सक्रिय</string>
+    <string name="emergency_countdown_format">%1$s मा स्वतः समाप्त हुन्छ</string>
+    <string name="emergency_until_manual_note">आफैं बन्द नगरेसम्म सक्रिय रहन्छ</string>
+    <string name="emergency_previous_mode">अघिल्लो मोड: %1$s</string>
+    <string name="emergency_current_mode">हालको मोड: %1$s</string>
+    <string name="end_emergency_button">आपतकालीन मोड समाप्त गर्नुहोस्</string>
+
+    <!-- Cooldown Card -->
+    <string name="cooldown_card_title">कुलडाउन सक्रिय</string>
+    <string name="cooldown_remaining_format">बाँकी समय: %1$s</string>
+    <string name="cooldown_resumes_at">%1$s मा स्वतः पुनः सुरु हुन्छ</string>
+    <string name="cooldown_explanation">शान्त मोड फर्किएपछि दोहोरिएका कलहरूले तुरुन्तै फेरि घण्टी नबजाओस् भनी स्वचालित घण्टी अस्थायी रूपमा रोकिएको छ।</string>
+    <string name="end_cooldown_early_button">कुलडाउन छिट्टै समाप्त गर्नुहोस्</string>
+    <string name="end_cooldown_dialog_title">कुलडाउन छिट्टै समाप्त गर्ने?</string>
+    <string name="end_cooldown_dialog_body">कुलडाउन छिट्टै समाप्त गर्दा दोहोरिएका छुटेका कल आएमा तुरुन्तै स्वचालित घण्टी बज्न थाल्नेछ। जारी राख्नुहुन्छ?</string>
+    <string name="dialog_confirm">पुष्टि गर्नुहोस्</string>
+    <string name="dialog_cancel">रद्द गर्नुहोस्</string>
+
+    <!-- Warnings -->
+    <string name="warning_notification_access_title">सूचना पहुँच छैन</string>
+    <string name="warning_notification_access_body">सूचना पहुँच अन नगरेसम्म Urgent Call ले छुटेका कलका सूचनाहरू पत्ता लगाउन सक्दैन।</string>
+    <string name="warning_restricted_toggle_prompt">स्विच खैरो वा ब्लक भएको छ? (Android 13+)</string>
+    <string name="warning_restricted_title">प्रतिबन्धित सेटिङ अनलक गर्नुहोस् (डाउनलोड गरिएको APK का लागि)</string>
+    <string name="warning_restricted_steps">1. तलको एप जानकारी खोल्नुहोस् मा ट्याप गर्नुहोस्।\n2. माथि दायाँपट्टिको ⋮ मेनुमा ट्याप गरी प्रतिबन्धित सेटिङ अनुमति दिनुहोस् छान्नुहोस्।\n3. यहाँ फर्कनुहोस् र सूचना पहुँच अन गर्न मिलाउनुहोस् मा ट्याप गर्नुहोस्।</string>
+    <string name="open_app_info_button">एप जानकारी खोल्नुहोस्</string>
+    <string name="warning_dnd_access_title">DND / घण्टी पहुँच छैन</string>
+    <string name="warning_dnd_access_body">साइलेन्ट वा भाइब्रेट मोडलाई सामान्यमा बदल्न Urgent Call लाई डू नट डिस्टर्ब (DND) पहुँच चाहिन्छ।</string>
+    <string name="warning_call_source_missing_title">विश्वसनीय कल स्रोत छैन</string>
+    <string name="warning_call_source_missing_body">अन्य असम्बन्धित सूचनाहरू नगणियून् भनी आफ्नो फोन वा डायलर एप छान्नुहोस्।</string>
+    <string name="warning_call_source_unavailable_title">कल स्रोतमा ध्यान दिनुपर्छ</string>
+    <string name="warning_call_source_unavailable_body">छानिएको फोन एप (%1$s) हटाइयो वा निष्क्रिय गरियो। नयाँ कल स्रोत छान्नुहोस्।</string>
+    <string name="warning_test_failed_title">सुरक्षा परीक्षणमा ध्यान दिनुपर्छ</string>
+    <string name="warning_ringer_failed_title">घण्टी नियन्त्रण असफल</string>
+    <string name="fix_button">मिलाउनुहोस्</string>
+    <string name="select_source_button">स्रोत छान्नुहोस्</string>
+    <string name="retry_test_button">परीक्षण चलाउनुहोस्</string>
+    <string name="dismiss_button">खारेज गर्नुहोस्</string>
+
+    <!-- Ringer Mode Labels -->
+    <string name="ringer_mode_silent">साइलेन्ट</string>
+    <string name="ringer_mode_vibrate">भाइब्रेट</string>
+    <string name="ringer_mode_normal">सामान्य</string>
+    <string name="ringer_mode_unknown">अज्ञात</string>
+
+    <!-- Setup Flow -->
+    <string name="quick_setup_card_title">द्रुत निर्देशित सेटअप</string>
+    <string name="quick_setup_card_progress">३ आवश्यक चरणमध्ये %1$d तयार</string>
+    <string name="quick_setup_item_notifications">सूचना पहुँच</string>
+    <string name="quick_setup_item_dnd">DND / घण्टी पहुँच</string>
+    <string name="quick_setup_item_dialer">विश्वसनीय कल स्रोत</string>
+    <string name="setup_title">Urgent Call सेटअप</string>
+    <string name="setup_step_indicator">चरण %1$d / %2$d</string>
+    <string name="setup_nav_step1">1. सूचना</string>
+    <string name="setup_nav_step2">2. घण्टी</string>
+    <string name="setup_nav_step3">3. डायलर</string>
+    <string name="setup_nav_step4">4. परीक्षण</string>
+    <string name="setup_nav_step5">5. समाप्त</string>
+    <string name="setup_step1_title">कल पहिचान अनुमति दिनुहोस्</string>
+    <string name="setup_step1_body">तपाईंको फोन एपबाट छुटेका कलको सूचना चिन्न Urgent Call लाई सूचना पहुँच चाहिन्छ। सूचनाको सामग्री यसै डिभाइसमा रहन्छ।</string>
+    <string name="setup_step1_button">सूचना पहुँच खोल्नुहोस्</string>
+    <string name="setup_step1_granted_note">सूचना पहुँच सक्रिय छ। अर्को चरणका लागि जारी राख्नुहोस् मा ट्याप गर्नुहोस्।</string>
+    <string name="setup_step2_title">आपतकालीन घण्टी अनुमति दिनुहोस्</string>
+    <string name="setup_step2_body">यो पहुँचले दोहोरिएका छुटेका कलपछि Urgent Call लाई साइलेन्ट वा भाइब्रेट मोड अस्थायी रूपमा सामान्य बनाउन दिन्छ।</string>
+    <string name="setup_step2_button">DND पहुँच खोल्नुहोस्</string>
+    <string name="setup_step2_granted_note">डू नट डिस्टर्ब पहुँच सक्रिय छ। आवश्यक पर्दा Urgent Call ले अब घण्टी बजाउन सक्छ।</string>
+    <string name="setup_step3_title">कल स्रोतहरू छान्नुहोस्</string>
+    <string name="setup_step3_body">आफ्नो फोन डायलर, WhatsApp वा दुवै छान्नुहोस्। छानिएका स्रोतबाट आएका छुटेका कल मात्र गनिनेछन्।</string>
+    <string name="setup_step3_suggested_badge">सुझाव गरिएको</string>
+    <string name="setup_step3_observed_badge">फेला परेको कल एप</string>
+    <string name="setup_step3_voip_badge">भ्वाइस र भिडियो कल</string>
+    <string name="setup_step3_quick_pick">सुझाव गरिएको प्रयोग गर्नुहोस्: %1$s</string>
+    <string name="setup_step3_also_add_whatsapp">%1$s पनि थप्नुहोस्</string>
+    <string name="setup_step3_selected_banner">छानिएका कल स्रोतहरू: %1$s</string>
+    <string name="setup_step3_no_dialers">कुनै डायलर वा कल एप स्वतः फेला परेन। फोन एप वा WhatsApp इन्स्टल गरेपछि रिफ्रेस गर्नुहोस्।</string>
+    <string name="setup_step3_refresh">एपहरू रिफ्रेस गर्नुहोस्</string>
+    <string name="setup_step4_title">सुरक्षा परीक्षण गर्नुहोस्</string>
+    <string name="setup_step4_body">Urgent Call ले घण्टीलाई सामान्य मोडमा लगी सफासँग पुरानै मोडमा फर्काउन सक्छ कि सक्दैन जाँच्न सुरक्षित १०-सेकेन्ड परीक्षण चलाउनुहोस्।</string>
+    <string name="setup_step4_dnd_required_note">DND पहुँच अझै बाँकी छ। १०-सेकेन्ड परीक्षणले घण्टी बदल्न पहिले DND पहुँच अन गर्नुहोस्।</string>
+    <string name="setup_step4_passed_note">सुरक्षा परीक्षण सफल भयो! तपाईंको डिभाइसले स्वचालित घण्टी र पुनर्स्थापना समर्थन गर्छ।</string>
+    <string name="setup_step4_skip">अहिले परीक्षण छोड्नुहोस्</string>
+    <string name="setup_step5_title">सुरक्षा सक्रिय गर्नुहोस्</string>
+    <string name="setup_step5_summary_timed">%2$d मिनेटभित्र %1$d छुटेका कलपछि, अधिकतम %3$d मिनेटसम्म घण्टी बज्नेछ।</string>
+    <string name="setup_step5_summary_manual">%2$d मिनेटभित्र %1$d छुटेका कलपछि, तपाईंले आफैं बन्द नगरेसम्म घण्टी बजिरहनेछ।</string>
+    <string name="setup_step5_checklist_title">तयारी जाँचसूची</string>
+    <string name="setup_step5_all_ready">सबै आवश्यक अनुमति र तपाईंको कल स्रोत तयार छन्।</string>
+    <string name="setup_step5_tap_to_fix">अहिले मिलाउनुहोस्</string>
+    <string name="setup_step5_notification_note">स्थिति सूचनाहरू (ऐच्छिक) ले घण्टी बज्दा Urgent Call लाई सूचना र आपतकालीन मोड समाप्त गर्ने बटन देखाउन दिन्छ।</string>
+    <string name="setup_step5_allow_notifications">स्थिति सूचना अनुमति दिनुहोस्</string>
+    <string name="setup_step5_notifications_granted">स्थिति सूचना अनुमति दिइयो</string>
+    <string name="setup_step5_notifications_denied">स्थिति सूचना बन्द (कल पहिचान अझै काम गर्छ)</string>
+    <string name="setup_step5_enable_button">सुरक्षा सक्रिय गर्नुहोस्</string>
+    <string name="setup_granted_badge">दिइयो</string>
+    <string name="setup_missing_badge">आवश्यक</string>
+    <string name="setup_next_button">जारी राख्नुहोस्</string>
+    <string name="setup_back_button">पछाडि</string>
+
+    <!-- Settings Screen -->
+    <string name="settings_title">सेटिङहरू</string>
+    <string name="settings_section_rule">आपतकालीन नियम</string>
+    <string name="settings_missed_calls_title">आवश्यक छुटेका कल</string>
+    <string name="settings_missed_calls_value">%1$d कल</string>
+    <string name="settings_window_title">पहिचान अवधि</string>
+    <string name="settings_minutes_value">%1$d मिनेट</string>
+    <string name="settings_duration_title">आपतकालीन घण्टी अवधि</string>
+    <string name="settings_duration_manual">आफैं बन्द नगरेसम्म</string>
+    <string name="settings_cooldown_title">कुलडाउन अवधि</string>
+    <string name="settings_cooldown_off">बन्द (कुलडाउन छैन)</string>
+    <string name="settings_restore_title">अघिल्लो मोड पुनर्स्थापना गर्नुहोस्</string>
+    <string name="settings_restore_subtitle">तपाईंले आफैं नबदलेसम्म आपतकालीन घण्टीपछि सुरक्षित रूपमा साइलेन्ट वा भाइब्रेटमा फर्कनुहोस्</string>
+    <string name="settings_section_source_and_test">कल स्रोत र प्रमाणीकरण</string>
+    <string name="settings_call_source_title">कल स्रोतहरू</string>
+    <string name="settings_call_source_none">कुनै विश्वसनीय कल स्रोत छानिएको छैन</string>
+    <string name="settings_test_protection_title">सुरक्षा परीक्षण गर्नुहोस्</string>
+    <string name="settings_test_protection_subtitle">DND पहुँच, सामान्य मोड सक्रियता र सुरक्षित पुनर्स्थापना जाँच्नुहोस्</string>
+    <string name="settings_section_history">इतिहास र भण्डारण</string>
+    <string name="settings_retention_title">इतिहास राख्ने अवधि</string>
+    <string name="settings_retention_days">%1$d दिन</string>
+    <string name="settings_retention_year">१ वर्ष</string>
+    <string name="settings_retention_forever">सधैं</string>
+    <string name="settings_section_privacy">गोपनीयता</string>
+    <string name="privacy_statement">सबै कल पहिचान र गतिविधि इतिहास यसै डिभाइसमा रहन्छ। Urgent Call ले सूचना वा कल विवरण अपलोड गर्दैन।</string>
+    <string name="privacy_details">Urgent Call ले इन्टरनेट, सम्पर्क, कल लग, फोन अवस्था वा स्थान पहुँच माग्दैन। फोन नम्बर, कलरको नाम वा सूचना पाठ कहिल्यै भण्डारण हुँदैन।</string>
+    <string name="settings_rerun_setup">निर्देशित सेटअप पुनः खोल्नुहोस्</string>
+    <string name="settings_section_language">भाषा</string>
+    <string name="settings_language_title">एपको भाषा</string>
+    <string name="settings_language_system">प्रणालीको भाषा अनुसार</string>
+    <string name="settings_version_format">संस्करण %1$s (बिल्ड %2$d)</string>
+
+    <!-- Test Protection Screen -->
+    <string name="test_title">सुरक्षा परीक्षण</string>
+    <string name="test_explanation_title">सुरक्षित १०-सेकेन्ड घण्टी प्रमाणीकरण</string>
+    <string name="test_explanation_body">यो परीक्षणले डू नट डिस्टर्ब पहुँच जाँच्छ, फोनलाई १० सेकेन्डका लागि सामान्य मोडमा लैजान्छ, परिवर्तन प्रमाणित गर्छ र पुरानै मोड सुरक्षित रूपमा फर्काउँछ। यसले छुटेको कलको प्रगति बदल्दैन वा कुलडाउन सुरु गर्दैन। परीक्षणका बेला आफैं मोड बदलेमा पुनर्स्थापनाले तपाईंको छनोट मेट्ने छैन।</string>
+    <string name="test_start_button">१०-सेकेन्ड परीक्षण सुरु गर्नुहोस्</string>
+    <string name="test_cancel_button">परीक्षण रद्द गर्नुहोस्</string>
+    <string name="test_running_title">परीक्षण चलिरहेको छ</string>
+    <string name="test_countdown_format">%1$d सेकेन्डमा पुनर्स्थापना हुँदैछ…</string>
+    <string name="test_original_mode_format">मूल मोड रेकर्ड गरियो: %1$s</string>
+    <string name="test_passed_title">परीक्षण सफल भयो</string>
+    <string name="test_passed_body">Urgent Call ले सफलतापूर्वक सामान्य घण्टी सक्रिय गरी सुरक्षित पुनर्स्थापना प्रमाणित गर्‍यो।</string>
+    <string name="test_failed_title">परीक्षण असफल भयो</string>
+    <string name="test_confirm_title">१०-सेकेन्ड घण्टी परीक्षण चलाउने?</string>
+    <string name="test_confirm_body">तपाईंको फोनको घण्टी १० सेकेन्डका लागि अस्थायी रूपमा सामान्य मोडमा जानेछ र त्यसपछि अघिल्लो मोडमा फर्कनेछ।</string>
+    <string name="test_confirm_action">परीक्षण चलाउनुहोस्</string>
+
+    <!-- History Screen -->
+    <string name="history_title">गतिविधि इतिहास</string>
+    <string name="history_search_hint">सन्देश, प्याकेज, कारण खोज्नुहोस्…</string>
+    <string name="history_empty_title">अहिलेसम्म कुनै गतिविधि रेकर्ड छैन</string>
+    <string name="history_empty_subtitle">घटना, अवस्था परिवर्तन, बेवास्ता गरिएका सूचना र सेटिङ परिवर्तनहरू यहाँ स्थानीय रूपमा देखिनेछन्।</string>
+    <string name="history_filter_all">सबै</string>
+    <string name="history_filter_calls">कलहरू</string>
+    <string name="history_filter_emergency">आपतकाल</string>
+    <string name="history_filter_permissions">अनुमति</string>
+    <string name="history_filter_ignored">बेवास्ता</string>
+    <string name="history_filter_errors">त्रुटि</string>
+    <string name="history_filter_tests">परीक्षण</string>
+    <string name="history_filter_settings">सेटिङ</string>
+    <string name="history_export_action">इतिहास निर्यात</string>
+    <string name="history_clear_action">इतिहास मेटाउनुहोस्</string>
+    <string name="history_clear_dialog_title">गतिविधि इतिहास मेटाउने?</string>
+    <string name="history_clear_dialog_body">सुरक्षित सबै गतिविधि इतिहास मेटाउने? यसलाई पूर्ववत गर्न सकिँदैन।</string>
+    <string name="history_clear_confirm">सबै मेटाउनुहोस्</string>
+    <string name="history_export_dialog_title">इतिहास निर्यात</string>
+    <string name="history_export_dialog_body">स्थानीय निर्यात ढाँचा छान्नुहोस्। फोन नम्बर, सम्पर्क वा सूचना पाठ बिनाको शुद्ध निदान डेटा मात्र निर्यात हुन्छ।</string>
+    <string name="history_export_csv">CSV निर्यात</string>
+    <string name="history_export_json">JSON निर्यात</string>
+    <string name="history_export_success">इतिहास सफलतापूर्वक निर्यात भयो</string>
+    <string name="history_export_failure">इतिहास निर्यात गर्न सकिएन: %1$s</string>
+    <string name="history_meta_category">श्रेणी</string>
+    <string name="history_meta_type">घटना प्रकार</string>
+    <string name="history_meta_result">नतिजा</string>
+    <string name="history_meta_reason">कारण</string>
+    <string name="history_meta_package">स्रोत प्याकेज</string>
+    <string name="history_meta_modes">मोड परिवर्तन</string>
+    <string name="history_meta_progress">प्रगति</string>
+    <string name="history_meta_session">सत्र ID</string>
+    <string name="history_date_today">आज</string>
+    <string name="history_date_yesterday">हिजो</string>
+    <string name="history_cat_call_detection">कल पहिचान</string>
+    <string name="history_cat_emergency_mode">आपतकालीन मोड</string>
+    <string name="history_cat_ringer_change">घण्टी परिवर्तन</string>
+    <string name="history_cat_restoration">पुनर्स्थापना</string>
+    <string name="history_cat_cooldown">कुलडाउन</string>
+    <string name="history_cat_permission">अनुमति</string>
+    <string name="history_cat_setup">सेटअप</string>
+    <string name="history_cat_setting">सेटिङ</string>
+    <string name="history_cat_test">परीक्षण</string>
+    <string name="history_cat_recovery">पुनःप्राप्ति</string>
+    <string name="history_cat_ignored_event">बेवास्ता गरिएको घटना</string>
+    <string name="history_cat_error">त्रुटि</string>
+    <string name="history_cat_user_action">प्रयोगकर्ता कार्य</string>
+    <string name="history_msg_missed_call_accepted">छुटेको कल दर्ता गरियो (%1$d)</string>
+    <string name="history_msg_threshold_reached">छुटेका कलको सीमा पूरा (%1$d कल)</string>
+    <string name="history_msg_emergency_started">आपतकालीन घण्टी सक्रिय गरियो</string>
+    <string name="history_msg_emergency_ended">आपतकालीन घण्टी सत्र सुरक्षित रूपमा पूरा भयो</string>
+    <string name="history_msg_emergency_manual_end">आपतकालीन घण्टी आफैं समाप्त गरियो</string>
+    <string name="history_msg_mode_restored">अघिल्लो घण्टी मोड पुनर्स्थापना गरियो</string>
+    <string name="history_msg_cooldown_started">कुलडाउन सक्रिय</string>
+    <string name="history_msg_cooldown_completed">कुलडाउन पूरा भयो</string>
+    <string name="history_msg_cooldown_ended_early">प्रयोगकर्ताले कुलडाउन छिट्टै समाप्त गर्‍यो</string>
+    <string name="history_msg_cooldown_skipped_disabled">कुलडाउन छोडियो (सेटिङमा बन्द)</string>
+    <string name="history_msg_progress_reset">छुटेको कल प्रगति आफैं रिसेट गरियो</string>
+    <string name="history_msg_protection_enabled">सुरक्षा सक्रिय गरियो</string>
+    <string name="history_msg_protection_disabled">सुरक्षा बन्द गरियो</string>
+    <string name="history_msg_test_started">सुरक्षा परीक्षण सुरु गरियो</string>
+    <string name="history_msg_test_passed">सुरक्षा परीक्षण सफल</string>
+    <string name="history_msg_test_cancelled">प्रयोगकर्ताले सुरक्षा परीक्षण रद्द गर्‍यो</string>
+    <string name="history_msg_history_cleared">प्रयोगकर्ताले इतिहास मेटायो</string>
+
+    <!-- Local Notifications -->
+    <string name="channel_emergency_name">आपतकालीन घण्टी</string>
+    <string name="channel_emergency_desc">छुटेका कलपछि Urgent Call ले अस्थायी रूपमा सामान्य घण्टी अन गर्दा देखिन्छ।</string>
+    <string name="channel_alerts_name">सेटअप र चेतावनीहरू</string>
+    <string name="channel_alerts_desc">अनुमति हटाइँदा वा घण्टी नियन्त्रण असफल हुँदा महत्त्वपूर्ण सूचनाहरू।</string>
+    <string name="notif_emergency_title">Urgent Call ले %1$d छुटेका कलपछि घण्टी अन गर्‍यो।</string>
+    <string name="notif_emergency_body_timed">सामान्य घण्टी सक्रिय छ (पहिले: %1$s)। %2$s मा स्वतः पुनर्स्थापना हुन्छ।</string>
+    <string name="notif_emergency_body_manual">सामान्य घण्टी सक्रिय छ (पहिले: %1$s)। सकिएपछि आपतकालीन मोड समाप्त गर्नुहोस् मा ट्याप गर्नुहोस्।</string>
+    <string name="notif_end_emergency_action">आपतकालीन मोड समाप्त गर्नुहोस्</string>
+    <string name="notif_permission_warning_title">Urgent Call सेटअपमा ध्यान दिनुपर्छ</string>
+    <string name="notif_permission_warning_body">आवश्यक पहुँच हटाइएको छ। छुटेका कलको सुरक्षा फर्काउन एप खोल्नुहोस्।</string>
+
+    <!-- Dialer Picker -->
+    <string name="dialer_picker_title">विश्वसनीय कल स्रोतहरू छान्नुहोस्</string>
+    <string name="dialer_picker_subtitle">छुटेका कल निगरानी गर्न आफ्नो फोन एप, WhatsApp वा दुवै छान्नुहोस्।</string>
+    <string name="dialer_picker_done">सम्पन्न</string>
+
+    <!-- Battery Reliability Guidance -->
+    <string name="settings_battery_title">ब्याकग्राउन्ड ब्याट्री पहुँच</string>
+    <string name="settings_battery_unrestricted">असीमित (सिफारिस गरिएको)</string>
+    <string name="settings_battery_optimized">ब्याट्री अप्टिमाइज गरिएको — असीमित बनाउन ट्याप गर्नुहोस्</string>
+    <string name="setup_step5_battery_tip">ब्याकग्राउन्ड पहिचान भरपर्दो राख्न: तपाईंको फोनले एप रोक्ने भए ब्याट्रीलाई असीमित मा राख्नुहोस्।</string>
+    <string name="setup_step5_battery_button">ब्याट्री सेटिङ खोल्नुहोस्</string>
+</resources>

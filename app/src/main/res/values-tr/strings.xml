@@ -1,0 +1,282 @@
+<resources>
+    <string name="app_name">Urgent Call</string>
+    <string name="app_tagline">Acil tekrarlanan aramaları asla kaçırmayın.</string>
+    <string name="notification_listener_label">Acil Arama Algılayıcı</string>
+
+    <!-- Navigation & Top Bar -->
+    <string name="cd_history_action">Etkinlik geçmişini aç</string>
+    <string name="cd_settings_action">Ayarları aç</string>
+    <string name="cd_back_action">Geri dön</string>
+    <string name="cd_setup_action">Kurulumu aç</string>
+    <string name="cd_status_icon">Koruma durumu simgesi</string>
+    <string name="cd_expand_details">Tanılama ayrıntılarını aç/kapat</string>
+    <string name="cd_clear_search">Aramayı temizle</string>
+
+    <!-- Main Statuses -->
+    <string name="status_ready">Hazır</string>
+    <string name="status_protection_off">Koruma Kapalı</string>
+    <string name="status_setup_required">Kurulum Gerekli</string>
+    <string name="status_calls_detected">%2$d aramadan %1$d algılandı</string>
+    <string name="status_emergency_starting">Acil Zil Başlatılıyor</string>
+    <string name="status_emergency_ringing">Acil Zil Çalıyor</string>
+    <string name="status_restoring">Önceki Mod Geri Yükleniyor</string>
+    <string name="status_cooldown">Bekleme Süresi</string>
+    <string name="status_error">Hata Dikkat Gerektiriyor</string>
+
+    <!-- Main Screen Labels -->
+    <string name="protection_switch_label">Koruma</string>
+    <string name="protection_switch_active">Cevapsız aramalar izleniyor</string>
+    <string name="protection_switch_paused">İzleme duraklatıldı</string>
+    <string name="configured_rule_label">Etkin kural</string>
+    <string name="configured_rule_format">%2$d dakika içinde %1$d cevapsız arama</string>
+    <string name="resulting_action_until_manual">Elle kapatılana kadar zil sesi açılır</string>
+    <string name="resulting_action_timed">Zil sesi en fazla %1$d dakika boyunca açılır</string>
+    <string name="finish_setup_button">Kurulumu Tamamla</string>
+
+    <!-- Progress Card -->
+    <string name="progress_card_title">Cevapsız Arama Penceresi</string>
+    <string name="progress_waiting">Tekrarlanan cevapsız aramalar bekleniyor</string>
+    <string name="progress_count_format">%2$d cevapsız aramadan %1$d</string>
+    <string name="progress_last_event_time">Son kabul edilen olay: %1$s</string>
+    <string name="progress_expires_at">Pencere bitişi: %1$s</string>
+    <string name="progress_current_mode">Mevcut telefon modu: %1$s</string>
+    <string name="progress_normal_mode_hint">Telefon şu anda Normal modda. Acil arama kurtarmasını hazırlamak için Sessiz veya Titreşim moduna geçin.</string>
+    <string name="progress_trusted_source">Güvenilir arama kaynağı: %1$s</string>
+    <string name="progress_trusted_sources">Güvenilir arama kaynakları: %1$s</string>
+    <string name="progress_no_source">Seçilmedi</string>
+    <string name="reset_progress_button">İlerlemeyi Sıfırla</string>
+
+    <!-- Emergency Card -->
+    <string name="emergency_card_title">Acil zil etkin</string>
+    <string name="emergency_countdown_format">%1$s sonra otomatik olarak biter</string>
+    <string name="emergency_until_manual_note">Elle sonlandırılana kadar etkin kalır</string>
+    <string name="emergency_previous_mode">Önceki mod: %1$s</string>
+    <string name="emergency_current_mode">Mevcut mod: %1$s</string>
+    <string name="end_emergency_button">Acil Durum Modunu Bitir</string>
+
+    <!-- Cooldown Card -->
+    <string name="cooldown_card_title">Bekleme süresi etkin</string>
+    <string name="cooldown_remaining_format">Kalan süre: %1$s</string>
+    <string name="cooldown_resumes_at">%1$s saatinde otomatik devam eder</string>
+    <string name="cooldown_explanation">Tekrarlanan aramaların hemen yeniden tetiklememesi için sessiz mod geri yüklendikten sonra otomatik zil geçici olarak duraklatılır.</string>
+    <string name="end_cooldown_early_button">Bekleme Süresini Erken Bitir</string>
+    <string name="end_cooldown_dialog_title">Bekleme süresi erken bitirilsin mi?</string>
+    <string name="end_cooldown_dialog_body">Bekleme süresini erken bitirmek, tekrarlanan cevapsız aramalar geldiğinde otomatik zil yükseltmesini hemen yeniden başlatır. Devam edilsin mi?</string>
+    <string name="dialog_confirm">Onayla</string>
+    <string name="dialog_cancel">İptal</string>
+
+    <!-- Warnings -->
+    <string name="warning_notification_access_title">Bildirim erişimi eksik</string>
+    <string name="warning_notification_access_body">Bildirim Erişimi etkinleştirilene kadar Urgent Call cevapsız arama bildirimlerini algılayamaz.</string>
+    <string name="warning_restricted_toggle_prompt">Anahtar gri veya engelli mi? (Android 13+)</string>
+    <string name="warning_restricted_title">Kısıtlı Ayarı Aç (indirilen APK\'lar için)</string>
+    <string name="warning_restricted_steps">1. Aşağıdaki Uygulama Bilgisini Aç\'a dokunun.\n2. Sağ üstteki ⋮ menüsüne dokunun ve Kısıtlı ayarlara izin ver\'i seçin.\n3. Buraya dönün ve bildirim erişimini açmak için Düzelt\'e dokunun.</string>
+    <string name="open_app_info_button">Uygulama Bilgisini Aç</string>
+    <string name="warning_dnd_access_title">Rahatsız Etmeyin / zil erişimi eksik</string>
+    <string name="warning_dnd_access_body">Urgent Call, Sessiz veya Titreşim modunu Normal moda geçirmek için Rahatsız Etmeyin erişimine ihtiyaç duyar.</string>
+    <string name="warning_call_source_missing_title">Güvenilir arama kaynağı eksik</string>
+    <string name="warning_call_source_missing_body">İlgisiz bildirimlerin asla sayılmaması için telefon veya arama uygulamanızı seçin.</string>
+    <string name="warning_call_source_unavailable_title">Arama kaynağı dikkat gerektiriyor</string>
+    <string name="warning_call_source_unavailable_body">Seçilen telefon uygulaması (%1$s) kaldırıldı veya devre dışı bırakıldı. Yeni bir arama kaynağı seçin.</string>
+    <string name="warning_test_failed_title">Koruma testi dikkat gerektiriyor</string>
+    <string name="warning_ringer_failed_title">Zil denetimi başarısız oldu</string>
+    <string name="fix_button">Düzelt</string>
+    <string name="select_source_button">Kaynak Seç</string>
+    <string name="retry_test_button">Testi Çalıştır</string>
+    <string name="dismiss_button">Kapat</string>
+
+    <!-- Ringer Mode Labels -->
+    <string name="ringer_mode_silent">Sessiz</string>
+    <string name="ringer_mode_vibrate">Titreşim</string>
+    <string name="ringer_mode_normal">Normal</string>
+    <string name="ringer_mode_unknown">Bilinmiyor</string>
+
+    <!-- Setup Flow -->
+    <string name="quick_setup_card_title">Hızlı Rehberli Kurulum</string>
+    <string name="quick_setup_card_progress">3 temel öğeden %1$d tanesi hazır</string>
+    <string name="quick_setup_item_notifications">Bildirim Erişimi</string>
+    <string name="quick_setup_item_dnd">DND / Zil Erişimi</string>
+    <string name="quick_setup_item_dialer">Güvenilir Arama Kaynağı</string>
+    <string name="setup_title">Urgent Call Kurulumu</string>
+    <string name="setup_step_indicator">Adım %1$d / %2$d</string>
+    <string name="setup_nav_step1">1. Uyarılar</string>
+    <string name="setup_nav_step2">2. Zil</string>
+    <string name="setup_nav_step3">3. Arama</string>
+    <string name="setup_nav_step4">4. Test</string>
+    <string name="setup_nav_step5">5. Bitiş</string>
+    <string name="setup_step1_title">Arama algılamaya izin ver</string>
+    <string name="setup_step1_body">Urgent Call, telefon uygulamanızdan gelen cevapsız arama bildirimlerini tanımak için bildirim erişimine ihtiyaç duyar. Bildirim içeriği bu cihazda kalır.</string>
+    <string name="setup_step1_button">Bildirim Erişimini Aç</string>
+    <string name="setup_step1_granted_note">Bildirim erişimi etkin. Sonraki adım için Devam\'a dokunun.</string>
+    <string name="setup_step2_title">Acil zil çalmaya izin ver</string>
+    <string name="setup_step2_body">Bu erişim, Urgent Call\'un tekrarlanan cevapsız aramalardan sonra Sessiz veya Titreşim modunu geçici olarak Normal moda değiştirmesine izin verir.</string>
+    <string name="setup_step2_button">DND Erişimini Aç</string>
+    <string name="setup_step2_granted_note">Rahatsız Etmeyin erişimi etkin. Urgent Call artık gerektiğinde zili açabilir.</string>
+    <string name="setup_step3_title">Arama kaynaklarını seç</string>
+    <string name="setup_step3_body">Telefon uygulamanızı, WhatsApp\'ı veya ikisini birden seçin. Yalnızca seçilen kaynaklardan gelen cevapsız aramalar sayılır.</string>
+    <string name="setup_step3_suggested_badge">Önerilen</string>
+    <string name="setup_step3_observed_badge">Algılanan arama uygulaması</string>
+    <string name="setup_step3_voip_badge">Sesli ve Görüntülü aramalar</string>
+    <string name="setup_step3_quick_pick">Önerileni Kullan: %1$s</string>
+    <string name="setup_step3_also_add_whatsapp">Ayrıca Ekle: %1$s</string>
+    <string name="setup_step3_selected_banner">Seçilen arama kaynakları: %1$s</string>
+    <string name="setup_step3_no_dialers">Otomatik olarak arama uygulaması algılanmadı. Bir telefon uygulaması veya WhatsApp yükledikten sonra yenileyin.</string>
+    <string name="setup_step3_refresh">Uygulamaları Yenile</string>
+    <string name="setup_step4_title">Korumayı test et</string>
+    <string name="setup_step4_body">Urgent Call\'un zilinizi Normal moda geçirip temiz bir şekilde geri yükleyebildiğini doğrulamak için güvenli 10 saniyelik bir test çalıştırın.</string>
+    <string name="setup_step4_dnd_required_note">DND erişimi hâlâ eksik. 10 saniyelik testin zili değiştirebilmesi için önce DND erişimini etkinleştirin.</string>
+    <string name="setup_step4_passed_note">Koruma testi başarılı! Cihazınız otomatik zil çalmayı ve geri yüklemeyi destekliyor.</string>
+    <string name="setup_step4_skip">Testi Şimdilik Atla</string>
+    <string name="setup_step5_title">Korumayı etkinleştir</string>
+    <string name="setup_step5_summary_timed">%2$d dakika içinde %1$d cevapsız aramadan sonra zil en fazla %3$d dakika boyunca açılır.</string>
+    <string name="setup_step5_summary_manual">%2$d dakika içinde %1$d cevapsız aramadan sonra zil siz elle bitirene kadar açık kalır.</string>
+    <string name="setup_step5_checklist_title">Hazırlık Kontrol Listesi</string>
+    <string name="setup_step5_all_ready">Gerekli tüm izinler ve arama kaynağınız hazır.</string>
+    <string name="setup_step5_tap_to_fix">Şimdi düzelt</string>
+    <string name="setup_step5_notification_note">Durum bildirimleri (isteğe bağlı), zil etkinleştiğinde Urgent Call\'un bir uyarı ve Acil Durum Modunu Bitir düğmesi göstermesini sağlar.</string>
+    <string name="setup_step5_allow_notifications">Durum Bildirimlerine İzin Ver</string>
+    <string name="setup_step5_notifications_granted">Durum bildirimlerine izin verildi</string>
+    <string name="setup_step5_notifications_denied">Durum bildirimleri kapalı (arama algılama yine de çalışır)</string>
+    <string name="setup_step5_enable_button">Korumayı Etkinleştir</string>
+    <string name="setup_granted_badge">Verildi</string>
+    <string name="setup_missing_badge">Gerekli</string>
+    <string name="setup_next_button">Devam</string>
+    <string name="setup_back_button">Geri</string>
+
+    <!-- Settings Screen -->
+    <string name="settings_title">Ayarlar</string>
+    <string name="settings_section_rule">Acil Durum Kuralı</string>
+    <string name="settings_missed_calls_title">Gerekli cevapsız aramalar</string>
+    <string name="settings_missed_calls_value">%1$d arama</string>
+    <string name="settings_window_title">Algılama penceresi</string>
+    <string name="settings_minutes_value">%1$d dakika</string>
+    <string name="settings_duration_title">Acil zil süresi</string>
+    <string name="settings_duration_manual">Elle bitirilene kadar</string>
+    <string name="settings_cooldown_title">Bekleme süresi</string>
+    <string name="settings_cooldown_off">Kapalı (Bekleme yok)</string>
+    <string name="settings_restore_title">Önceki modu geri yükle</string>
+    <string name="settings_restore_subtitle">Siz elle değiştirmediğiniz sürece acil zilden sonra güvenle Sessiz veya Titreşim moduna dönün</string>
+    <string name="settings_section_source_and_test">Arama Kaynağı ve Doğrulama</string>
+    <string name="settings_call_source_title">Arama kaynakları</string>
+    <string name="settings_call_source_none">Güvenilir arama kaynağı seçilmedi</string>
+    <string name="settings_test_protection_title">Korumayı Test Et</string>
+    <string name="settings_test_protection_subtitle">DND erişimini, Normal mod geçişini ve güvenli geri yüklemeyi doğrulayın</string>
+    <string name="settings_section_history">Geçmiş ve Saklama</string>
+    <string name="settings_retention_title">Geçmiş saklama süresi</string>
+    <string name="settings_retention_days">%1$d gün</string>
+    <string name="settings_retention_year">1 yıl</string>
+    <string name="settings_retention_forever">Süresiz</string>
+    <string name="settings_section_privacy">Gizlilik</string>
+    <string name="privacy_statement">Tüm arama algılama ve etkinlik geçmişi bu cihazda kalır. Urgent Call bildirim veya arama bilgilerini yüklemez.</string>
+    <string name="privacy_details">Urgent Call internet erişimi, kişiler, arama kayıtları, telefon durumu veya konum istemez. Telefon numaraları, arayan adları veya bildirim metni asla saklanmaz.</string>
+    <string name="settings_rerun_setup">Rehberli Kurulumu Yeniden Aç</string>
+    <string name="settings_section_language">Dil</string>
+    <string name="settings_language_title">Uygulama dili</string>
+    <string name="settings_language_system">Sistem dilini takip et</string>
+    <string name="settings_version_format">Sürüm %1$s (Yapı %2$d)</string>
+
+    <!-- Test Protection Screen -->
+    <string name="test_title">Korumayı Test Et</string>
+    <string name="test_explanation_title">Güvenli 10 saniyelik zil doğrulaması</string>
+    <string name="test_explanation_body">Bu test Rahatsız Etmeyin erişimini kontrol eder, telefonunuzu 10 saniye Normal moda geçirir, değişikliği doğrular ve önceki modunuzu güvenle geri yükler. Cevapsız arama ilerlemenizi değiştirmez veya bekleme süresi başlatmaz. Test sırasında zili elle değiştirirseniz geri yükleme seçiminizin üzerine yazmaz.</string>
+    <string name="test_start_button">10 Saniyelik Testi Başlat</string>
+    <string name="test_cancel_button">Testi İptal Et</string>
+    <string name="test_running_title">Test devam ediyor</string>
+    <string name="test_countdown_format">%1$d saniye içinde geri yükleniyor…</string>
+    <string name="test_original_mode_format">Yakalanan özgün mod: %1$s</string>
+    <string name="test_passed_title">Test başarılı</string>
+    <string name="test_passed_body">Urgent Call Normal zili başarıyla etkinleştirdi ve geri yüklemeyi güvenle doğruladı.</string>
+    <string name="test_failed_title">Test başarısız</string>
+    <string name="test_confirm_title">10 saniyelik zil testi çalıştırılsın mı?</string>
+    <string name="test_confirm_body">Telefon ziliniz 10 saniyeliğine geçici olarak Normal moda geçecek ve ardından önceki moduna dönecektir.</string>
+    <string name="test_confirm_action">Testi Çalıştır</string>
+
+    <!-- History Screen -->
+    <string name="history_title">Etkinlik Geçmişi</string>
+    <string name="history_search_hint">Mesaj, paket veya neden ara…</string>
+    <string name="history_empty_title">Henüz kaydedilmiş etkinlik yok</string>
+    <string name="history_empty_subtitle">Olaylar, durum geçişleri, yok sayılan bildirimler ve ayar değişiklikleri burada yerel olarak görünecektir.</string>
+    <string name="history_filter_all">Tümü</string>
+    <string name="history_filter_calls">Aramalar</string>
+    <string name="history_filter_emergency">Acil</string>
+    <string name="history_filter_permissions">İzinler</string>
+    <string name="history_filter_ignored">Yok Sayılan</string>
+    <string name="history_filter_errors">Hatalar</string>
+    <string name="history_filter_tests">Testler</string>
+    <string name="history_filter_settings">Ayarlar</string>
+    <string name="history_export_action">Geçmişi dışa aktar</string>
+    <string name="history_clear_action">Geçmişi temizle</string>
+    <string name="history_clear_dialog_title">Etkinlik geçmişi temizlensin mi?</string>
+    <string name="history_clear_dialog_body">Kaydedilen tüm etkinlik geçmişi silinsin mi? Bu işlem geri alınamaz.</string>
+    <string name="history_clear_confirm">Tümünü Sil</string>
+    <string name="history_export_dialog_title">Geçmişi Dışa Aktar</string>
+    <string name="history_export_dialog_body">Yerel bir dışa aktarma biçimi seçin. Yalnızca temizlenmiş tanı verileri dışa aktarılır; telefon numarası, kişi veya bildirim metni içermez.</string>
+    <string name="history_export_csv">CSV Dışa Aktar</string>
+    <string name="history_export_json">JSON Dışa Aktar</string>
+    <string name="history_export_success">Geçmiş başarıyla dışa aktarıldı</string>
+    <string name="history_export_failure">Geçmiş dışa aktarılamadı: %1$s</string>
+    <string name="history_meta_category">Kategori</string>
+    <string name="history_meta_type">Olay türü</string>
+    <string name="history_meta_result">Sonuç</string>
+    <string name="history_meta_reason">Neden</string>
+    <string name="history_meta_package">Kaynak paketi</string>
+    <string name="history_meta_modes">Mod değişikliği</string>
+    <string name="history_meta_progress">İlerleme</string>
+    <string name="history_meta_session">Oturum Kimliği</string>
+    <string name="history_date_today">Bugün</string>
+    <string name="history_date_yesterday">Dün</string>
+    <string name="history_cat_call_detection">Arama Algılama</string>
+    <string name="history_cat_emergency_mode">Acil Durum Modu</string>
+    <string name="history_cat_ringer_change">Zil Değişikliği</string>
+    <string name="history_cat_restoration">Geri Yükleme</string>
+    <string name="history_cat_cooldown">Bekleme Süresi</string>
+    <string name="history_cat_permission">İzin</string>
+    <string name="history_cat_setup">Kurulum</string>
+    <string name="history_cat_setting">Ayar</string>
+    <string name="history_cat_test">Test</string>
+    <string name="history_cat_recovery">Kurtarma</string>
+    <string name="history_cat_ignored_event">Yok Sayılan Olay</string>
+    <string name="history_cat_error">Hata</string>
+    <string name="history_cat_user_action">Kullanıcı İşlemi</string>
+    <string name="history_msg_missed_call_accepted">Cevapsız arama kaydedildi (%1$d)</string>
+    <string name="history_msg_threshold_reached">Cevapsız arama eşiğine ulaşıldı (%1$d arama)</string>
+    <string name="history_msg_emergency_started">Acil zil etkinleştirildi</string>
+    <string name="history_msg_emergency_ended">Acil zil oturumu güvenle tamamlandı</string>
+    <string name="history_msg_emergency_manual_end">Acil zil elle sonlandırıldı</string>
+    <string name="history_msg_mode_restored">Önceki zil modu geri yüklendi</string>
+    <string name="history_msg_cooldown_started">Bekleme süresi etkin</string>
+    <string name="history_msg_cooldown_completed">Bekleme süresi tamamlandı</string>
+    <string name="history_msg_cooldown_ended_early">Bekleme süresi kullanıcı tarafından erken bitirildi</string>
+    <string name="history_msg_cooldown_skipped_disabled">Bekleme süresi atlandı (Ayarlarda kapalı)</string>
+    <string name="history_msg_progress_reset">Cevapsız arama ilerlemesi elle sıfırlandı</string>
+    <string name="history_msg_protection_enabled">Koruma etkinleştirildi</string>
+    <string name="history_msg_protection_disabled">Koruma kapatıldı</string>
+    <string name="history_msg_test_started">Koruma testi başlatıldı</string>
+    <string name="history_msg_test_passed">Koruma testi başarılı</string>
+    <string name="history_msg_test_cancelled">Koruma testi kullanıcı tarafından iptal edildi</string>
+    <string name="history_msg_history_cleared">Geçmiş kullanıcı tarafından temizlendi</string>
+
+    <!-- Local Notifications -->
+    <string name="channel_emergency_name">Acil Zil</string>
+    <string name="channel_emergency_desc">Urgent Call cevapsız aramalardan sonra Normal zili geçici olarak açtığında görünür.</string>
+    <string name="channel_alerts_name">Kurulum ve Uyarılar</string>
+    <string name="channel_alerts_desc">İzinler kaldırıldığında veya zil denetimi başarısız olduğunda önemli uyarılar.</string>
+    <string name="notif_emergency_title">Urgent Call, %1$d cevapsız aramadan sonra zili açtı.</string>
+    <string name="notif_emergency_body_timed">Normal zil etkin (önceki: %1$s). Otomatik geri yükleme: %2$s.</string>
+    <string name="notif_emergency_body_manual">Normal zil etkin (önceki: %1$s). Bittiğinde Acil Durum Modunu Bitir\'e dokunun.</string>
+    <string name="notif_end_emergency_action">Acil durum modunu bitir</string>
+    <string name="notif_permission_warning_title">Urgent Call kurulumu dikkat gerektiriyor</string>
+    <string name="notif_permission_warning_body">Gerekli erişim kaldırıldı. Korumayı geri yüklemek için uygulamayı açın.</string>
+
+    <!-- Dialer Picker -->
+    <string name="dialer_picker_title">Güvenilir Arama Kaynaklarını Seç</string>
+    <string name="dialer_picker_subtitle">Cevapsız aramaları izlemek için telefon uygulamanızı, WhatsApp\'ı veya ikisini seçin.</string>
+    <string name="dialer_picker_done">Bitti</string>
+
+    <!-- Battery Reliability Guidance -->
+    <string name="settings_battery_title">Arka plan pil erişimi</string>
+    <string name="settings_battery_unrestricted">Kısıtlanmamış (Önerilen)</string>
+    <string name="settings_battery_optimized">Pil optimize edildi — kısıtlamayı kaldırmak için dokunun</string>
+    <string name="setup_step5_battery_tip">Arka plan algılamasının güvenilir kalması için telefonunuz uygulamaları duraklatıyorsa pili Kısıtlanmamış yapın.</string>
+    <string name="setup_step5_battery_button">Pil Ayarlarını Aç</string>
+</resources>

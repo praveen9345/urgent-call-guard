@@ -1,0 +1,282 @@
+<resources>
+    <string name="app_name">Urgent Call</string>
+    <string name="app_tagline">Missa aldrig ett brådskande upprepat samtal.</string>
+    <string name="notification_listener_label">Urgent Call-detektor</string>
+
+    <!-- Navigation & Top Bar -->
+    <string name="cd_history_action">Öppna aktivitetshistorik</string>
+    <string name="cd_settings_action">Öppna inställningar</string>
+    <string name="cd_back_action">Navigera tillbaka</string>
+    <string name="cd_setup_action">Öppna installation</string>
+    <string name="cd_status_icon">Ikon för skyddsstatus</string>
+    <string name="cd_expand_details">Växla diagnostikdetaljer</string>
+    <string name="cd_clear_search">Rensa sökning</string>
+
+    <!-- Main Statuses -->
+    <string name="status_ready">Redo</string>
+    <string name="status_protection_off">Skydd av</string>
+    <string name="status_setup_required">Installation krävs</string>
+    <string name="status_calls_detected">%1$d av %2$d samtal upptäckta</string>
+    <string name="status_emergency_starting">Startar nödringning</string>
+    <string name="status_emergency_ringing">Nödringning aktiv</string>
+    <string name="status_restoring">Återställer föregående läge</string>
+    <string name="status_cooldown">Nedkylning</string>
+    <string name="status_error">Fel kräver uppmärksamhet</string>
+
+    <!-- Main Screen Labels -->
+    <string name="protection_switch_label">Skydd</string>
+    <string name="protection_switch_active">Övervakar missade samtal</string>
+    <string name="protection_switch_paused">Övervakning pausad</string>
+    <string name="configured_rule_label">Aktiv regel</string>
+    <string name="configured_rule_format">%1$d missade samtal inom %2$d minuter</string>
+    <string name="resulting_action_until_manual">Ringsignalen slås på tills den stängs av manuellt</string>
+    <string name="resulting_action_timed">Ringsignalen slås på i upp till %1$d minuter</string>
+    <string name="finish_setup_button">Slutför installation</string>
+
+    <!-- Progress Card -->
+    <string name="progress_card_title">Fönster för missade samtal</string>
+    <string name="progress_waiting">Väntar på upprepade missade samtal</string>
+    <string name="progress_count_format">%1$d av %2$d missade samtal</string>
+    <string name="progress_last_event_time">Senast accepterade händelse: %1$s</string>
+    <string name="progress_expires_at">Fönstret löper ut: %1$s</string>
+    <string name="progress_current_mode">Nuvarande telefonläge: %1$s</string>
+    <string name="progress_normal_mode_hint">Telefonen är i Normalläge. Byt till Tyst eller Vibrera för att aktivera skydd för brådskande samtal.</string>
+    <string name="progress_trusted_source">Betrodd samtalskälla: %1$s</string>
+    <string name="progress_trusted_sources">Betrodda samtalskällor: %1$s</string>
+    <string name="progress_no_source">Inte vald</string>
+    <string name="reset_progress_button">Återställ förlopp</string>
+
+    <!-- Emergency Card -->
+    <string name="emergency_card_title">Nödringning aktiv</string>
+    <string name="emergency_countdown_format">Avslutas automatiskt om %1$s</string>
+    <string name="emergency_until_manual_note">Förblir aktiv tills den avslutas manuellt</string>
+    <string name="emergency_previous_mode">Föregående läge: %1$s</string>
+    <string name="emergency_current_mode">Nuvarande läge: %1$s</string>
+    <string name="end_emergency_button">Avsluta nödläge</string>
+
+    <!-- Cooldown Card -->
+    <string name="cooldown_card_title">Nedkylning aktiv</string>
+    <string name="cooldown_remaining_format">Återstående tid: %1$s</string>
+    <string name="cooldown_resumes_at">Återupptas automatiskt kl. %1$s</string>
+    <string name="cooldown_explanation">Automatisk ringning pausas tillfälligt efter att tyst läge återställts så att upprepade samtal inte utlöses igen direkt.</string>
+    <string name="end_cooldown_early_button">Avsluta nedkylning tidigt</string>
+    <string name="end_cooldown_dialog_title">Avsluta nedkylning tidigt?</string>
+    <string name="end_cooldown_dialog_body">Om du avslutar nedkylningen tidigt återupptas automatisk ringning direkt vid upprepade missade samtal. Fortsätt?</string>
+    <string name="dialog_confirm">Bekräfta</string>
+    <string name="dialog_cancel">Avbryt</string>
+
+    <!-- Warnings -->
+    <string name="warning_notification_access_title">Aviseringsåtkomst saknas</string>
+    <string name="warning_notification_access_body">Urgent Call kan inte upptäcka missade samtal förrän aviseringsåtkomst är aktiverad.</string>
+    <string name="warning_restricted_toggle_prompt">Reglaget grått eller blockerat? (Android 13+)</string>
+    <string name="warning_restricted_title">Lås upp begränsad inställning (för nedladdade APK:er)</string>
+    <string name="warning_restricted_steps">1. Tryck på Öppna appinfo nedan.\n2. Tryck på ⋮-menyn (längst upp till höger) och välj Tillåt begränsade inställningar.\n3. Kom tillbaka hit och tryck på Åtgärda för att aktivera aviseringsåtkomst.</string>
+    <string name="open_app_info_button">Öppna appinfo</string>
+    <string name="warning_dnd_access_title">Stör ej / ringsignalåtkomst saknas</string>
+    <string name="warning_dnd_access_body">Urgent Call behöver Stör ej-åtkomst för att växla Tyst eller Vibrera till Normal.</string>
+    <string name="warning_call_source_missing_title">Betrodd samtalskälla saknas</string>
+    <string name="warning_call_source_missing_body">Välj din telefonapp så att orelaterade aviseringar aldrig räknas.</string>
+    <string name="warning_call_source_unavailable_title">Samtalskälla kräver uppmärksamhet</string>
+    <string name="warning_call_source_unavailable_body">Den valda telefonappen (%1$s) togs bort eller inaktiverades. Välj en ny samtalskälla.</string>
+    <string name="warning_test_failed_title">Skyddstest kräver uppmärksamhet</string>
+    <string name="warning_ringer_failed_title">Ringsignalkontroll misslyckades</string>
+    <string name="fix_button">Åtgärda</string>
+    <string name="select_source_button">Välj källa</string>
+    <string name="retry_test_button">Kör test</string>
+    <string name="dismiss_button">Avfärda</string>
+
+    <!-- Ringer Mode Labels -->
+    <string name="ringer_mode_silent">Tyst</string>
+    <string name="ringer_mode_vibrate">Vibrera</string>
+    <string name="ringer_mode_normal">Normal</string>
+    <string name="ringer_mode_unknown">Okänd</string>
+
+    <!-- Setup Flow -->
+    <string name="quick_setup_card_title">Snabb guidad installation</string>
+    <string name="quick_setup_card_progress">%1$d av 3 grundkrav redo</string>
+    <string name="quick_setup_item_notifications">Aviseringsåtkomst</string>
+    <string name="quick_setup_item_dnd">Stör ej / Ringsignalåtkomst</string>
+    <string name="quick_setup_item_dialer">Betrodd samtalskälla</string>
+    <string name="setup_title">Konfigurera Urgent Call</string>
+    <string name="setup_step_indicator">Steg %1$d av %2$d</string>
+    <string name="setup_nav_step1">1. Varningar</string>
+    <string name="setup_nav_step2">2. Signal</string>
+    <string name="setup_nav_step3">3. Telefon</string>
+    <string name="setup_nav_step4">4. Test</string>
+    <string name="setup_nav_step5">5. Klar</string>
+    <string name="setup_step1_title">Tillåt samtalsdetektering</string>
+    <string name="setup_step1_body">Urgent Call behöver aviseringsåtkomst för att känna igen missade samtal från telefonappen. Aviseringsinnehållet stannar på enheten.</string>
+    <string name="setup_step1_button">Öppna aviseringsåtkomst</string>
+    <string name="setup_step1_granted_note">Aviseringsåtkomst är aktiverad. Tryck på Fortsätt för nästa steg.</string>
+    <string name="setup_step2_title">Tillåt nödringning</string>
+    <string name="setup_step2_body">Denna åtkomst låter Urgent Call tillfälligt ändra läget Tyst eller Vibrera till Normal efter upprepade missade samtal.</string>
+    <string name="setup_step2_button">Öppna Stör ej-åtkomst</string>
+    <string name="setup_step2_granted_note">Stör ej-åtkomst är aktiverad. Urgent Call kan nu slå på ringsignalen vid behov.</string>
+    <string name="setup_step3_title">Välj samtalskällor</string>
+    <string name="setup_step3_body">Välj din telefonapp, WhatsApp eller båda. Endast missade samtal från valda källor räknas.</string>
+    <string name="setup_step3_suggested_badge">Föreslagen</string>
+    <string name="setup_step3_observed_badge">Upptäckt samtalsapp</string>
+    <string name="setup_step3_voip_badge">Röst- &amp; videosamtal</string>
+    <string name="setup_step3_quick_pick">Använd föreslagen: %1$s</string>
+    <string name="setup_step3_also_add_whatsapp">Lägg även till %1$s</string>
+    <string name="setup_step3_selected_banner">Valda samtalskällor: %1$s</string>
+    <string name="setup_step3_no_dialers">Inga samtalsappar upptäcktes automatiskt. Uppdatera efter att du installerat en telefonapp eller WhatsApp.</string>
+    <string name="setup_step3_refresh">Uppdatera appar</string>
+    <string name="setup_step4_title">Testa skydd</string>
+    <string name="setup_step4_body">Kör ett säkert 10-sekunderstest för att verifiera att Urgent Call kan växla till Normal och återställa rent.</string>
+    <string name="setup_step4_dnd_required_note">Stör ej-åtkomst saknas fortfarande. Aktivera Stör ej-åtkomst först så att testet kan byta ringsignal.</string>
+    <string name="setup_step4_passed_note">Skyddstest godkänt! Din enhet stöder automatisk ringning och återställning.</string>
+    <string name="setup_step4_skip">Hoppa över test tills vidare</string>
+    <string name="setup_step5_title">Aktivera skydd</string>
+    <string name="setup_step5_summary_timed">Efter %1$d missade samtal inom %2$d minuter slås ringsignalen på i upp till %3$d minuter.</string>
+    <string name="setup_step5_summary_manual">Efter %1$d missade samtal inom %2$d minuter är ringsignalen på tills du stänger av den manuellt.</string>
+    <string name="setup_step5_checklist_title">Checklista för beredskap</string>
+    <string name="setup_step5_all_ready">Alla nödvändiga behörigheter och din samtalskälla är klara.</string>
+    <string name="setup_step5_tap_to_fix">Åtgärda nu</string>
+    <string name="setup_step5_notification_note">Statusaviseringar (valfritt) låter Urgent Call visa en varning och knappen Avsluta nödläge medan signalen är aktiv.</string>
+    <string name="setup_step5_allow_notifications">Tillåt statusaviseringar</string>
+    <string name="setup_step5_notifications_granted">Statusaviseringar tillåtna</string>
+    <string name="setup_step5_notifications_denied">Statusaviseringar av (samtalsdetektering fungerar ändå)</string>
+    <string name="setup_step5_enable_button">Aktivera skydd</string>
+    <string name="setup_granted_badge">Beviljad</string>
+    <string name="setup_missing_badge">Krävs</string>
+    <string name="setup_next_button">Fortsätt</string>
+    <string name="setup_back_button">Tillbaka</string>
+
+    <!-- Settings Screen -->
+    <string name="settings_title">Inställningar</string>
+    <string name="settings_section_rule">Nödregel</string>
+    <string name="settings_missed_calls_title">Missade samtal som krävs</string>
+    <string name="settings_missed_calls_value">%1$d samtal</string>
+    <string name="settings_window_title">Detekteringsfönster</string>
+    <string name="settings_minutes_value">%1$d minuter</string>
+    <string name="settings_duration_title">Nödringningens varaktighet</string>
+    <string name="settings_duration_manual">Tills manuellt avslutad</string>
+    <string name="settings_cooldown_title">Nedkylningstid</string>
+    <string name="settings_cooldown_off">Av (Ingen nedkylning)</string>
+    <string name="settings_restore_title">Återställ föregående läge</string>
+    <string name="settings_restore_subtitle">Återgå säkert till Tyst eller Vibrera efter nödringning om du inte ändrat det manuellt</string>
+    <string name="settings_section_source_and_test">Samtalskälla &amp; verifiering</string>
+    <string name="settings_call_source_title">Samtalskällor</string>
+    <string name="settings_call_source_none">Ingen betrodd samtalskälla vald</string>
+    <string name="settings_test_protection_title">Testa skydd</string>
+    <string name="settings_test_protection_subtitle">Verifiera Stör ej-åtkomst, Normalläge och säker återställning</string>
+    <string name="settings_section_history">Historik &amp; lagring</string>
+    <string name="settings_retention_title">Lagring av historik</string>
+    <string name="settings_retention_days">%1$d dagar</string>
+    <string name="settings_retention_year">1 år</string>
+    <string name="settings_retention_forever">För alltid</string>
+    <string name="settings_section_privacy">Integritet</string>
+    <string name="privacy_statement">All samtalsdetektering och aktivitetshistorik stannar på denna enhet. Urgent Call laddar aldrig upp aviserings- eller samtalsinformation.</string>
+    <string name="privacy_details">Urgent Call begär inte internetåtkomst, kontakter, samtalsloggar, telefonstatus eller plats. Telefonnummer, uppringarens namn eller meddelandetext sparas aldrig.</string>
+    <string name="settings_rerun_setup">Öppna guidad installation igen</string>
+    <string name="settings_section_language">Språk</string>
+    <string name="settings_language_title">Appspråk</string>
+    <string name="settings_language_system">Följ systemspråk</string>
+    <string name="settings_version_format">Version %1$s (Bygge %2$d)</string>
+
+    <!-- Test Protection Screen -->
+    <string name="test_title">Testa skydd</string>
+    <string name="test_explanation_title">Säker 10-sekunders signalverifiering</string>
+    <string name="test_explanation_body">Testet kontrollerar Stör ej-åtkomst, växlar telefonen till Normalläge i 10 sekunder, verifierar ändringen och återställer säkert ditt ursprungliga läge. Det påverkar inte ditt samtalsförlopp och startar ingen nedkylning. Om du ändrar signalen manuellt under testet skrivs ditt val inte över.</string>
+    <string name="test_start_button">Starta 10-sekunderstest</string>
+    <string name="test_cancel_button">Avbryt test</string>
+    <string name="test_running_title">Test pågår</string>
+    <string name="test_countdown_format">Återställer om %1$d sekunder…</string>
+    <string name="test_original_mode_format">Ursprungligt läge sparat: %1$s</string>
+    <string name="test_passed_title">Test godkänt</string>
+    <string name="test_passed_body">Urgent Call aktiverade normal ringning och verifierade säker återställning.</string>
+    <string name="test_failed_title">Test misslyckades</string>
+    <string name="test_confirm_title">Köra 10-sekunders ringtest?</string>
+    <string name="test_confirm_body">Din ringsignal växlar tillfälligt till Normalläge i 10 sekunder och återgår sedan till föregående läge.</string>
+    <string name="test_confirm_action">Kör test</string>
+
+    <!-- History Screen -->
+    <string name="history_title">Aktivitetshistorik</string>
+    <string name="history_search_hint">Sök meddelanden, paket, orsaker…</string>
+    <string name="history_empty_title">Ingen aktivitet registrerad ännu</string>
+    <string name="history_empty_subtitle">Händelser, statusövergångar, ignorerade aviseringar och inställningsändringar visas lokalt här.</string>
+    <string name="history_filter_all">Alla</string>
+    <string name="history_filter_calls">Samtal</string>
+    <string name="history_filter_emergency">Nödläge</string>
+    <string name="history_filter_permissions">Behörigheter</string>
+    <string name="history_filter_ignored">Ignorerade</string>
+    <string name="history_filter_errors">Fel</string>
+    <string name="history_filter_tests">Tester</string>
+    <string name="history_filter_settings">Inställningar</string>
+    <string name="history_export_action">Exportera historik</string>
+    <string name="history_clear_action">Rensa historik</string>
+    <string name="history_clear_dialog_title">Rensa aktivitetshistorik?</string>
+    <string name="history_clear_dialog_body">Ta bort all sparad aktivitetshistorik? Detta kan inte ångras.</string>
+    <string name="history_clear_confirm">Ta bort allt</string>
+    <string name="history_export_dialog_title">Exportera historik</string>
+    <string name="history_export_dialog_body">Välj ett lokalt exportformat. Endast anonymiserad diagnostik exporteras; inga telefonnummer, kontakter eller aviseringstext inkluderas.</string>
+    <string name="history_export_csv">Exportera CSV</string>
+    <string name="history_export_json">Exportera JSON</string>
+    <string name="history_export_success">Historik exporterades</string>
+    <string name="history_export_failure">Kunde inte exportera historik: %1$s</string>
+    <string name="history_meta_category">Kategori</string>
+    <string name="history_meta_type">Händelsetyp</string>
+    <string name="history_meta_result">Resultat</string>
+    <string name="history_meta_reason">Orsak</string>
+    <string name="history_meta_package">Källpaket</string>
+    <string name="history_meta_modes">Lägesändring</string>
+    <string name="history_meta_progress">Förlopp</string>
+    <string name="history_meta_session">Sessions-ID</string>
+    <string name="history_date_today">Idag</string>
+    <string name="history_date_yesterday">Igår</string>
+    <string name="history_cat_call_detection">Samtalsdetektering</string>
+    <string name="history_cat_emergency_mode">Nödläge</string>
+    <string name="history_cat_ringer_change">Signaländring</string>
+    <string name="history_cat_restoration">Återställning</string>
+    <string name="history_cat_cooldown">Nedkylning</string>
+    <string name="history_cat_permission">Behörighet</string>
+    <string name="history_cat_setup">Installation</string>
+    <string name="history_cat_setting">Inställning</string>
+    <string name="history_cat_test">Test</string>
+    <string name="history_cat_recovery">Återhämtning</string>
+    <string name="history_cat_ignored_event">Ignorerad händelse</string>
+    <string name="history_cat_error">Fel</string>
+    <string name="history_cat_user_action">Användaråtgärd</string>
+    <string name="history_msg_missed_call_accepted">Missat samtal registrerat (%1$d)</string>
+    <string name="history_msg_threshold_reached">Gränsen för missade samtal uppnådd (%1$d samtal)</string>
+    <string name="history_msg_emergency_started">Nödringning aktiverad</string>
+    <string name="history_msg_emergency_ended">Nödringningssessionen slutfördes säkert</string>
+    <string name="history_msg_emergency_manual_end">Nödringning avslutad manuellt</string>
+    <string name="history_msg_mode_restored">Föregående ringsignalläge återställt</string>
+    <string name="history_msg_cooldown_started">Nedkylning aktiv</string>
+    <string name="history_msg_cooldown_completed">Nedkylning slutförd</string>
+    <string name="history_msg_cooldown_ended_early">Nedkylning avslutades tidigt av användaren</string>
+    <string name="history_msg_cooldown_skipped_disabled">Nedkylning hoppades över (avstängd i Inställningar)</string>
+    <string name="history_msg_progress_reset">Samtalsförloppet återställdes manuellt</string>
+    <string name="history_msg_protection_enabled">Skydd aktiverat</string>
+    <string name="history_msg_protection_disabled">Skydd inaktiverat</string>
+    <string name="history_msg_test_started">Skyddstest startat</string>
+    <string name="history_msg_test_passed">Skyddstest godkänt</string>
+    <string name="history_msg_test_cancelled">Skyddstest avbrutet av användaren</string>
+    <string name="history_msg_history_cleared">Historik rensad av användaren</string>
+
+    <!-- Local Notifications -->
+    <string name="channel_emergency_name">Nödringning</string>
+    <string name="channel_emergency_desc">Visas när Urgent Call tillfälligt aktiverat normal ringning efter missade samtal.</string>
+    <string name="channel_alerts_name">Installation &amp; varningar</string>
+    <string name="channel_alerts_desc">Viktiga aviseringar när behörigheter återkallas eller ringsignalkontrollen misslyckas.</string>
+    <string name="notif_emergency_title">Urgent Call aktiverade ringning efter %1$d missade samtal.</string>
+    <string name="notif_emergency_body_timed">Normal ringning aktiv (var %1$s). Återställs automatiskt kl. %2$s.</string>
+    <string name="notif_emergency_body_manual">Normal ringning aktiv (var %1$s). Tryck på Avsluta nödläge när du är klar.</string>
+    <string name="notif_end_emergency_action">Avsluta nödläge</string>
+    <string name="notif_permission_warning_title">Inställning för Urgent Call kräver uppmärksamhet</string>
+    <string name="notif_permission_warning_body">Nödvändig åtkomst har tagits bort. Öppna appen för att återställa skyddet.</string>
+
+    <!-- Dialer Picker -->
+    <string name="dialer_picker_title">Välj betrodda samtalskällor</string>
+    <string name="dialer_picker_subtitle">Välj din telefonapp, WhatsApp eller båda för att övervaka missade samtal.</string>
+    <string name="dialer_picker_done">Klar</string>
+
+    <!-- Battery Reliability Guidance -->
+    <string name="settings_battery_title">Batteriåtkomst i bakgrunden</string>
+    <string name="settings_battery_unrestricted">Obegränsad (Rekommenderas)</string>
+    <string name="settings_battery_optimized">Batterioptimerad — tryck för att tillåta obegränsad</string>
+    <string name="setup_step5_battery_tip">Håll bakgrundsavkänning tillförlitlig: ställ in Batteri på Obegränsad om mobilen pausar appar.</string>
+    <string name="setup_step5_battery_button">Öppna batteriinställningar</string>
+</resources>

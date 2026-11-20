@@ -1,0 +1,282 @@
+<resources>
+    <string name="app_name">Urgent Call</string>
+    <string name="app_tagline">لا تفوّت أي مكالمة متكررة عاجلة أبداً.</string>
+    <string name="notification_listener_label">كاشف المكالمات العاجلة</string>
+
+    <!-- Navigation & Top Bar -->
+    <string name="cd_history_action">فتح سجل النشاط</string>
+    <string name="cd_settings_action">فتح الإعدادات</string>
+    <string name="cd_back_action">رجوع</string>
+    <string name="cd_setup_action">فتح الإعداد</string>
+    <string name="cd_status_icon">أيقونة حالة الحماية</string>
+    <string name="cd_expand_details">تبديل تفاصيل التشخيص</string>
+    <string name="cd_clear_search">مسح البحث</string>
+
+    <!-- Main Statuses -->
+    <string name="status_ready">جاهز</string>
+    <string name="status_protection_off">الحماية متوقفة</string>
+    <string name="status_setup_required">الإعداد مطلوب</string>
+    <string name="status_calls_detected">تم رصد %1$d من %2$d مكالمات</string>
+    <string name="status_emergency_starting">بدء الرنين العاجل</string>
+    <string name="status_emergency_ringing">الرنين العاجل يعمل</string>
+    <string name="status_restoring">استعادة الوضع السابق</string>
+    <string name="status_cooldown">فترة التهدئة</string>
+    <string name="status_error">خطأ يتطلب الانتباه</string>
+
+    <!-- Main Screen Labels -->
+    <string name="protection_switch_label">الحماية</string>
+    <string name="protection_switch_active">مراقبة المكالمات الفائتة</string>
+    <string name="protection_switch_paused">المراقبة متوقفة مؤقتاً</string>
+    <string name="configured_rule_label">القاعدة النشطة</string>
+    <string name="configured_rule_format">%1$d مكالمات فائتة خلال %2$d دقيقة</string>
+    <string name="resulting_action_until_manual">يعمل الرنين حتى الإنهاء يدوياً</string>
+    <string name="resulting_action_timed">يعمل الرنين لمدة تصل إلى %1$d دقيقة</string>
+    <string name="finish_setup_button">إكمال الإعداد</string>
+
+    <!-- Progress Card -->
+    <string name="progress_card_title">نافذة المكالمات الفائتة</string>
+    <string name="progress_waiting">بانتظار مكالمات فائتة متكررة</string>
+    <string name="progress_count_format">%1$d من %2$d مكالمات فائتة</string>
+    <string name="progress_last_event_time">آخر حدث مقبول: %1$s</string>
+    <string name="progress_expires_at">تنتهي النافذة: %1$s</string>
+    <string name="progress_current_mode">وضع الهاتف الحالي: %1$s</string>
+    <string name="progress_normal_mode_hint">الهاتف في الوضع العادي حالياً. بدّل إلى الصامت أو الاهتزاز لتفعيل حماية المكالمات العاجلة.</string>
+    <string name="progress_trusted_source">مصدر المكالمات الموثوق: %1$s</string>
+    <string name="progress_trusted_sources">مصادر المكالمات الموثوقة: %1$s</string>
+    <string name="progress_no_source">غير محدد</string>
+    <string name="reset_progress_button">إعادة تعيين التقدم</string>
+
+    <!-- Emergency Card -->
+    <string name="emergency_card_title">الرنين العاجل نشط</string>
+    <string name="emergency_countdown_format">ينتهي تلقائياً خلال %1$s</string>
+    <string name="emergency_until_manual_note">يبقى نشطاً حتى الإنهاء يدوياً</string>
+    <string name="emergency_previous_mode">الوضع السابق: %1$s</string>
+    <string name="emergency_current_mode">الوضع الحالي: %1$s</string>
+    <string name="end_emergency_button">إنهاء وضع الطوارئ</string>
+
+    <!-- Cooldown Card -->
+    <string name="cooldown_card_title">فترة التهدئة نشطة</string>
+    <string name="cooldown_remaining_format">الوقت المتبقي: %1$s</string>
+    <string name="cooldown_resumes_at">يُستأنف تلقائياً في %1$s</string>
+    <string name="cooldown_explanation">يُعلّق الرنين التلقائي مؤقتاً بعد استعادة الوضع الصامت حتى لا تعيد المكالمات المتكررة تفعيله فوراً.</string>
+    <string name="end_cooldown_early_button">إنهاء التهدئة مبكراً</string>
+    <string name="end_cooldown_dialog_title">إنهاء التهدئة مبكراً؟</string>
+    <string name="end_cooldown_dialog_body">إنهاء فترة التهدئة مبكراً يستأنف فوراً تفعيل الرنين التلقائي عند وصول مكالمات فائتة متكررة. هل تريد المتابعة؟</string>
+    <string name="dialog_confirm">تأكيد</string>
+    <string name="dialog_cancel">إلغاء</string>
+
+    <!-- Warnings -->
+    <string name="warning_notification_access_title">إذن الإشعارات مفقود</string>
+    <string name="warning_notification_access_body">لا يستطيع Urgent Call رصد إشعارات المكالمات الفائتة حتى يتم تفعيل إذن الوصول إلى الإشعارات.</string>
+    <string name="warning_restricted_toggle_prompt">المفتاح رمادي أو محظور؟ (Android 13+)</string>
+    <string name="warning_restricted_title">إلغاء قفل الإعدادات المقيدة (لملفات APK المنزّلة)</string>
+    <string name="warning_restricted_steps">1. اضغط على فتح معلومات التطبيق أدناه.\n2. اضغط على قائمة ⋮ (أعلى اليمين) واختر السماح بالإعدادات المقيدة.\n3. عُد إلى هنا واضغط إصلاح لتشغيل إذن الإشعارات.</string>
+    <string name="open_app_info_button">فتح معلومات التطبيق</string>
+    <string name="warning_dnd_access_title">إذن عدم الإزعاج / الرنين مفقود</string>
+    <string name="warning_dnd_access_body">يحتاج Urgent Call إلى إذن عدم الإزعاج لتحويل الهاتف من الصامت أو الاهتزاز إلى الوضع العادي.</string>
+    <string name="warning_call_source_missing_title">مصدر المكالمات الموثوق مفقود</string>
+    <string name="warning_call_source_missing_body">اختر تطبيق الهاتف أو الاتصال حتى لا تُحتسب الإشعارات غير المتعلقة أبداً.</string>
+    <string name="warning_call_source_unavailable_title">مصدر المكالمات يتطلب الانتباه</string>
+    <string name="warning_call_source_unavailable_body">تمت إزالة أو تعطيل تطبيق الهاتف المحدد (%1$s). اختر مصدر مكالمات جديداً.</string>
+    <string name="warning_test_failed_title">اختبار الحماية يتطلب الانتباه</string>
+    <string name="warning_ringer_failed_title">فشل التحكم في الرنين</string>
+    <string name="fix_button">إصلاح</string>
+    <string name="select_source_button">اختيار المصدر</string>
+    <string name="retry_test_button">تشغيل الاختبار</string>
+    <string name="dismiss_button">تجاهل</string>
+
+    <!-- Ringer Mode Labels -->
+    <string name="ringer_mode_silent">صامت</string>
+    <string name="ringer_mode_vibrate">اهتزاز</string>
+    <string name="ringer_mode_normal">عادي</string>
+    <string name="ringer_mode_unknown">غير معروف</string>
+
+    <!-- Setup Flow -->
+    <string name="quick_setup_card_title">إعداد سريع موجّه</string>
+    <string name="quick_setup_card_progress">%1$d من 3 عناصر أساسية جاهزة</string>
+    <string name="quick_setup_item_notifications">الوصول إلى الإشعارات</string>
+    <string name="quick_setup_item_dnd">إذن عدم الإزعاج / الرنين</string>
+    <string name="quick_setup_item_dialer">مصدر مكالمات موثوق</string>
+    <string name="setup_title">إعداد Urgent Call</string>
+    <string name="setup_step_indicator">الخطوة %1$d من %2$d</string>
+    <string name="setup_nav_step1">1. الإشعارات</string>
+    <string name="setup_nav_step2">2. الرنين</string>
+    <string name="setup_nav_step3">3. الاتصال</string>
+    <string name="setup_nav_step4">4. الاختبار</string>
+    <string name="setup_nav_step5">5. الإنهاء</string>
+    <string name="setup_step1_title">السماح برصد المكالمات</string>
+    <string name="setup_step1_body">يحتاج Urgent Call إلى إذن الإشعارات للتعرف على إشعارات المكالمات الفائتة من تطبيق الهاتف. يبقى محتوى الإشعارات على هذا الجهاز.</string>
+    <string name="setup_step1_button">فتح إذن الإشعارات</string>
+    <string name="setup_step1_granted_note">تم تفعيل إذن الإشعارات. اضغط متابعة للخطوة التالية.</string>
+    <string name="setup_step2_title">السماح بالرنين العاجل</string>
+    <string name="setup_step2_body">يتيح هذا الإذن لـ Urgent Call تغيير وضع الصامت أو الاهتزاز مؤقتاً إلى الوضع العادي بعد المكالمات الفائتة المتكررة.</string>
+    <string name="setup_step2_button">فتح إذن عدم الإزعاج</string>
+    <string name="setup_step2_granted_note">تم تفعيل إذن عدم الإزعاج. يمكن لـ Urgent Call الآن تشغيل الرنين عند الحاجة.</string>
+    <string name="setup_step3_title">اختر مصادر المكالمات</string>
+    <string name="setup_step3_body">اختر تطبيق الهاتف أو WhatsApp أو كليهما. تُحتسب فقط المكالمات الفائتة من المصادر المحددة.</string>
+    <string name="setup_step3_suggested_badge">مقترح</string>
+    <string name="setup_step3_observed_badge">تطبيق مكالمات مكتشف</string>
+    <string name="setup_step3_voip_badge">مكالمات صوت وفيديو</string>
+    <string name="setup_step3_quick_pick">استخدام المقترح: %1$s</string>
+    <string name="setup_step3_also_add_whatsapp">إضافة %1$s أيضاً</string>
+    <string name="setup_step3_selected_banner">مصادر المكالمات المحددة: %1$s</string>
+    <string name="setup_step3_no_dialers">لم يتم العثور على تطبيقات هاتف تلقائياً. حدّث القائمة بعد تثبيت تطبيق هاتف أو WhatsApp.</string>
+    <string name="setup_step3_refresh">تحديث التطبيقات</string>
+    <string name="setup_step4_title">اختبار الحماية</string>
+    <string name="setup_step4_body">شغّل اختباراً آمناً لمدة 10 ثوانٍ للتحقق من قدرة Urgent Call على تحويل الرنين إلى العادي واستعادته بنجاح.</string>
+    <string name="setup_step4_dnd_required_note">إذن عدم الإزعاج ما زال مفقوداً. فعّل إذن عدم الإزعاج أولاً حتى يتمكن الاختبار من تبديل الرنين.</string>
+    <string name="setup_step4_passed_note">نجح اختبار الحماية! يدعم جهازك الرنين التلقائي والاستعادة.</string>
+    <string name="setup_step4_skip">تخطي الاختبار الآن</string>
+    <string name="setup_step5_title">تفعيل الحماية</string>
+    <string name="setup_step5_summary_timed">بعد %1$d مكالمات فائتة خلال %2$d دقيقة، سيتم تفعيل الرنين لمدة تصل إلى %3$d دقيقة.</string>
+    <string name="setup_step5_summary_manual">بعد %1$d مكالمات فائتة خلال %2$d دقيقة، سيبقى الرنين مفعّلاً حتى تنهيه يدوياً.</string>
+    <string name="setup_step5_checklist_title">قائمة الجاهزية</string>
+    <string name="setup_step5_all_ready">جميع الأذونات المطلوبة ومصدر المكالمات جاهزة.</string>
+    <string name="setup_step5_tap_to_fix">إصلاح الآن</string>
+    <string name="setup_step5_notification_note">تسمح إشعارات الحالة (اختياري) لـ Urgent Call بعرض تنبيه وزر إنهاء وضع الطوارئ أثناء عمل الرنين.</string>
+    <string name="setup_step5_allow_notifications">السماح بإشعارات الحالة</string>
+    <string name="setup_step5_notifications_granted">تم السماح بإشعارات الحالة</string>
+    <string name="setup_step5_notifications_denied">إشعارات الحالة متوقفة (رصد المكالمات لا يزال يعمل)</string>
+    <string name="setup_step5_enable_button">تفعيل الحماية</string>
+    <string name="setup_granted_badge">ممنوح</string>
+    <string name="setup_missing_badge">مطلوب</string>
+    <string name="setup_next_button">متابعة</string>
+    <string name="setup_back_button">رجوع</string>
+
+    <!-- Settings Screen -->
+    <string name="settings_title">الإعدادات</string>
+    <string name="settings_section_rule">قاعدة الطوارئ</string>
+    <string name="settings_missed_calls_title">المكالمات الفائتة المطلوبة</string>
+    <string name="settings_missed_calls_value">%1$d مكالمات</string>
+    <string name="settings_window_title">نافذة الرصد</string>
+    <string name="settings_minutes_value">%1$d دقيقة</string>
+    <string name="settings_duration_title">مدة الرنين العاجل</string>
+    <string name="settings_duration_manual">حتى الإنهاء يدوياً</string>
+    <string name="settings_cooldown_title">مدة التهدئة</string>
+    <string name="settings_cooldown_off">إيقاف (بلا تهدئة)</string>
+    <string name="settings_restore_title">استعادة الوضع السابق</string>
+    <string name="settings_restore_subtitle">العودة بأمان إلى الصامت أو الاهتزاز بعد الرنين العاجل ما لم تقم بتغييره يدوياً</string>
+    <string name="settings_section_source_and_test">مصدر المكالمات والتحقق</string>
+    <string name="settings_call_source_title">مصادر المكالمات</string>
+    <string name="settings_call_source_none">لم يتم اختيار مصدر مكالمات موثوق</string>
+    <string name="settings_test_protection_title">اختبار الحماية</string>
+    <string name="settings_test_protection_subtitle">التحقق من إذن عدم الإزعاج وتفعيل الوضع العادي والاستعادة الآمنة</string>
+    <string name="settings_section_history">السجل والاحتفاظ</string>
+    <string name="settings_retention_title">مدة الاحتفاظ بالسجل</string>
+    <string name="settings_retention_days">%1$d يوماً</string>
+    <string name="settings_retention_year">سنة واحدة</string>
+    <string name="settings_retention_forever">دائماً</string>
+    <string name="settings_section_privacy">الخصوصية</string>
+    <string name="privacy_statement">يبقى كل رصد المكالمات وسجل النشاط على هذا الجهاز. لا يرفع Urgent Call أي معلومات عن الإشعارات أو المكالمات.</string>
+    <string name="privacy_details">لا يطلب Urgent Call الوصول إلى الإنترنت أو جهات الاتصال أو سجل المكالمات أو حالة الهاتف أو الموقع. لا تُحفظ أرقام الهواتف أو أسماء المتصلين أو نصوص الإشعارات أبداً.</string>
+    <string name="settings_rerun_setup">إعادة فتح الإعداد الموجّه</string>
+    <string name="settings_section_language">اللغة</string>
+    <string name="settings_language_title">لغة التطبيق</string>
+    <string name="settings_language_system">اتباع لغة النظام</string>
+    <string name="settings_version_format">الإصدار %1$s (البناء %2$d)</string>
+
+    <!-- Test Protection Screen -->
+    <string name="test_title">اختبار الحماية</string>
+    <string name="test_explanation_title">تحقق آمن من الرنين لمدة 10 ثوانٍ</string>
+    <string name="test_explanation_body">يتحقق هذا الاختبار من إذن عدم الإزعاج، ويبدّل الهاتف إلى الوضع العادي لمدة 10 ثوانٍ، ويتأكد من التغيير ثم يستعيد الوضع الأصلي بأمان. لن يغيّر تقدم المكالمات الفائتة ولن يبدأ فترة تهدئة. إذا غيّرت الرنين يدوياً أثناء الاختبار فلن يطغى الاسترجاع على اختيارك.</string>
+    <string name="test_start_button">بدء اختبار 10 ثوانٍ</string>
+    <string name="test_cancel_button">إلغاء الاختبار</string>
+    <string name="test_running_title">الاختبار قيد التشغيل</string>
+    <string name="test_countdown_format">الاستعادة خلال %1$d ثوانٍ…</string>
+    <string name="test_original_mode_format">الوضع الأصلي المسجّل: %1$s</string>
+    <string name="test_passed_title">نجح الاختبار</string>
+    <string name="test_passed_body">فعّل Urgent Call الرنين العادي بنجاح وتحقق من الاستعادة بأمان.</string>
+    <string name="test_failed_title">فشل الاختبار</string>
+    <string name="test_confirm_title">تشغيل اختبار الرنين لمدة 10 ثوانٍ؟</string>
+    <string name="test_confirm_body">سيتحول رنين هاتفك مؤقتاً إلى الوضع العادي لمدة 10 ثوانٍ ثم يعود إلى وضعه السابق.</string>
+    <string name="test_confirm_action">تشغيل الاختبار</string>
+
+    <!-- History Screen -->
+    <string name="history_title">سجل النشاط</string>
+    <string name="history_search_hint">ابحث في الرسائل أو الحزم أو الأسباب…</string>
+    <string name="history_empty_title">لا يوجد نشاط مسجل بعد</string>
+    <string name="history_empty_subtitle">ستظهر الأحداث وتغييرات الحالة والإشعارات المتجاهلة وتغييرات الإعدادات هنا محلياً.</string>
+    <string name="history_filter_all">الكل</string>
+    <string name="history_filter_calls">المكالمات</string>
+    <string name="history_filter_emergency">الطوارئ</string>
+    <string name="history_filter_permissions">الأذونات</string>
+    <string name="history_filter_ignored">المتجاهلة</string>
+    <string name="history_filter_errors">الأخطاء</string>
+    <string name="history_filter_tests">الاختبارات</string>
+    <string name="history_filter_settings">الإعدادات</string>
+    <string name="history_export_action">تصدير السجل</string>
+    <string name="history_clear_action">مسح السجل</string>
+    <string name="history_clear_dialog_title">مسح سجل النشاط؟</string>
+    <string name="history_clear_dialog_body">هل تريد حذف كل سجل النشاط المحفوظ؟ لا يمكن التراجع عن ذلك.</string>
+    <string name="history_clear_confirm">حذف الكل</string>
+    <string name="history_export_dialog_title">تصدير السجل</string>
+    <string name="history_export_dialog_body">اختر تنسيق تصدير محلياً. يتم تصدير التشخيصات المنقحة فقط بدون أرقام هواتف أو جهات اتصال أو نصوص إشعارات.</string>
+    <string name="history_export_csv">تصدير CSV</string>
+    <string name="history_export_json">تصدير JSON</string>
+    <string name="history_export_success">تم تصدير السجل بنجاح</string>
+    <string name="history_export_failure">تعذر تصدير السجل: %1$s</string>
+    <string name="history_meta_category">الفئة</string>
+    <string name="history_meta_type">نوع الحدث</string>
+    <string name="history_meta_result">النتيجة</string>
+    <string name="history_meta_reason">السبب</string>
+    <string name="history_meta_package">الحزمة المصدر</string>
+    <string name="history_meta_modes">تغيير الوضع</string>
+    <string name="history_meta_progress">التقدم</string>
+    <string name="history_meta_session">معرّف الجلسة</string>
+    <string name="history_date_today">اليوم</string>
+    <string name="history_date_yesterday">أمس</string>
+    <string name="history_cat_call_detection">رصد المكالمات</string>
+    <string name="history_cat_emergency_mode">وضع الطوارئ</string>
+    <string name="history_cat_ringer_change">تغيير الرنين</string>
+    <string name="history_cat_restoration">الاستعادة</string>
+    <string name="history_cat_cooldown">التهدئة</string>
+    <string name="history_cat_permission">الإذن</string>
+    <string name="history_cat_setup">الإعداد</string>
+    <string name="history_cat_setting">الإعدادات</string>
+    <string name="history_cat_test">الاختبار</string>
+    <string name="history_cat_recovery">الاسترداد</string>
+    <string name="history_cat_ignored_event">حدث متجاهل</string>
+    <string name="history_cat_error">خطأ</string>
+    <string name="history_cat_user_action">إجراء المستخدم</string>
+    <string name="history_msg_missed_call_accepted">تم تسجيل مكالمة فائتة (%1$d)</string>
+    <string name="history_msg_threshold_reached">تم بلوغ حد المكالمات الفائتة (%1$d مكالمات)</string>
+    <string name="history_msg_emergency_started">تم تفعيل الرنين العاجل</string>
+    <string name="history_msg_emergency_ended">اكتملت جلسة الرنين العاجل بأمان</string>
+    <string name="history_msg_emergency_manual_end">تم إنهاء الرنين العاجل يدوياً</string>
+    <string name="history_msg_mode_restored">تمت استعادة وضع الرنين السابق</string>
+    <string name="history_msg_cooldown_started">فترة التهدئة نشطة</string>
+    <string name="history_msg_cooldown_completed">اكتملت فترة التهدئة</string>
+    <string name="history_msg_cooldown_ended_early">أنهى المستخدم فترة التهدئة مبكراً</string>
+    <string name="history_msg_cooldown_skipped_disabled">تم تخطي التهدئة (معطلة في الإعدادات)</string>
+    <string name="history_msg_progress_reset">تمت إعادة تعيين تقدم المكالمات يدوياً</string>
+    <string name="history_msg_protection_enabled">تم تفعيل الحماية</string>
+    <string name="history_msg_protection_disabled">تم إيقاف الحماية</string>
+    <string name="history_msg_test_started">بدأ اختبار الحماية</string>
+    <string name="history_msg_test_passed">نجح اختبار الحماية</string>
+    <string name="history_msg_test_cancelled">ألغى المستخدم اختبار الحماية</string>
+    <string name="history_msg_history_cleared">مسح المستخدم السجل</string>
+
+    <!-- Local Notifications -->
+    <string name="channel_emergency_name">الرنين العاجل</string>
+    <string name="channel_emergency_desc">يظهر عندما يفعّل Urgent Call الرنين العادي مؤقتاً بعد المكالمات الفائتة.</string>
+    <string name="channel_alerts_name">الإعداد والتحذيرات</string>
+    <string name="channel_alerts_desc">تنبيهات مهمة عند سحب الأذونات أو فشل التحكم بالرنين.</string>
+    <string name="notif_emergency_title">فعّل Urgent Call الرنين بعد %1$d مكالمات فائتة.</string>
+    <string name="notif_emergency_body_timed">الرنين العادي نشط (كان %1$s). الاستعادة التلقائية في %2$s.</string>
+    <string name="notif_emergency_body_manual">الرنين العادي نشط (كان %1$s). اضغط إنهاء وضع الطوارئ عند الانتهاء.</string>
+    <string name="notif_end_emergency_action">إنهاء وضع الطوارئ</string>
+    <string name="notif_permission_warning_title">إعداد Urgent Call يتطلب الانتباه</string>
+    <string name="notif_permission_warning_body">تمت إزالة الإذن المطلوب. افتح التطبيق لاستعادة حماية المكالمات الفائتة.</string>
+
+    <!-- Dialer Picker -->
+    <string name="dialer_picker_title">اختر مصادر المكالمات الموثوقة</string>
+    <string name="dialer_picker_subtitle">اختر تطبيق الهاتف أو WhatsApp أو كليهما لمراقبة المكالمات الفائتة.</string>
+    <string name="dialer_picker_done">تم</string>
+
+    <!-- Battery Reliability Guidance -->
+    <string name="settings_battery_title">استخدام البطارية في الخلفية</string>
+    <string name="settings_battery_unrestricted">غير مقيد (موصى به)</string>
+    <string name="settings_battery_optimized">محسّن للبطارية — اضغط للسماح بدون قيود</string>
+    <string name="setup_step5_battery_tip">للحفاظ على موثوقية الكشف في الخلفية: اضبط البطارية على غير مقيد إذا كان هاتفك يوقف التطبيقات غير المستخدمة.</string>
+    <string name="setup_step5_battery_button">فتح إعدادات البطارية</string>
+</resources>

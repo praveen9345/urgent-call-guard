@@ -1,0 +1,282 @@
+<resources>
+    <string name="app_name">Urgent Call</string>
+    <string name="app_tagline">کوئی بھی ضروری بار بار آنے والی کال کبھی نہ چھوڑیں۔</string>
+    <string name="notification_listener_label">Urgent Call ڈیٹیکٹر</string>
+
+    <!-- Navigation & Top Bar -->
+    <string name="cd_history_action">سرگرمی کی تاریخ کھولیں</string>
+    <string name="cd_settings_action">سیٹنگز کھولیں</string>
+    <string name="cd_back_action">واپس جائیں</string>
+    <string name="cd_setup_action">سیٹ اپ کھولیں</string>
+    <string name="cd_status_icon">تحفظ کی حالت کا آئیکن</string>
+    <string name="cd_expand_details">تشخیصی تفصیلات دیکھیں یا چھپائیں</string>
+    <string name="cd_clear_search">تلاش صاف کریں</string>
+
+    <!-- Main Statuses -->
+    <string name="status_ready">تیار</string>
+    <string name="status_protection_off">تحفظ بند ہے</string>
+    <string name="status_setup_required">سیٹ اپ درکار ہے</string>
+    <string name="status_calls_detected">%2$d میں سے %1$d کالز موصول</string>
+    <string name="status_emergency_starting">ہنگامی گھنٹی شروع ہو رہی ہے</string>
+    <string name="status_emergency_ringing">ہنگامی گھنٹی بج رہی ہے</string>
+    <string name="status_restoring">پچھلا موڈ بحال ہو رہا ہے</string>
+    <string name="status_cooldown">وقفہ</string>
+    <string name="status_error">خرابی توجہ کی متقاضی ہے</string>
+
+    <!-- Main Screen Labels -->
+    <string name="protection_switch_label">تحفظ</string>
+    <string name="protection_switch_active">مسڈ کالز کی نگرانی جاری ہے</string>
+    <string name="protection_switch_paused">نگرانی رکی ہوئی ہے</string>
+    <string name="configured_rule_label">فعال اصول</string>
+    <string name="configured_rule_format">%2$d منٹ میں %1$d مسڈ کالز</string>
+    <string name="resulting_action_until_manual">دستی طور پر بند کرنے تک گھنٹی آن رہتی ہے</string>
+    <string name="resulting_action_timed">گھنٹی زیادہ سے زیادہ %1$d منٹ کے لیے آن ہوتی ہے</string>
+    <string name="finish_setup_button">سیٹ اپ مکمل کریں</string>
+
+    <!-- Progress Card -->
+    <string name="progress_card_title">مسڈ کال ونڈو</string>
+    <string name="progress_waiting">بار بار مسڈ کالز کا انتظار ہے</string>
+    <string name="progress_count_format">%2$d میں سے %1$d مسڈ کالز</string>
+    <string name="progress_last_event_time">آخری منظور شدہ واقعہ: %1$s</string>
+    <string name="progress_expires_at">ونڈو ختم ہونے کا وقت: %1$s</string>
+    <string name="progress_current_mode">فون کا موجودہ موڈ: %1$s</string>
+    <string name="progress_normal_mode_hint">فون اس وقت نارمل موڈ میں ہے۔ ضروری کال تحفظ فعال کرنے کے لیے سائلنٹ یا وائبریٹ پر سوئچ کریں۔</string>
+    <string name="progress_trusted_source">معتبر کال ذریعہ: %1$s</string>
+    <string name="progress_trusted_sources">معتبر کال ذرائع: %1$s</string>
+    <string name="progress_no_source">منتخب نہیں</string>
+    <string name="reset_progress_button">پیش رفت ری سیٹ کریں</string>
+
+    <!-- Emergency Card -->
+    <string name="emergency_card_title">ہنگامی گھنٹی فعال ہے</string>
+    <string name="emergency_countdown_format">%1$s میں خودکار طور پر ختم ہو جائے گی</string>
+    <string name="emergency_until_manual_note">دستی طور پر ختم کرنے تک فعال رہتی ہے</string>
+    <string name="emergency_previous_mode">پچھلا موڈ: %1$s</string>
+    <string name="emergency_current_mode">موجودہ موڈ: %1$s</string>
+    <string name="end_emergency_button">ہنگامی موڈ ختم کریں</string>
+
+    <!-- Cooldown Card -->
+    <string name="cooldown_card_title">وقفہ فعال ہے</string>
+    <string name="cooldown_remaining_format">باقی وقت: %1$s</string>
+    <string name="cooldown_resumes_at">%1$s پر خودکار طور پر دوبارہ شروع ہوگا</string>
+    <string name="cooldown_explanation">خاموش موڈ بحال ہونے کے بعد خودکار گھنٹی عارضی طور پر روک دی جاتی ہے تاکہ لگاتار کالز فوراً دوبارہ شروع نہ ہوں۔</string>
+    <string name="end_cooldown_early_button">وقفہ جلدی ختم کریں</string>
+    <string name="end_cooldown_dialog_title">وقفہ جلدی ختم کریں؟</string>
+    <string name="end_cooldown_dialog_body">وقفہ جلدی ختم کرنے سے بار بار مسڈ کالز آنے پر خودکار گھنٹی فوراً دوبارہ شروع ہو جائے گی۔ جاری رکھیں؟</string>
+    <string name="dialog_confirm">تصدیق کریں</string>
+    <string name="dialog_cancel">منسوخ کریں</string>
+
+    <!-- Warnings -->
+    <string name="warning_notification_access_title">اطلاعات تک رسائی غائب ہے</string>
+    <string name="warning_notification_access_body">اطلاعات تک رسائی فعال ہونے تک Urgent Call مسڈ کال اطلاعات کا پتہ نہیں لگا سکتا۔</string>
+    <string name="warning_restricted_toggle_prompt">سوئچ سرمئی یا بلاک ہے؟ (Android 13+)</string>
+    <string name="warning_restricted_title">محدود سیٹنگ ان لاک کریں (ڈاؤن لوڈ APK کے لیے)</string>
+    <string name="warning_restricted_steps">1. نیچے ایپ کی معلومات کھولیں پر ٹیپ کریں۔\n2. اوپر دائیں جانب ⋮ مینو پر ٹیپ کر کے محدود سیٹنگز کی اجازت دیں منتخب کریں۔\n3. یہاں واپس آئیں اور اطلاعات کی رسائی آن کرنے کے لیے ٹھیک کریں پر ٹیپ کریں۔</string>
+    <string name="open_app_info_button">ایپ کی معلومات کھولیں</string>
+    <string name="warning_dnd_access_title">DND / گھنٹی تک رسائی غائب ہے</string>
+    <string name="warning_dnd_access_body">سائلنٹ یا وائبریٹ موڈ کو نارمل میں بدلنے کے لیے Urgent Call کو ڈو ناٹ ڈسٹرب تک رسائی درکار ہے۔</string>
+    <string name="warning_call_source_missing_title">معتبر کال ذریعہ غائب ہے</string>
+    <string name="warning_call_source_missing_body">اپنی فون یا ڈائلر ایپ منتخب کریں تاکہ غیر متعلقہ اطلاعات کبھی شمار نہ ہوں۔</string>
+    <string name="warning_call_source_unavailable_title">کال ذریعہ توجہ چاہتا ہے</string>
+    <string name="warning_call_source_unavailable_body">منتخب فون ایپ (%1$s) ہٹا دی گئی ہے یا غیر فعال ہے۔ نیا کال ذریعہ منتخب کریں۔</string>
+    <string name="warning_test_failed_title">تحفظ کا ٹیسٹ توجہ چاہتا ہے</string>
+    <string name="warning_ringer_failed_title">رنگر کنٹرول ناکام رہا</string>
+    <string name="fix_button">ٹھیک کریں</string>
+    <string name="select_source_button">ذریعہ منتخب کریں</string>
+    <string name="retry_test_button">ٹیسٹ چلائیں</string>
+    <string name="dismiss_button">خارج کریں</string>
+
+    <!-- Ringer Mode Labels -->
+    <string name="ringer_mode_silent">سائلنٹ</string>
+    <string name="ringer_mode_vibrate">وائبریٹ</string>
+    <string name="ringer_mode_normal">نارمل</string>
+    <string name="ringer_mode_unknown">نامعلوم</string>
+
+    <!-- Setup Flow -->
+    <string name="quick_setup_card_title">فوری رہنمائی سیٹ اپ</string>
+    <string name="quick_setup_card_progress">3 ضروری مراحل میں سے %1$d تیار</string>
+    <string name="quick_setup_item_notifications">اطلاعات تک رسائی</string>
+    <string name="quick_setup_item_dnd">DND / گھنٹی تک رسائی</string>
+    <string name="quick_setup_item_dialer">معتبر کال ذریعہ</string>
+    <string name="setup_title">Urgent Call سیٹ اپ</string>
+    <string name="setup_step_indicator">مرحلہ %1$d از %2$d</string>
+    <string name="setup_nav_step1">1. اطلاعات</string>
+    <string name="setup_nav_step2">2. گھنٹی</string>
+    <string name="setup_nav_step3">3. ڈائلر</string>
+    <string name="setup_nav_step4">4. ٹیسٹ</string>
+    <string name="setup_nav_step5">5. مکمل</string>
+    <string name="setup_step1_title">کال کی شناخت کی اجازت دیں</string>
+    <string name="setup_step1_body">آپ کی فون ایپ سے مسڈ کال اطلاعات پہچاننے کے لیے Urgent Call کو اطلاعات تک رسائی درکار ہے۔ اطلاعات کا مواد اسی ڈیوائس پر رہتا ہے۔</string>
+    <string name="setup_step1_button">اطلاعات تک رسائی کھولیں</string>
+    <string name="setup_step1_granted_note">اطلاعات تک رسائی فعال ہے۔ اگلے مرحلے کے لیے جاری رکھیں پر ٹیپ کریں۔</string>
+    <string name="setup_step2_title">ہنگامی گھنٹی کی اجازت دیں</string>
+    <string name="setup_step2_body">یہ اجازت Urgent Call کو بار بار مسڈ کالز کے بعد سائلنٹ یا وائبریٹ موڈ کو عارضی طور پر نارمل موڈ میں بدلنے دیتی ہے۔</string>
+    <string name="setup_step2_button">DND رسائی کھولیں</string>
+    <string name="setup_step2_granted_note">ڈو ناٹ ڈسٹرب تک رسائی فعال ہے۔ Urgent Call اب ضرورت پڑنے پر گھنٹی آن کر سکتا ہے۔</string>
+    <string name="setup_step3_title">کال ذرائع منتخب کریں</string>
+    <string name="setup_step3_body">اپنا فون ڈائلر، WhatsApp یا دونوں منتخب کریں۔ صرف منتخب ذرائع کی مسڈ کالز شمار ہوں گی۔</string>
+    <string name="setup_step3_suggested_badge">تجویز کردہ</string>
+    <string name="setup_step3_observed_badge">دریافت شدہ کال ایپ</string>
+    <string name="setup_step3_voip_badge">صوتی اور ویڈیو کالز</string>
+    <string name="setup_step3_quick_pick">تجویز کردہ استعمال کریں: %1$s</string>
+    <string name="setup_step3_also_add_whatsapp">%1$s بھی شامل کریں</string>
+    <string name="setup_step3_selected_banner">منتخب کال ذرائع: %1$s</string>
+    <string name="setup_step3_no_dialers">خودکار طور پر کوئی ڈائلر یا کال ایپ نہیں ملی۔ فون ایپ یا WhatsApp انسٹال کر کے ریفریش کریں۔</string>
+    <string name="setup_step3_refresh">ایپس ریفریش کریں</string>
+    <string name="setup_step4_title">تحفظ کا ٹیسٹ کریں</string>
+    <string name="setup_step4_body">تصدیق کے لیے محفوظ 10 سیکنڈ کا ٹیسٹ چلائیں کہ Urgent Call آپ کی گھنٹی کو نارمل کر کے صاف بحال کر سکتا ہے۔</string>
+    <string name="setup_step4_dnd_required_note">DND رسائی ابھی بھی موجود نہیں ہے۔ پہلے DND رسائی فعال کریں تاکہ 10 سیکنڈ کا ٹیسٹ گھنٹی بدل سکے۔</string>
+    <string name="setup_step4_passed_note">تحفظ کا ٹیسٹ کامیاب! آپ کا آلہ خودکار گھنٹی اور بحالی کو سپورٹ کرتا ہے۔</string>
+    <string name="setup_step4_skip">ابھی ٹیسٹ چھوڑیں</string>
+    <string name="setup_step5_title">تحفظ فعال کریں</string>
+    <string name="setup_step5_summary_timed">%2$d منٹ میں %1$d مسڈ کالز کے بعد، گھنٹی زیادہ سے زیادہ %3$d منٹ کے لیے آن ہو جائے گی۔</string>
+    <string name="setup_step5_summary_manual">%2$d منٹ میں %1$d مسڈ کالز کے بعد، آپ کے دستی طور پر بند کرنے تک گھنٹی آن رہے گی۔</string>
+    <string name="setup_step5_checklist_title">تیاری کی فہرست</string>
+    <string name="setup_step5_all_ready">تمام ضروری اجازتیں اور آپ کا کال ذریعہ تیار ہیں۔</string>
+    <string name="setup_step5_tap_to_fix">ابھی ٹھیک کریں</string>
+    <string name="setup_step5_notification_note">اسٹیٹس اطلاعات (اختیاری) گھنٹی فعال ہونے پر Urgent Call کو تنبیہ اور ہنگامی موڈ ختم کرنے کا بٹن دکھانے دیتی ہیں۔</string>
+    <string name="setup_step5_allow_notifications">اسٹیٹس اطلاعات کی اجازت دیں</string>
+    <string name="setup_step5_notifications_granted">اسٹیٹس اطلاعات کی اجازت مل گئی</string>
+    <string name="setup_step5_notifications_denied">اسٹیٹس اطلاعات بند ہیں (کال کی شناخت پھر بھی کام کرتی ہے)</string>
+    <string name="setup_step5_enable_button">تحفظ فعال کریں</string>
+    <string name="setup_granted_badge">منظور</string>
+    <string name="setup_missing_badge">درکار</string>
+    <string name="setup_next_button">جاری رکھیں</string>
+    <string name="setup_back_button">واپس</string>
+
+    <!-- Settings Screen -->
+    <string name="settings_title">سیٹنگز</string>
+    <string name="settings_section_rule">ہنگامی اصول</string>
+    <string name="settings_missed_calls_title">مطلوبہ مسڈ کالز</string>
+    <string name="settings_missed_calls_value">%1$d کالز</string>
+    <string name="settings_window_title">شناخت کی مدت</string>
+    <string name="settings_minutes_value">%1$d منٹ</string>
+    <string name="settings_duration_title">ہنگامی گھنٹی کا دورانیہ</string>
+    <string name="settings_duration_manual">دستی طور پر ختم کرنے تک</string>
+    <string name="settings_cooldown_title">وقفے کا دورانیہ</string>
+    <string name="settings_cooldown_off">بند (کوئی وقفہ نہیں)</string>
+    <string name="settings_restore_title">پچھلا موڈ بحال کریں</string>
+    <string name="settings_restore_subtitle">جب تک آپ خود نہ بدلیں، ہنگامی گھنٹی کے بعد محفوظ طریقے سے سائلنٹ یا وائبریٹ پر واپس آئیں</string>
+    <string name="settings_section_source_and_test">کال ذریعہ اور تصدیق</string>
+    <string name="settings_call_source_title">کال ذرائع</string>
+    <string name="settings_call_source_none">کوئی معتبر کال ذریعہ منتخب نہیں</string>
+    <string name="settings_test_protection_title">تحفظ کا ٹیسٹ کریں</string>
+    <string name="settings_test_protection_subtitle">DND رسائی، نارمل موڈ اور محفوظ بحالی کی تصدیق کریں</string>
+    <string name="settings_section_history">تاریخ اور تحفظ</string>
+    <string name="settings_retention_title">تاریخ برقرار رکھنے کی مدت</string>
+    <string name="settings_retention_days">%1$d دن</string>
+    <string name="settings_retention_year">1 سال</string>
+    <string name="settings_retention_forever">ہمیشہ</string>
+    <string name="settings_section_privacy">رازداری</string>
+    <string name="privacy_statement">کال کی تمام شناخت اور سرگرمی کی تاریخ اسی ڈیوائس پر رہتی ہے۔ Urgent Call اطلاعات یا کال کی معلومات اپ لوڈ نہیں کرتا۔</string>
+    <string name="privacy_details">Urgent Call انٹرنیٹ، روابط، کال لاگز، فون اسٹیٹ یا مقام تک رسائی نہیں مانگتا۔ فون نمبر، کالر کے نام یا پیغام کا متن کبھی محفوظ نہیں ہوتا۔</string>
+    <string name="settings_rerun_setup">رہنمائی سیٹ اپ دوبارہ کھولیں</string>
+    <string name="settings_section_language">زبان</string>
+    <string name="settings_language_title">ایپ کی زبان</string>
+    <string name="settings_language_system">سسٹم کی زبان کے مطابق</string>
+    <string name="settings_version_format">ورژن %1$s (بلڈ %2$d)</string>
+
+    <!-- Test Protection Screen -->
+    <string name="test_title">تحفظ کا ٹیسٹ</string>
+    <string name="test_explanation_title">محفوظ 10 سیکنڈ گھنٹی کی تصدیق</string>
+    <string name="test_explanation_body">یہ ٹیسٹ ڈو ناٹ ڈسٹرب رسائی چیک کرتا ہے، فون کو 10 سیکنڈ کے لیے نارمل موڈ میں لے جاتا ہے، تبدیلی کی تصدیق کرتا ہے اور اصل موڈ محفوظ طریقے سے بحال کرتا ہے۔ یہ مسڈ کال پیش رفت نہیں بدلتا اور نہ وقفہ شروع کرتا ہے۔ ٹیسٹ کے دوران دستی تبدیلی کرنے پر بحالی آپ کے انتخاب پر غالب نہیں آئے گی۔</string>
+    <string name="test_start_button">10 سیکنڈ ٹیسٹ شروع کریں</string>
+    <string name="test_cancel_button">ٹیسٹ منسوخ کریں</string>
+    <string name="test_running_title">ٹیسٹ جاری ہے</string>
+    <string name="test_countdown_format">%1$d سیکنڈ میں بحال ہو رہا ہے…</string>
+    <string name="test_original_mode_format">محفوظ شدہ اصل موڈ: %1$s</string>
+    <string name="test_passed_title">ٹیسٹ کامیاب</string>
+    <string name="test_passed_body">Urgent Call نے کامیابی سے نارمل گھنٹی فعال کی اور محفوظ بحالی کی تصدیق کی۔</string>
+    <string name="test_failed_title">ٹیسٹ ناکام</string>
+    <string name="test_confirm_title">10 سیکنڈ کا رنگر ٹیسٹ چلائیں؟</string>
+    <string name="test_confirm_body">آپ کے فون کی گھنٹی عارضی طور پر 10 سیکنڈ کے لیے نارمل موڈ پر جائے گی اور پھر پچھلے موڈ میں واپس آ جائے گی۔</string>
+    <string name="test_confirm_action">ٹیسٹ چلائیں</string>
+
+    <!-- History Screen -->
+    <string name="history_title">سرگرمی کی تاریخ</string>
+    <string name="history_search_hint">پیغامات، پیکیجز، وجوہات تلاش کریں…</string>
+    <string name="history_empty_title">ابھی تک کوئی سرگرمی ریکارڈ نہیں ہوئی</string>
+    <string name="history_empty_subtitle">واقعات، حالت کی تبدیلیاں، نظر انداز اطلاعات اور سیٹنگز کی تبدیلیاں یہاں مقامی طور پر ظاہر ہوں گی۔</string>
+    <string name="history_filter_all">سب</string>
+    <string name="history_filter_calls">کالز</string>
+    <string name="history_filter_emergency">ہنگامی</string>
+    <string name="history_filter_permissions">اجازتیں</string>
+    <string name="history_filter_ignored">نظر انداز</string>
+    <string name="history_filter_errors">خرابیاں</string>
+    <string name="history_filter_tests">ٹیسٹس</string>
+    <string name="history_filter_settings">سیٹنگز</string>
+    <string name="history_export_action">تاریخ برآمد کریں</string>
+    <string name="history_clear_action">تاریخ صاف کریں</string>
+    <string name="history_clear_dialog_title">سرگرمی کی تاریخ صاف کریں؟</string>
+    <string name="history_clear_dialog_body">تمام محفوظ سرگرمی کی تاریخ حذف کریں؟ اسے واپس نہیں لایا جا سکتا۔</string>
+    <string name="history_clear_confirm">سب حذف کریں</string>
+    <string name="history_export_dialog_title">تاریخ برآمد کریں</string>
+    <string name="history_export_dialog_body">مقامی برآمد فارمیٹ منتخب کریں۔ صرف صاف تشخیصی ڈیٹا برآمد ہوتا ہے؛ کوئی فون نمبر، رابطے یا اطلاعاتی متن شامل نہیں ہوتا۔</string>
+    <string name="history_export_csv">CSV برآمد</string>
+    <string name="history_export_json">JSON برآمد</string>
+    <string name="history_export_success">تاریخ کامیابی سے برآمد ہو گئی</string>
+    <string name="history_export_failure">تاریخ برآمد نہیں ہو سکی: %1$s</string>
+    <string name="history_meta_category">زمرہ</string>
+    <string name="history_meta_type">واقعہ کی قسم</string>
+    <string name="history_meta_result">نتیجہ</string>
+    <string name="history_meta_reason">وجہ</string>
+    <string name="history_meta_package">ماخذ پیکیج</string>
+    <string name="history_meta_modes">موڈ کی تبدیلی</string>
+    <string name="history_meta_progress">پیش رفت</string>
+    <string name="history_meta_session">سیشن آئی ڈی</string>
+    <string name="history_date_today">آج</string>
+    <string name="history_date_yesterday">کل</string>
+    <string name="history_cat_call_detection">کال کی شناخت</string>
+    <string name="history_cat_emergency_mode">ہنگامی موڈ</string>
+    <string name="history_cat_ringer_change">گھنٹی کی تبدیلی</string>
+    <string name="history_cat_restoration">بحالی</string>
+    <string name="history_cat_cooldown">وقفہ</string>
+    <string name="history_cat_permission">اجازت</string>
+    <string name="history_cat_setup">سیٹ اپ</string>
+    <string name="history_cat_setting">سیٹنگ</string>
+    <string name="history_cat_test">ٹیسٹ</string>
+    <string name="history_cat_recovery">ریکوری</string>
+    <string name="history_cat_ignored_event">نظر انداز واقعہ</string>
+    <string name="history_cat_error">خرابی</string>
+    <string name="history_cat_user_action">صارف کا عمل</string>
+    <string name="history_msg_missed_call_accepted">مسڈ کال درج (%1$d)</string>
+    <string name="history_msg_threshold_reached">مسڈ کال کی حد پوری (%1$d کالز)</string>
+    <string name="history_msg_emergency_started">ہنگامی گھنٹی فعال ہو گئی</string>
+    <string name="history_msg_emergency_ended">ہنگامی گھنٹی کا سیشن بحفاظت مکمل ہوا</string>
+    <string name="history_msg_emergency_manual_end">ہنگامی گھنٹی دستی طور پر ختم کی گئی</string>
+    <string name="history_msg_mode_restored">پچھلا رنگر موڈ بحال کر دیا گیا</string>
+    <string name="history_msg_cooldown_started">وقفہ فعال ہے</string>
+    <string name="history_msg_cooldown_completed">وقفہ مکمل ہوا</string>
+    <string name="history_msg_cooldown_ended_early">صارف نے وقفہ جلدی ختم کیا</string>
+    <string name="history_msg_cooldown_skipped_disabled">وقفہ چھوڑ دیا گیا (سیٹنگز میں بند)</string>
+    <string name="history_msg_progress_reset">مسڈ کال کی پیش رفت دستی طور پر ری سیٹ</string>
+    <string name="history_msg_protection_enabled">تحفظ فعال ہے</string>
+    <string name="history_msg_protection_disabled">تحفظ بند ہے</string>
+    <string name="history_msg_test_started">تحفظ کا ٹیسٹ شروع ہوا</string>
+    <string name="history_msg_test_passed">تحفظ کا ٹیسٹ کامیاب</string>
+    <string name="history_msg_test_cancelled">صارف نے تحفظ کا ٹیسٹ منسوخ کیا</string>
+    <string name="history_msg_history_cleared">صارف نے تاریخ صاف کی</string>
+
+    <!-- Local Notifications -->
+    <string name="channel_emergency_name">ہنگامی گھنٹی</string>
+    <string name="channel_emergency_desc">ظاہر ہوتا ہے جب Urgent Call مسڈ کالز کے بعد عارضی طور پر نارمل گھنٹی فعال کرتا ہے۔</string>
+    <string name="channel_alerts_name">سیٹ اپ اور تنبیہات</string>
+    <string name="channel_alerts_desc">اجازتیں ہٹنے یا رنگر کنٹرول ناکام ہونے پر اہم تنبیہات۔</string>
+    <string name="notif_emergency_title">Urgent Call نے %1$d مسڈ کالز کے بعد گھنٹی آن کر دی۔</string>
+    <string name="notif_emergency_body_timed">نارمل گھنٹی فعال ہے (پہلے: %1$s)۔ خودکار بحالی: %2$s۔</string>
+    <string name="notif_emergency_body_manual">نارمل گھنٹی فعال ہے (پہلے: %1$s)۔ ختم ہونے پر ہنگامی موڈ ختم کریں پر ٹیپ کریں۔</string>
+    <string name="notif_end_emergency_action">ہنگامی موڈ ختم کریں</string>
+    <string name="notif_permission_warning_title">Urgent Call سیٹ اپ توجہ چاہتا ہے</string>
+    <string name="notif_permission_warning_body">ضروری رسائی ہٹا دی گئی۔ مسڈ کال تحفظ بحال کرنے کے لیے ایپ کھولیں۔</string>
+
+    <!-- Dialer Picker -->
+    <string name="dialer_picker_title">معتبر کال ذرائع منتخب کریں</string>
+    <string name="dialer_picker_subtitle">مسڈ کالز کی نگرانی کے لیے اپنی فون ایپ، WhatsApp یا دونوں منتخب کریں۔</string>
+    <string name="dialer_picker_done">مکمل</string>
+
+    <!-- Battery Reliability Guidance -->
+    <string name="settings_battery_title">پس منظر بیٹری رسائی</string>
+    <string name="settings_battery_unrestricted">بغیر پابندی (تجویز کردہ)</string>
+    <string name="settings_battery_optimized">بیٹری آپٹمائزڈ — بغیر پابندی کے لیے ٹیپ کریں</string>
+    <string name="setup_step5_battery_tip">پس منظر میں شناخت قابل اعتماد رکھنے کے لیے: اگر آپ کا فون ایپس روکتا ہے تو بیٹری کو بغیر پابندی پر سیٹ کریں۔</string>
+    <string name="setup_step5_battery_button">بیٹری سیٹنگز کھولیں</string>
+</resources>

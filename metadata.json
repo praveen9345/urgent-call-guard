@@ -1,0 +1,6 @@
+{
+  "name": "Urgent Call",
+  "description": "Never miss an urgent repeated call. Automatically switches from Silent or Vibrate to Normal ringing after repeated missed calls, then safely restores your previous mode.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

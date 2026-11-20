@@ -1,0 +1,531 @@
+package com.example.ui
+
+import android.app.Activity
+import android.graphics.drawable.Drawable
+import androidx.compose.foundation.clickable
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.WindowInsets
+import androidx.compose.foundation.layout.safeDrawing
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.heightIn
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.widthIn
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.verticalScroll
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.automirrored.filled.ArrowBack
+import androidx.compose.material.icons.automirrored.filled.KeyboardArrowRight
+import androidx.compose.material.icons.filled.Lock
+import androidx.compose.material3.AlertDialog
+import androidx.compose.material3.Card
+import androidx.compose.material3.CardDefaults
+import androidx.compose.material3.ExperimentalMaterial3Api
+import androidx.compose.material3.HorizontalDivider
+import androidx.compose.material3.Icon
+import androidx.compose.material3.IconButton
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.RadioButton
+import androidx.compose.material3.Scaffold
+import androidx.compose.material3.Switch
+import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
+import androidx.compose.material3.TopAppBar
+import androidx.compose.material3.minimumInteractiveComponentSize
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.testTag
+import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.unit.dp
+import com.example.BuildConfig
+import com.example.R
+import com.example.i18n.LocaleHelper
+import com.example.model.AppSettings
+import com.example.model.DialerCandidate
+import com.example.ui.components.DialerPickerDialog
+
+private enum class ActiveSettingsDialog {
+    MISSED_CALLS,
+    WINDOW,
+    DURATION,
+    COOLDOWN,
+    RETENTION,
+    DIALER,
+    LANGUAGE
+}
+
+@OptIn(ExperimentalMaterial3Api::class)
+@Composable
+fun SettingsScreen(
+    uiState: MainUiState,
+    onUpdateMissedCalls: (Int) -> Unit,
+    onUpdateWindowMinutes: (Int) -> Unit,
+    onUpdateDurationMinutes: (Int) -> Unit,
+    onUpdateCooldownMinutes: (Int) -> Unit,
+    onUpdateRestorePreviousMode: (Boolean) -> Unit,
+    onUpdateHistoryRetention: (Int?) -> Unit,
+    onSelectDialer: (DialerCandidate) -> Unit,
+    onRefreshDialers: () -> Unit,
+    loadDialerIcon: (String) -> Drawable?,
+    onOpenTestProtection: () -> Unit,
+    onOpenSetup: () -> Unit,
+    onBack: () -> Unit,
+    onToggleDialerSource: (DialerCandidate) -> Unit = onSelectDialer,
+    onUpdateLanguageTag: (String?) -> Unit = {}
+) {
+    val context = LocalContext.current
+    var activeDialog by remember { mutableStateOf<ActiveSettingsDialog?>(null) }
+
+    Scaffold(
+        contentWindowInsets = WindowInsets.safeDrawing,
+        topBar = {
+            TopAppBar(
+                title = { Text(stringResource(R.string.settings_title)) },
+                navigationIcon = {
+                    IconButton(
+                        onClick = onBack,
+                        modifier = Modifier.minimumInteractiveComponentSize()
+                    ) {
+                        Icon(
+                            imageVector = Icons.AutoMirrored.Filled.ArrowBack,
+                            contentDescription = stringResource(R.string.cd_back_action)
+                        )
+                    }
+                }
+            )
+        }
+    ) { innerPadding ->
+        Box(
+            modifier = Modifier
+                .fillMaxSize()
+                .padding(innerPadding),
+            contentAlignment = Alignment.TopCenter
+        ) {
+            Column(
+                modifier = Modifier
+                    .widthIn(max = 600.dp)
+                    .fillMaxWidth()
+                    .verticalScroll(rememberScrollState())
+                    .padding(horizontal = 16.dp, vertical = 12.dp),
+                verticalArrangement = Arrangement.spacedBy(16.dp)
+            ) {
+                SectionHeader(stringResource(R.string.settings_section_rule))
+                Card(
+                    shape = RoundedCornerShape(18.dp),
+                    colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceContainerLow)
+                ) {
+                    Column {
+                        SettingItemRow(
+                            title = stringResource(R.string.settings_missed_calls_title),
+                            value = stringResource(
+                                R.string.settings_missed_calls_value,
+                                uiState.settings.missedCallsRequired
+                            ),
+                            onClick = { activeDialog = ActiveSettingsDialog.MISSED_CALLS },
+                            modifier = Modifier.testTag("setting_missed_calls")
+                        )
+                        HorizontalDivider()
+                        SettingItemRow(
+                            title = stringResource(R.string.settings_window_title),
+                            value = stringResource(
+                                R.string.settings_minutes_value,
+                                uiState.settings.detectionWindowMinutes
+                            ),
+                            onClick = { activeDialog = ActiveSettingsDialog.WINDOW },
+                            modifier = Modifier.testTag("setting_detection_window")
+                        )
+                        HorizontalDivider()
+                        SettingItemRow(
+                            title = stringResource(R.string.settings_duration_title),
+                            value = if (uiState.settings.isUntilManuallyEnded) {
+                                stringResource(R.string.settings_duration_manual)
+                            } else {
+                                stringResource(
+                                    R.string.settings_minutes_value,
+                                    uiState.settings.emergencyRingDurationMinutes
+                                )
+                            },
+                            onClick = { activeDialog = ActiveSettingsDialog.DURATION },
+                            modifier = Modifier.testTag("setting_emergency_duration")
+                        )
+                        HorizontalDivider()
+                        SettingItemRow(
+                            title = stringResource(R.string.settings_cooldown_title),
+                            value = cooldownLabel(uiState.settings.cooldownMinutes),
+                            onClick = { activeDialog = ActiveSettingsDialog.COOLDOWN },
+                            modifier = Modifier.testTag("setting_cooldown")
+                        )
+                        HorizontalDivider()
+                        Row(
+                            modifier = Modifier
+                                .fillMaxWidth()
+                                .padding(horizontal = 16.dp, vertical = 14.dp),
+                            verticalAlignment = Alignment.CenterVertically,
+                            horizontalArrangement = Arrangement.SpaceBetween
+                        ) {
+                            Column(modifier = Modifier.weight(1f).padding(end = 12.dp)) {
+                                Text(
+                                    text = stringResource(R.string.settings_restore_title),
+                                    style = MaterialTheme.typography.bodyLarge
+                                )
+                                Text(
+                                    text = stringResource(R.string.settings_restore_subtitle),
+                                    style = MaterialTheme.typography.bodySmall,
+                                    color = MaterialTheme.colorScheme.onSurfaceVariant
+                                )
+                            }
+                            Switch(
+                                checked = uiState.settings.restorePreviousMode,
+                                onCheckedChange = onUpdateRestorePreviousMode,
+                                modifier = Modifier
+                                    .minimumInteractiveComponentSize()
+                                    .testTag("setting_restore_switch")
+                            )
+                        }
+                    }
+                }
+
+                SectionHeader(stringResource(R.string.settings_section_source_and_test))
+                Card(
+                    shape = RoundedCornerShape(18.dp),
+                    colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceContainerLow)
+                ) {
+                    Column {
+                        SettingItemRow(
+                            title = stringResource(R.string.settings_call_source_title),
+                            value = uiState.settings.trustedSourceSummary
+                                ?: stringResource(R.string.settings_call_source_none),
+                            onClick = {
+                                onRefreshDialers()
+                                activeDialog = ActiveSettingsDialog.DIALER
+                            },
+                            modifier = Modifier.testTag("setting_call_source")
+                        )
+                        HorizontalDivider()
+                        SettingItemRow(
+                            title = stringResource(R.string.settings_test_protection_title),
+                            value = stringResource(R.string.settings_test_protection_subtitle),
+                            onClick = onOpenTestProtection,
+                            modifier = Modifier.testTag("setting_test_protection")
+                        )
+                        HorizontalDivider()
+                        SettingItemRow(
+                            title = stringResource(R.string.settings_battery_title),
+                            value = if (uiState.permissionHealth.batteryOptimizationIgnored) {
+                                stringResource(R.string.settings_battery_unrestricted)
+                            } else {
+                                stringResource(R.string.settings_battery_optimized)
+                            },
+                            onClick = {
+                                SystemSettingsNavigator.openBatteryOptimizationSettings(context)
+                            },
+                            modifier = Modifier.testTag("setting_battery_optimization")
+                        )
+                        HorizontalDivider()
+                        SettingItemRow(
+                            title = stringResource(R.string.settings_rerun_setup),
+                            value = "",
+                            onClick = onOpenSetup,
+                            modifier = Modifier.testTag("setting_rerun_setup")
+                        )
+                    }
+                }
+
+                SectionHeader(stringResource(R.string.settings_section_history))
+                Card(
+                    shape = RoundedCornerShape(18.dp),
+                    colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceContainerLow)
+                ) {
+                    SettingItemRow(
+                        title = stringResource(R.string.settings_retention_title),
+                        value = retentionLabel(uiState.settings.historyRetentionDays),
+                        onClick = { activeDialog = ActiveSettingsDialog.RETENTION },
+                        modifier = Modifier.testTag("setting_retention")
+                    )
+                }
+
+                SectionHeader(stringResource(R.string.settings_section_language))
+                Card(
+                    shape = RoundedCornerShape(18.dp),
+                    colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceContainerLow)
+                ) {
+                    SettingItemRow(
+                        title = stringResource(R.string.settings_language_title),
+                        value = LocaleHelper.nativeNameFor(uiState.settings.appLanguageTag)
+                            ?: stringResource(R.string.settings_language_system),
+                        onClick = { activeDialog = ActiveSettingsDialog.LANGUAGE },
+                        modifier = Modifier.testTag("setting_language")
+                    )
+                }
+
+                SectionHeader(stringResource(R.string.settings_section_privacy))
+                Card(
+                    shape = RoundedCornerShape(18.dp),
+                    colors = CardDefaults.cardColors(
+                        containerColor = MaterialTheme.colorScheme.primaryContainer.copy(alpha = 0.35f)
+                    )
+                ) {
+                    Column(
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .padding(16.dp),
+                        verticalArrangement = Arrangement.spacedBy(8.dp)
+                    ) {
+                        Row(
+                            verticalAlignment = Alignment.CenterVertically,
+                            horizontalArrangement = Arrangement.spacedBy(8.dp)
+                        ) {
+                            Icon(
+                                imageVector = Icons.Filled.Lock,
+                                contentDescription = null,
+                                tint = MaterialTheme.colorScheme.primary
+                            )
+                            Text(
+                                text = stringResource(R.string.settings_section_privacy),
+                                style = MaterialTheme.typography.titleSmall
+                            )
+                        }
+                        Text(
+                            text = stringResource(R.string.privacy_statement),
+                            style = MaterialTheme.typography.bodyMedium
+                        )
+                        Text(
+                            text = stringResource(R.string.privacy_details),
+                            style = MaterialTheme.typography.bodySmall,
+                            color = MaterialTheme.colorScheme.onSurfaceVariant
+                        )
+                    }
+                }
+
+                Text(
+                    text = stringResource(
+                        R.string.settings_version_format,
+                        BuildConfig.VERSION_NAME,
+                        BuildConfig.VERSION_CODE
+                    ),
+                    style = MaterialTheme.typography.labelMedium,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    textAlign = TextAlign.Center,
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .padding(top = 4.dp, bottom = 12.dp)
+                        .testTag("settings_app_version")
+                )
+            }
+        }
+    }
+
+    when (activeDialog) {
+        ActiveSettingsDialog.MISSED_CALLS -> SingleChoiceSettingDialog(
+            title = stringResource(R.string.settings_missed_calls_title),
+            options = AppSettings.ALLOWED_MISSED_CALL_COUNTS,
+            selected = uiState.settings.missedCallsRequired,
+            labelFor = { stringResource(R.string.settings_missed_calls_value, it) },
+            onSelect = {
+                onUpdateMissedCalls(it)
+                activeDialog = null
+            },
+            onDismiss = { activeDialog = null }
+        )
+
+        ActiveSettingsDialog.WINDOW -> SingleChoiceSettingDialog(
+            title = stringResource(R.string.settings_window_title),
+            options = AppSettings.ALLOWED_WINDOW_MINUTES,
+            selected = uiState.settings.detectionWindowMinutes,
+            labelFor = { stringResource(R.string.settings_minutes_value, it) },
+            onSelect = {
+                onUpdateWindowMinutes(it)
+                activeDialog = null
+            },
+            onDismiss = { activeDialog = null }
+        )
+
+        ActiveSettingsDialog.DURATION -> SingleChoiceSettingDialog(
+            title = stringResource(R.string.settings_duration_title),
+            options = AppSettings.ALLOWED_EMERGENCY_DURATIONS_MINUTES,
+            selected = uiState.settings.emergencyRingDurationMinutes,
+            labelFor = {
+                if (it == 0) stringResource(R.string.settings_duration_manual)
+                else stringResource(R.string.settings_minutes_value, it)
+            },
+            onSelect = {
+                onUpdateDurationMinutes(it)
+                activeDialog = null
+            },
+            onDismiss = { activeDialog = null }
+        )
+
+        ActiveSettingsDialog.COOLDOWN -> SingleChoiceSettingDialog(
+            title = stringResource(R.string.settings_cooldown_title),
+            options = AppSettings.ALLOWED_COOLDOWN_MINUTES,
+            selected = uiState.settings.cooldownMinutes,
+            labelFor = { cooldownLabel(it) },
+            onSelect = {
+                onUpdateCooldownMinutes(it)
+                activeDialog = null
+            },
+            onDismiss = { activeDialog = null }
+        )
+
+        ActiveSettingsDialog.RETENTION -> SingleChoiceSettingDialog(
+            title = stringResource(R.string.settings_retention_title),
+            options = AppSettings.ALLOWED_RETENTION_DAYS,
+            selected = uiState.settings.historyRetentionDays,
+            labelFor = { retentionLabel(it) },
+            onSelect = {
+                onUpdateHistoryRetention(it)
+                activeDialog = null
+            },
+            onDismiss = { activeDialog = null }
+        )
+
+        ActiveSettingsDialog.DIALER -> DialerPickerDialog(
+            candidates = uiState.candidateDialers,
+            selectedPackages = uiState.settings.trustedPackages,
+            loadIcon = loadDialerIcon,
+            onToggle = onToggleDialerSource,
+            onRefresh = onRefreshDialers,
+            onDismiss = { activeDialog = null }
+        )
+
+        ActiveSettingsDialog.LANGUAGE -> SingleChoiceSettingDialog(
+            title = stringResource(R.string.settings_language_title),
+            options = LocaleHelper.SUPPORTED_LANGUAGES.map { it.tag },
+            selected = LocaleHelper.sanitizeTag(uiState.settings.appLanguageTag),
+            labelFor = { tag ->
+                LocaleHelper.nativeNameFor(tag) ?: stringResource(R.string.settings_language_system)
+            },
+            onSelect = { tag ->
+                LocaleHelper.saveLanguageTag(context, tag)
+                onUpdateLanguageTag(tag)
+                activeDialog = null
+                (context as? Activity)?.recreate()
+            },
+            onDismiss = { activeDialog = null }
+        )
+
+        null -> Unit
+    }
+}
+
+@Composable
+private fun cooldownLabel(minutes: Int): String = if (minutes <= 0) {
+    stringResource(R.string.settings_cooldown_off)
+} else {
+    stringResource(R.string.settings_minutes_value, minutes)
+}
+
+@Composable
+private fun retentionLabel(days: Int?): String = when (days) {
+    30, 90 -> stringResource(R.string.settings_retention_days, days)
+    365 -> stringResource(R.string.settings_retention_year)
+    null -> stringResource(R.string.settings_retention_forever)
+    else -> stringResource(R.string.settings_retention_days, days)
+}
+
+@Composable
+private fun SectionHeader(title: String) {
+    Text(
+        text = title,
+        style = MaterialTheme.typography.labelLarge,
+        color = MaterialTheme.colorScheme.primary
+    )
+}
+
+@Composable
+private fun SettingItemRow(
+    title: String,
+    value: String,
+    onClick: () -> Unit,
+    modifier: Modifier = Modifier
+) {
+    Row(
+        modifier = modifier
+            .fillMaxWidth()
+            .clickable(onClick = onClick)
+            .minimumInteractiveComponentSize()
+            .padding(horizontal = 16.dp, vertical = 14.dp),
+        verticalAlignment = Alignment.CenterVertically,
+        horizontalArrangement = Arrangement.SpaceBetween
+    ) {
+        Column(modifier = Modifier.weight(1f).padding(end = 12.dp)) {
+            Text(
+                text = title,
+                style = MaterialTheme.typography.bodyLarge
+            )
+            if (value.isNotEmpty()) {
+                Text(
+                    text = value,
+                    style = MaterialTheme.typography.bodySmall,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant
+                )
+            }
+        }
+        Icon(
+            imageVector = Icons.AutoMirrored.Filled.KeyboardArrowRight,
+            contentDescription = null,
+            tint = MaterialTheme.colorScheme.onSurfaceVariant
+        )
+    }
+}
+
+@Composable
+private fun <T> SingleChoiceSettingDialog(
+    title: String,
+    options: List<T>,
+    selected: T,
+    labelFor: @Composable (T) -> String,
+    onSelect: (T) -> Unit,
+    onDismiss: () -> Unit
+) {
+    AlertDialog(
+        onDismissRequest = onDismiss,
+        title = { Text(title) },
+        text = {
+            Column(
+                modifier = Modifier
+                    .heightIn(max = 360.dp)
+                    .verticalScroll(rememberScrollState())
+            ) {
+                options.forEach { option ->
+                    val label = labelFor(option)
+                    Row(
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .clickable { onSelect(option) }
+                            .minimumInteractiveComponentSize()
+                            .padding(vertical = 6.dp)
+                            .testTag("setting_option_$label"),
+                        verticalAlignment = Alignment.CenterVertically
+                    ) {
+                        RadioButton(
+                            selected = option == selected,
+                            onClick = { onSelect(option) }
+                        )
+                        Text(
+                            text = label,
+                            style = MaterialTheme.typography.bodyLarge,
+                            modifier = Modifier.padding(start = 8.dp)
+                        )
+                    }
+                }
+            }
+        },
+        confirmButton = {
+            TextButton(onClick = onDismiss) {
+                Text(stringResource(R.string.dialog_cancel))
+            }
+        }
+    )
+}

@@ -1,0 +1,282 @@
+<resources>
+    <string name="app_name">Urgent Call</string>
+    <string name="app_tagline">ไม่พลาดทุกสายด่วนที่โทรซ้ำอีกต่อไป</string>
+    <string name="notification_listener_label">ตัวตรวจจับ Urgent Call</string>
+
+    <!-- Navigation & Top Bar -->
+    <string name="cd_history_action">เปิดประวัติกิจกรรม</string>
+    <string name="cd_settings_action">เปิดการตั้งค่า</string>
+    <string name="cd_back_action">ย้อนกลับ</string>
+    <string name="cd_setup_action">เปิดการตั้งค่าเริ่มต้น</string>
+    <string name="cd_status_icon">ไอคอนสถานะการป้องกัน</string>
+    <string name="cd_expand_details">สลับรายละเอียดการวินิจฉัย</string>
+    <string name="cd_clear_search">ล้างการค้นหา</string>
+
+    <!-- Main Statuses -->
+    <string name="status_ready">พร้อมใช้งาน</string>
+    <string name="status_protection_off">ปิดการป้องกันอยู่</string>
+    <string name="status_setup_required">จำเป็นต้องตั้งค่า</string>
+    <string name="status_calls_detected">ตรวจพบ %1$d จาก %2$d สาย</string>
+    <string name="status_emergency_starting">กำลังเริ่มเสียงเรียกเข้าฉุกเฉิน</string>
+    <string name="status_emergency_ringing">เสียงเรียกเข้าฉุกเฉินกำลังทำงาน</string>
+    <string name="status_restoring">กำลังคืนค่าโหมดก่อนหน้า</string>
+    <string name="status_cooldown">ช่วงพักการทำงาน</string>
+    <string name="status_error">เกิดข้อผิดพลาดที่ต้องตรวจสอบ</string>
+
+    <!-- Main Screen Labels -->
+    <string name="protection_switch_label">การป้องกัน</string>
+    <string name="protection_switch_active">กำลังเฝ้าระวังสายที่ไม่ได้รับ</string>
+    <string name="protection_switch_paused">หยุดการเฝ้าระวังชั่วคราว</string>
+    <string name="configured_rule_label">กฎที่ใช้งานอยู่</string>
+    <string name="configured_rule_format">ไม่ได้รับสาย %1$d ครั้งภายใน %2$d นาที</string>
+    <string name="resulting_action_until_manual">เปิดเสียงเรียกเข้าจนกว่าจะปิดด้วยตนเอง</string>
+    <string name="resulting_action_timed">เปิดเสียงเรียกเข้าสูงสุด %1$d นาที</string>
+    <string name="finish_setup_button">ตั้งค่าให้เสร็จสมบูรณ์</string>
+
+    <!-- Progress Card -->
+    <string name="progress_card_title">ช่วงเวลาสายที่ไม่ได้รับ</string>
+    <string name="progress_waiting">กำลังรอสายที่ไม่ได้รับซ้ำ</string>
+    <string name="progress_count_format">ไม่ได้รับ %1$d จาก %2$d สาย</string>
+    <string name="progress_last_event_time">เหตุการณ์ที่รับล่าสุด: %1$s</string>
+    <string name="progress_expires_at">ช่วงเวลาหมดอายุ: %1$s</string>
+    <string name="progress_current_mode">โหมดโทรศัพท์ปัจจุบัน: %1$s</string>
+    <string name="progress_normal_mode_hint">โทรศัพท์อยู่ในโหมดปกติ สลับเป็นเงียบหรือสั่นเพื่อเตรียมพร้อมระบบช่วยรับสายด่วน</string>
+    <string name="progress_trusted_source">แหล่งสายที่เชื่อถือได้: %1$s</string>
+    <string name="progress_trusted_sources">แหล่งสายที่เชื่อถือได้: %1$s</string>
+    <string name="progress_no_source">ยังไม่ได้เลือก</string>
+    <string name="reset_progress_button">รีเซ็ตความคืบหน้า</string>
+
+    <!-- Emergency Card -->
+    <string name="emergency_card_title">เสียงเรียกเข้าฉุกเฉินทำงานอยู่</string>
+    <string name="emergency_countdown_format">สิ้นสุดอัตโนมัติใน %1$s</string>
+    <string name="emergency_until_manual_note">ทำงานต่อเนื่องจนกว่าจะปิดด้วยตนเอง</string>
+    <string name="emergency_previous_mode">โหมดก่อนหน้า: %1$s</string>
+    <string name="emergency_current_mode">โหมดปัจจุบัน: %1$s</string>
+    <string name="end_emergency_button">สิ้นสุดโหมดฉุกเฉิน</string>
+
+    <!-- Cooldown Card -->
+    <string name="cooldown_card_title">ช่วงพักกำลังทำงาน</string>
+    <string name="cooldown_remaining_format">เวลาที่เหลือ: %1$s</string>
+    <string name="cooldown_resumes_at">กลับมาทำงานอัตโนมัติเวลา %1$s</string>
+    <string name="cooldown_explanation">เสียงเรียกเข้าอัตโนมัติจะถูกพักชั่วคราวหลังคืนค่าโหมดเงียบ เพื่อไม่ให้สายที่โทรซ้ำเปิดเสียงอีกทันที</string>
+    <string name="end_cooldown_early_button">สิ้นสุดช่วงพักก่อนกำหนด</string>
+    <string name="end_cooldown_dialog_title">สิ้นสุดช่วงพักก่อนกำหนดหรือไม่?</string>
+    <string name="end_cooldown_dialog_body">การสิ้นสุดช่วงพักก่อนกำหนดจะเปิดใช้งานการเปิดเสียงเรียกเข้าอัตโนมัติทันทีหากมีสายที่ไม่ได้รับซ้ำเข้ามา ดำเนินการต่อหรือไม่?</string>
+    <string name="dialog_confirm">ยืนยัน</string>
+    <string name="dialog_cancel">ยกเลิก</string>
+
+    <!-- Warnings -->
+    <string name="warning_notification_access_title">ขาดสิทธิ์การเข้าถึงการแจ้งเตือน</string>
+    <string name="warning_notification_access_body">Urgent Call ไม่สามารถตรวจจับการแจ้งเตือนสายที่ไม่ได้รับได้จนกว่าจะเปิดสิทธิ์การเข้าถึงการแจ้งเตือน</string>
+    <string name="warning_restricted_toggle_prompt">สวิตช์เป็นสีเทาหรือถูกบล็อกใช่ไหม? (Android 13+)</string>
+    <string name="warning_restricted_title">ปลดล็อกการตั้งค่าที่จำกัด (สำหรับ APK ที่ดาวน์โหลด)</string>
+    <string name="warning_restricted_steps">1. แตะ เปิดข้อมูลแอป ด้านล่าง\n2. แตะเมนู ⋮ (มุมขวาบน) แล้วเลือก อนุญาตการตั้งค่าที่จำกัด\n3. กลับมาที่นี่แล้วแตะ แก้ไข เพื่อเปิดสิทธิ์การเข้าถึงการแจ้งเตือน</string>
+    <string name="open_app_info_button">เปิดข้อมูลแอป</string>
+    <string name="warning_dnd_access_title">ขาดสิทธิ์ห้ามรบกวน / เสียงเรียกเข้า</string>
+    <string name="warning_dnd_access_body">Urgent Call ต้องการสิทธิ์ห้ามรบกวนเพื่อเปลี่ยนโหมดเงียบหรือสั่นเป็นโหมดปกติ</string>
+    <string name="warning_call_source_missing_title">ยังไม่ได้เลือกแหล่งสายที่เชื่อถือได้</string>
+    <string name="warning_call_source_missing_body">เลือกแอปโทรศัพท์ของคุณเพื่อไม่ให้นับการแจ้งเตือนที่ไม่เกี่ยวข้อง</string>
+    <string name="warning_call_source_unavailable_title">แหล่งสายต้องได้รับการแก้ไข</string>
+    <string name="warning_call_source_unavailable_body">แอปโทรศัพท์ที่เลือก (%1$s) ถูกลบหรือปิดใช้งาน กรุณาเลือกแหล่งสายใหม่</string>
+    <string name="warning_test_failed_title">การทดสอบการป้องกันต้องได้รับการตรวจสอบ</string>
+    <string name="warning_ringer_failed_title">การควบคุมเสียงเรียกเข้าล้มเหลว</string>
+    <string name="fix_button">แก้ไข</string>
+    <string name="select_source_button">เลือกแหล่งสาย</string>
+    <string name="retry_test_button">ทดสอบอีกครั้ง</string>
+    <string name="dismiss_button">ปิด</string>
+
+    <!-- Ringer Mode Labels -->
+    <string name="ringer_mode_silent">เงียบ</string>
+    <string name="ringer_mode_vibrate">สั่น</string>
+    <string name="ringer_mode_normal">ปกติ</string>
+    <string name="ringer_mode_unknown">ไม่ทราบ</string>
+
+    <!-- Setup Flow -->
+    <string name="quick_setup_card_title">การตั้งค่าด่วนแบบมีคำแนะนำ</string>
+    <string name="quick_setup_card_progress">พร้อมแล้ว %1$d จาก 3 รายการสำคัญ</string>
+    <string name="quick_setup_item_notifications">สิทธิ์การเข้าถึงการแจ้งเตือน</string>
+    <string name="quick_setup_item_dnd">สิทธิ์ห้ามรบกวน / เสียงเรียกเข้า</string>
+    <string name="quick_setup_item_dialer">แหล่งสายที่เชื่อถือได้</string>
+    <string name="setup_title">ตั้งค่า Urgent Call</string>
+    <string name="setup_step_indicator">ขั้นตอนที่ %1$d จาก %2$d</string>
+    <string name="setup_nav_step1">1. แจ้งเตือน</string>
+    <string name="setup_nav_step2">2. เสียง</string>
+    <string name="setup_nav_step3">3. แอปโทร</string>
+    <string name="setup_nav_step4">4. ทดสอบ</string>
+    <string name="setup_nav_step5">5. เสร็จสิ้น</string>
+    <string name="setup_step1_title">อนุญาตการตรวจจับสาย</string>
+    <string name="setup_step1_body">Urgent Call ต้องการสิทธิ์การเข้าถึงการแจ้งเตือนเพื่อระบุการแจ้งเตือนสายที่ไม่ได้รับจากแอปโทรศัพท์ เนื้อหาการแจ้งเตือนจะอยู่บนเครื่องนี้เท่านั้น</string>
+    <string name="setup_step1_button">เปิดสิทธิ์การเข้าถึงการแจ้งเตือน</string>
+    <string name="setup_step1_granted_note">เปิดสิทธิ์การแจ้งเตือนแล้ว แตะ ดำเนินการต่อ สำหรับขั้นตอนถัดไป</string>
+    <string name="setup_step2_title">อนุญาตเสียงเรียกเข้าฉุกเฉิน</string>
+    <string name="setup_step2_body">สิทธิ์นี้ช่วยให้ Urgent Call เปลี่ยนโหมดเงียบหรือสั่นเป็นโหมดปกติชั่วคราวเมื่อมีสายที่ไม่ได้รับซ้ำ</string>
+    <string name="setup_step2_button">เปิดสิทธิ์ห้ามรบกวน</string>
+    <string name="setup_step2_granted_note">เปิดสิทธิ์ห้ามรบกวนแล้ว Urgent Call สามารถเปิดเสียงเรียกเข้าเมื่อจำเป็นได้แล้ว</string>
+    <string name="setup_step3_title">เลือกแหล่งสาย</string>
+    <string name="setup_step3_body">เลือกแอปโทรศัพท์, WhatsApp หรือทั้งสองอย่าง ระบบจะนับเฉพาะสายที่ไม่ได้รับจากแหล่งที่เลือกเท่านั้น</string>
+    <string name="setup_step3_suggested_badge">แนะนำ</string>
+    <string name="setup_step3_observed_badge">แอปโทรที่ตรวจพบ</string>
+    <string name="setup_step3_voip_badge">การโทรด้วยเสียงและวิดีโอ</string>
+    <string name="setup_step3_quick_pick">ใช้ที่แนะนำ: %1$s</string>
+    <string name="setup_step3_also_add_whatsapp">เพิ่ม %1$s ด้วย</string>
+    <string name="setup_step3_selected_banner">แหล่งสายที่เลือก: %1$s</string>
+    <string name="setup_step3_no_dialers">ไม่พบแอปโทรศัพท์โดยอัตโนมัติ รีเฟรชหลังจากติดตั้งแอปโทรศัพท์หรือ WhatsApp</string>
+    <string name="setup_step3_refresh">รีเฟรชแอป</string>
+    <string name="setup_step4_title">ทดสอบการป้องกัน</string>
+    <string name="setup_step4_body">ทดสอบอย่างปลอดภัยเป็นเวลา 10 วินาทีเพื่อตรวจสอบว่า Urgent Call สามารถเปลี่ยนเป็นโหมดปกติและคืนค่าได้อย่างถูกต้อง</string>
+    <string name="setup_step4_dnd_required_note">ยังไม่มีสิทธิ์ห้ามรบกวน โปรดเปิดสิทธิ์ห้ามรบกวนก่อนเพื่อให้การทดสอบ 10 วินาทีเปลี่ยนเสียงเรียกเข้าได้</string>
+    <string name="setup_step4_passed_note">การทดสอบผ่านแล้ว! อุปกรณ์ของคุณรองรับการเปิดเสียงและคืนค่าอัตโนมัติ</string>
+    <string name="setup_step4_skip">ข้ามการทดสอบไปก่อน</string>
+    <string name="setup_step5_title">เปิดใช้งานการป้องกัน</string>
+    <string name="setup_step5_summary_timed">หลังจากไม่ได้รับสาย %1$d ครั้งภายใน %2$d นาที เสียงเรียกเข้าจะเปิดสูงสุด %3$d นาที</string>
+    <string name="setup_step5_summary_manual">หลังจากไม่ได้รับสาย %1$d ครั้งภายใน %2$d นาที เสียงเรียกเข้าจะเปิดจนกว่าคุณจะปิดด้วยตนเอง</string>
+    <string name="setup_step5_checklist_title">รายการความพร้อม</string>
+    <string name="setup_step5_all_ready">สิทธิ์ที่จำเป็นทั้งหมดและแหล่งสายของคุณพร้อมแล้ว</string>
+    <string name="setup_step5_tap_to_fix">แก้ไขตอนนี้</string>
+    <string name="setup_step5_notification_note">การแจ้งเตือนสถานะ (ไม่บังคับ) ช่วยให้ Urgent Call แสดงแถบแจ้งเตือนและปุ่มสิ้นสุดโหมดฉุกเฉินขณะเสียงเรียกเข้าทำงาน</string>
+    <string name="setup_step5_allow_notifications">อนุญาตการแจ้งเตือนสถานะ</string>
+    <string name="setup_step5_notifications_granted">อนุญาตการแจ้งเตือนสถานะแล้ว</string>
+    <string name="setup_step5_notifications_denied">ปิดการแจ้งเตือนสถานะอยู่ (การตรวจจับสายยังทำงาน)</string>
+    <string name="setup_step5_enable_button">เปิดการป้องกัน</string>
+    <string name="setup_granted_badge">อนุญาตแล้ว</string>
+    <string name="setup_missing_badge">จำเป็น</string>
+    <string name="setup_next_button">ดำเนินการต่อ</string>
+    <string name="setup_back_button">กลับ</string>
+
+    <!-- Settings Screen -->
+    <string name="settings_title">การตั้งค่า</string>
+    <string name="settings_section_rule">กฎฉุกเฉิน</string>
+    <string name="settings_missed_calls_title">จำนวนสายที่ไม่ได้รับที่ต้องใช้</string>
+    <string name="settings_missed_calls_value">%1$d สาย</string>
+    <string name="settings_window_title">ช่วงเวลาตรวจจับ</string>
+    <string name="settings_minutes_value">%1$d นาที</string>
+    <string name="settings_duration_title">ระยะเวลาเสียงเรียกเข้าฉุกเฉิน</string>
+    <string name="settings_duration_manual">จนกว่าจะปิดด้วยตนเอง</string>
+    <string name="settings_cooldown_title">ระยะเวลาช่วงพัก</string>
+    <string name="settings_cooldown_off">ปิด (ไม่มีช่วงพัก)</string>
+    <string name="settings_restore_title">คืนค่าโหมดก่อนหน้า</string>
+    <string name="settings_restore_subtitle">กลับสู่โหมดเงียบหรือสั่นอย่างปลอดภัยหลังเสียงเรียกเข้าฉุกเฉิน ยกเว้นคุณจะเปลี่ยนเอง</string>
+    <string name="settings_section_source_and_test">แหล่งสายและการตรวจสอบ</string>
+    <string name="settings_call_source_title">แหล่งสาย</string>
+    <string name="settings_call_source_none">ยังไม่ได้เลือกแหล่งสายที่เชื่อถือได้</string>
+    <string name="settings_test_protection_title">ทดสอบการป้องกัน</string>
+    <string name="settings_test_protection_subtitle">ตรวจสอบสิทธิ์ DND การเปิดโหมดปกติ และการคืนค่าอย่างปลอดภัย</string>
+    <string name="settings_section_history">ประวัติและการเก็บรักษา</string>
+    <string name="settings_retention_title">ระยะเวลาเก็บประวัติ</string>
+    <string name="settings_retention_days">%1$d วัน</string>
+    <string name="settings_retention_year">1 ปี</string>
+    <string name="settings_retention_forever">ตลอดไป</string>
+    <string name="settings_section_privacy">ความเป็นส่วนตัว</string>
+    <string name="privacy_statement">การตรวจจับสายและประวัติกิจกรรมทั้งหมดจะอยู่บนเครื่องนี้เท่านั้น Urgent Call ไม่อัปโหลดข้อมูลใดๆ</string>
+    <string name="privacy_details">Urgent Call ไม่ขอสิทธิ์อินเทอร์เน็ต รายชื่อ ประวัติการโทร สถานะโทรศัพท์ หรือตำแหน่ง ไม่มีการบันทึกเบอร์โทรศัพท์ ชื่อผู้โทร หรือข้อความแจ้งเตือน</string>
+    <string name="settings_rerun_setup">เปิดการตั้งค่าแบบมีคำแนะนำอีกครั้ง</string>
+    <string name="settings_section_language">ภาษา</string>
+    <string name="settings_language_title">ภาษาของแอป</string>
+    <string name="settings_language_system">ตามภาษาของระบบ</string>
+    <string name="settings_version_format">เวอร์ชัน %1$s (บิลด์ %2$d)</string>
+
+    <!-- Test Protection Screen -->
+    <string name="test_title">ทดสอบการป้องกัน</string>
+    <string name="test_explanation_title">การตรวจสอบเสียงเรียกเข้า 10 วินาทีอย่างปลอดภัย</string>
+    <string name="test_explanation_body">การทดสอบนี้ตรวจสอบสิทธิ์ห้ามรบกวน สลับเป็นโหมดปกติ 10 วินาที ยืนยันการเปลี่ยน และคืนค่าโหมดเดิมอย่างปลอดภัย ไม่เปลี่ยนความคืบหน้าสายที่ไม่ได้รับหรือเริ่มช่วงพัก หากคุณเปลี่ยนโหมดเองระหว่างทดสอบ ระบบจะไม่เขียนทับตัวเลือกของคุณ</string>
+    <string name="test_start_button">เริ่มทดสอบ 10 วินาที</string>
+    <string name="test_cancel_button">ยกเลิกการทดสอบ</string>
+    <string name="test_running_title">กำลังทดสอบ</string>
+    <string name="test_countdown_format">กำลังคืนค่าใน %1$d วินาที…</string>
+    <string name="test_original_mode_format">บันทึกโหมดเดิมไว้: %1$s</string>
+    <string name="test_passed_title">การทดสอบผ่าน</string>
+    <string name="test_passed_body">Urgent Call เปิดเสียงเรียกเข้าปกติและยืนยันการคืนค่าอย่างปลอดภัยเรียบร้อยแล้ว</string>
+    <string name="test_failed_title">การทดสอบล้มเหลว</string>
+    <string name="test_confirm_title">เริ่มทดสอบเสียงเรียกเข้า 10 วินาทีหรือไม่?</string>
+    <string name="test_confirm_body">เสียงเรียกเข้าโทรศัพท์จะเปลี่ยนเป็นโหมดปกติชั่วคราว 10 วินาที แล้วกลับสู่โหมดเดิม</string>
+    <string name="test_confirm_action">เริ่มทดสอบ</string>
+
+    <!-- History Screen -->
+    <string name="history_title">ประวัติกิจกรรม</string>
+    <string name="history_search_hint">ค้นหาข้อความ แพ็กเกจ เหตุผล…</string>
+    <string name="history_empty_title">ยังไม่มีกิจกรรมที่บันทึกไว้</string>
+    <string name="history_empty_subtitle">เหตุการณ์ การเปลี่ยนสถานะ การแจ้งเตือนที่ถูกข้าม และการเปลี่ยนการตั้งค่าจะแสดงที่นี่ในเครื่อง</string>
+    <string name="history_filter_all">ทั้งหมด</string>
+    <string name="history_filter_calls">สายโทร</string>
+    <string name="history_filter_emergency">ฉุกเฉิน</string>
+    <string name="history_filter_permissions">สิทธิ์</string>
+    <string name="history_filter_ignored">ที่ข้าม</string>
+    <string name="history_filter_errors">ข้อผิดพลาด</string>
+    <string name="history_filter_tests">ทดสอบ</string>
+    <string name="history_filter_settings">ตั้งค่า</string>
+    <string name="history_export_action">ส่งออกประวัติ</string>
+    <string name="history_clear_action">ล้างประวัติ</string>
+    <string name="history_clear_dialog_title">ล้างประวัติกิจกรรมหรือไม่?</string>
+    <string name="history_clear_dialog_body">ลบประวัติกิจกรรมที่บันทึกไว้ทั้งหมดหรือไม่? การดำเนินการนี้ไม่สามารถย้อนกลับได้</string>
+    <string name="history_clear_confirm">ลบทั้งหมด</string>
+    <string name="history_export_dialog_title">ส่งออกประวัติ</string>
+    <string name="history_export_dialog_body">เลือกรูปแบบไฟล์ในเครื่อง ส่งออกเฉพาะข้อมูลวินิจฉัยที่ไม่มีข้อมูลส่วนตัว เช่น เบอร์โทร รายชื่อ หรือข้อความแจ้งเตือน</string>
+    <string name="history_export_csv">ส่งออก CSV</string>
+    <string name="history_export_json">ส่งออก JSON</string>
+    <string name="history_export_success">ส่งออกประวัติสำเร็จ</string>
+    <string name="history_export_failure">ไม่สามารถส่งออกประวัติ: %1$s</string>
+    <string name="history_meta_category">หมวดหมู่</string>
+    <string name="history_meta_type">ประเภทเหตุการณ์</string>
+    <string name="history_meta_result">ผลลัพธ์</string>
+    <string name="history_meta_reason">เหตุผล</string>
+    <string name="history_meta_package">แพ็กเกจต้นทาง</string>
+    <string name="history_meta_modes">การเปลี่ยนโหมด</string>
+    <string name="history_meta_progress">ความคืบหน้า</string>
+    <string name="history_meta_session">รหัสเซสชัน</string>
+    <string name="history_date_today">วันนี้</string>
+    <string name="history_date_yesterday">เมื่อวาน</string>
+    <string name="history_cat_call_detection">การตรวจจับสาย</string>
+    <string name="history_cat_emergency_mode">โหมดฉุกเฉิน</string>
+    <string name="history_cat_ringer_change">การเปลี่ยนเสียงเรียกเข้า</string>
+    <string name="history_cat_restoration">การคืนค่า</string>
+    <string name="history_cat_cooldown">ช่วงพัก</string>
+    <string name="history_cat_permission">สิทธิ์</string>
+    <string name="history_cat_setup">การตั้งค่าเริ่มต้น</string>
+    <string name="history_cat_setting">การตั้งค่า</string>
+    <string name="history_cat_test">การทดสอบ</string>
+    <string name="history_cat_recovery">การกู้คืน</string>
+    <string name="history_cat_ignored_event">เหตุการณ์ที่ข้าม</string>
+    <string name="history_cat_error">ข้อผิดพลาด</string>
+    <string name="history_cat_user_action">การทำงานของผู้ใช้</string>
+    <string name="history_msg_missed_call_accepted">บันทึกสายที่ไม่ได้รับ (%1$d)</string>
+    <string name="history_msg_threshold_reached">ครบเกณฑ์สายที่ไม่ได้รับแล้ว (%1$d สาย)</string>
+    <string name="history_msg_emergency_started">เปิดใช้งานเสียงเรียกเข้าฉุกเฉินแล้ว</string>
+    <string name="history_msg_emergency_ended">เซสชันเสียงเรียกเข้าฉุกเฉินจบลงอย่างปลอดภัย</string>
+    <string name="history_msg_emergency_manual_end">สิ้นสุดเสียงเรียกเข้าฉุกเฉินด้วยตนเอง</string>
+    <string name="history_msg_mode_restored">คืนค่าโหมดเสียงเรียกเข้าก่อนหน้าแล้ว</string>
+    <string name="history_msg_cooldown_started">ช่วงพักกำลังทำงาน</string>
+    <string name="history_msg_cooldown_completed">ช่วงพักเสร็จสิ้นแล้ว</string>
+    <string name="history_msg_cooldown_ended_early">ผู้ใช้สิ้นสุดช่วงพักก่อนกำหนด</string>
+    <string name="history_msg_cooldown_skipped_disabled">ข้ามช่วงพัก (ปิดอยู่ในการตั้งค่า)</string>
+    <string name="history_msg_progress_reset">รีเซ็ตความคืบหน้าสายที่ไม่ได้รับด้วยตนเอง</string>
+    <string name="history_msg_protection_enabled">เปิดการป้องกันแล้ว</string>
+    <string name="history_msg_protection_disabled">ปิดการป้องกันแล้ว</string>
+    <string name="history_msg_test_started">เริ่มการทดสอบการป้องกันแล้ว</string>
+    <string name="history_msg_test_passed">การทดสอบการป้องกันผ่าน</string>
+    <string name="history_msg_test_cancelled">ผู้ใช้ยกเลิกการทดสอบการป้องกัน</string>
+    <string name="history_msg_history_cleared">ผู้ใช้ล้างประวัติแล้ว</string>
+
+    <!-- Local Notifications -->
+    <string name="channel_emergency_name">เสียงเรียกเข้าฉุกเฉิน</string>
+    <string name="channel_emergency_desc">แสดงเมื่อ Urgent Call เปิดเสียงเรียกเข้าปกติชั่วคราวหลังสายที่ไม่ได้รับ</string>
+    <string name="channel_alerts_name">การตั้งค่าและคำเตือน</string>
+    <string name="channel_alerts_desc">การแจ้งเตือนสำคัญเมื่อสิทธิ์ถูกถอดถอนหรือควบคุมเสียงเรียกเข้าล้มเหลว</string>
+    <string name="notif_emergency_title">Urgent Call เปิดเสียงเรียกเข้าหลังจากไม่ได้รับสาย %1$d ครั้ง</string>
+    <string name="notif_emergency_body_timed">เปิดเสียงปกติแล้ว (เดิม: %1$s) คืนค่าอัตโนมัติเวลา %2$s</string>
+    <string name="notif_emergency_body_manual">เปิดเสียงปกติแล้ว (เดิม: %1$s) แตะ สิ้นสุดโหมดฉุกเฉิน เมื่อเสร็จสิ้น</string>
+    <string name="notif_end_emergency_action">สิ้นสุดโหมดฉุกเฉิน</string>
+    <string name="notif_permission_warning_title">การตั้งค่า Urgent Call ต้องได้รับการแก้ไข</string>
+    <string name="notif_permission_warning_body">สิทธิ์ที่จำเป็นถูกลบออก เปิดแอปเพื่อคืนค่าการป้องกัน</string>
+
+    <!-- Dialer Picker -->
+    <string name="dialer_picker_title">เลือกแหล่งสายที่เชื่อถือได้</string>
+    <string name="dialer_picker_subtitle">เลือกแอปโทรศัพท์, WhatsApp หรือทั้งสองอย่างเพื่อตรวจสอบสายที่ไม่ได้รับ</string>
+    <string name="dialer_picker_done">เสร็จสิ้น</string>
+
+    <!-- Battery Reliability Guidance -->
+    <string name="settings_battery_title">การใช้แบตเตอรี่เบื้องหลัง</string>
+    <string name="settings_battery_unrestricted">ไม่จำกัด (แนะนำ)</string>
+    <string name="settings_battery_optimized">ปรับแต่งแบตเตอรี่ — แตะเพื่อตั้งค่าแบบไม่จำกัด</string>
+    <string name="setup_step5_battery_tip">เพื่อให้ตรวจจับเบื้องหลังได้เสถียร: ตั้งค่าแบตเตอรี่เป็น ไม่จำกัด หากเครื่องหยุดแอปที่ไม่ได้ใช้งาน</string>
+    <string name="setup_step5_battery_button">เปิดการตั้งค่าแบตเตอรี่</string>
+</resources>

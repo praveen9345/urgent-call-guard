@@ -1,0 +1,282 @@
+<resources>
+    <string name="app_name">Urgent Call</string>
+    <string name="app_tagline">Nikdy nezmeškejte naléhavé opakované volání.</string>
+    <string name="notification_listener_label">Detektor Urgent Call</string>
+
+    <!-- Navigation & Top Bar -->
+    <string name="cd_history_action">Otevřít historii aktivit</string>
+    <string name="cd_settings_action">Otevřít nastavení</string>
+    <string name="cd_back_action">Přejít zpět</string>
+    <string name="cd_setup_action">Otevřít nastavení průvodcem</string>
+    <string name="cd_status_icon">Ikona stavu ochrany</string>
+    <string name="cd_expand_details">Přepnout podrobnosti diagnostiky</string>
+    <string name="cd_clear_search">Vymazat hledání</string>
+
+    <!-- Main Statuses -->
+    <string name="status_ready">Připraveno</string>
+    <string name="status_protection_off">Ochrana vypnuta</string>
+    <string name="status_setup_required">Vyžaduje nastavení</string>
+    <string name="status_calls_detected">Zjištěno %1$d z %2$d hovorů</string>
+    <string name="status_emergency_starting">Spouštění nouzového vyzvánění</string>
+    <string name="status_emergency_ringing">Nouzové vyzvánění</string>
+    <string name="status_restoring">Obnovení předchozího režimu</string>
+    <string name="status_cooldown">Pauza</string>
+    <string name="status_error">Chyba vyžaduje pozornost</string>
+
+    <!-- Main Screen Labels -->
+    <string name="protection_switch_label">Ochrana</string>
+    <string name="protection_switch_active">Sledování zmeškaných hovorů</string>
+    <string name="protection_switch_paused">Sledování pozastaveno</string>
+    <string name="configured_rule_label">Aktivní pravidlo</string>
+    <string name="configured_rule_format">%1$d zmeškaných hovorů během %2$d minut</string>
+    <string name="resulting_action_until_manual">Vyzvánění se zapne do ručního ukončení</string>
+    <string name="resulting_action_timed">Vyzvánění se zapne až na %1$d minut</string>
+    <string name="finish_setup_button">Dokončit nastavení</string>
+
+    <!-- Progress Card -->
+    <string name="progress_card_title">Okno zmeškaných hovorů</string>
+    <string name="progress_waiting">Čekání na opakované zmeškané hovory</string>
+    <string name="progress_count_format">%1$d z %2$d zmeškaných hovorů</string>
+    <string name="progress_last_event_time">Poslední přijatá událost: %1$s</string>
+    <string name="progress_expires_at">Okno vyprší: %1$s</string>
+    <string name="progress_current_mode">Aktuální režim telefonu: %1$s</string>
+    <string name="progress_normal_mode_hint">Telefon je v Normálním režimu. Přepněte na Tichý nebo Vibrace pro aktivaci záchrany urgentních hovorů.</string>
+    <string name="progress_trusted_source">Důvěryhodný zdroj hovorů: %1$s</string>
+    <string name="progress_trusted_sources">Důvěryhodné zdroje hovorů: %1$s</string>
+    <string name="progress_no_source">Nevybráno</string>
+    <string name="reset_progress_button">Vynulovat průběh</string>
+
+    <!-- Emergency Card -->
+    <string name="emergency_card_title">Nouzové vyzvánění aktivní</string>
+    <string name="emergency_countdown_format">Automaticky skončí za %1$s</string>
+    <string name="emergency_until_manual_note">Zůstává aktivní do ručního ukončení</string>
+    <string name="emergency_previous_mode">Předchozí režim: %1$s</string>
+    <string name="emergency_current_mode">Aktuální režim: %1$s</string>
+    <string name="end_emergency_button">Ukončit nouzový režim</string>
+
+    <!-- Cooldown Card -->
+    <string name="cooldown_card_title">Pauza aktivní</string>
+    <string name="cooldown_remaining_format">Zbývající čas: %1$s</string>
+    <string name="cooldown_resumes_at">Automaticky se obnoví v %1$s</string>
+    <string name="cooldown_explanation">Automatické vyzvánění je po obnovení tichého režimu dočasně pozastaveno, aby opakované hovory nespustily režim ihned znovu.</string>
+    <string name="end_cooldown_early_button">Ukončit pauzu předčasně</string>
+    <string name="end_cooldown_dialog_title">Ukončit pauzu předčasně?</string>
+    <string name="end_cooldown_dialog_body">Předčasné ukončení pauzy okamžitě obnoví automatické zapnutí vyzvánění při opakovaných zmeškaných hovorech. Pokračovat?</string>
+    <string name="dialog_confirm">Potvrdit</string>
+    <string name="dialog_cancel">Zrušit</string>
+
+    <!-- Warnings -->
+    <string name="warning_notification_access_title">Chybí přístup k oznámením</string>
+    <string name="warning_notification_access_body">Urgent Call nemůže rozpoznat zmeškané hovory, dokud není povolen přístup k oznámením.</string>
+    <string name="warning_restricted_toggle_prompt">Přepínač je šedý nebo zablokovaný? (Android 13+)</string>
+    <string name="warning_restricted_title">Odemknout omezená nastavení (pro stažené APK)</string>
+    <string name="warning_restricted_steps">1. Klepněte na Otevřít info o aplikaci níže.\n2. Klepněte na nabídku ⋮ (vpravo nahoře) a vyberte Povolit omezená nastavení.\n3. Vraťte se sem a klepněte na Opravit pro zapnutí přístupu k oznámením.</string>
+    <string name="open_app_info_button">Otevřít info o aplikaci</string>
+    <string name="warning_dnd_access_title">Chybí přístup Nerušit / vyzvánění</string>
+    <string name="warning_dnd_access_body">Urgent Call potřebuje přístup k režimu Nerušit, aby mohl přepnout Tichý nebo Vibrace na Normální.</string>
+    <string name="warning_call_source_missing_title">Chybí důvěryhodný zdroj hovorů</string>
+    <string name="warning_call_source_missing_body">Vyberte aplikaci Telefon, aby se nesouvisející oznámení nikdy nepočítala.</string>
+    <string name="warning_call_source_unavailable_title">Zdroj hovorů vyžaduje pozornost</string>
+    <string name="warning_call_source_unavailable_body">Vybraná aplikace Telefon (%1$s) byla odebrána nebo zakázána. Vyberte nový zdroj hovorů.</string>
+    <string name="warning_test_failed_title">Test ochrany vyžaduje pozornost</string>
+    <string name="warning_ringer_failed_title">Ovládání vyzvánění selhalo</string>
+    <string name="fix_button">Opravit</string>
+    <string name="select_source_button">Vybrat zdroj</string>
+    <string name="retry_test_button">Spustit test</string>
+    <string name="dismiss_button">Zavřít</string>
+
+    <!-- Ringer Mode Labels -->
+    <string name="ringer_mode_silent">Tichý</string>
+    <string name="ringer_mode_vibrate">Vibrace</string>
+    <string name="ringer_mode_normal">Normální</string>
+    <string name="ringer_mode_unknown">Neznámý</string>
+
+    <!-- Setup Flow -->
+    <string name="quick_setup_card_title">Rychlé nastavení s průvodcem</string>
+    <string name="quick_setup_card_progress">%1$d ze 3 základních položek připraveno</string>
+    <string name="quick_setup_item_notifications">Přístup k oznámením</string>
+    <string name="quick_setup_item_dnd">Přístup Nerušit / vyzvánění</string>
+    <string name="quick_setup_item_dialer">Důvěryhodný zdroj hovorů</string>
+    <string name="setup_title">Nastavení Urgent Call</string>
+    <string name="setup_step_indicator">Krok %1$d z %2$d</string>
+    <string name="setup_nav_step1">1. Oznámení</string>
+    <string name="setup_nav_step2">2. Vyzvánění</string>
+    <string name="setup_nav_step3">3. Telefon</string>
+    <string name="setup_nav_step4">4. Test</string>
+    <string name="setup_nav_step5">5. Hotovo</string>
+    <string name="setup_step1_title">Povolit detekci hovorů</string>
+    <string name="setup_step1_body">Urgent Call potřebuje přístup k oznámením pro rozpoznání zmeškaných hovorů z aplikace Telefon. Obsah oznámení zůstává v tomto zařízení.</string>
+    <string name="setup_step1_button">Otevřít přístup k oznámením</string>
+    <string name="setup_step1_granted_note">Přístup k oznámením je povolen. Klepněte na Pokračovat pro další krok.</string>
+    <string name="setup_step2_title">Povolit nouzové vyzvánění</string>
+    <string name="setup_step2_body">Tento přístup umožní Urgent Call dočasně změnit režim Tichý nebo Vibrace na Normální po opakovaných zmeškaných hovorech.</string>
+    <string name="setup_step2_button">Otevřít přístup Nerušit</string>
+    <string name="setup_step2_granted_note">Přístup Nerušit je povolen. Urgent Call nyní může v případě potřeby zapnout vyzvánění.</string>
+    <string name="setup_step3_title">Vybrat zdroje hovorů</string>
+    <string name="setup_step3_body">Vyberte aplikaci Telefon, WhatsApp nebo obojí. Počítají se pouze zmeškané hovory z vybraných zdrojů.</string>
+    <string name="setup_step3_suggested_badge">Doporučeno</string>
+    <string name="setup_step3_observed_badge">Zjištěná aplikace pro hovory</string>
+    <string name="setup_step3_voip_badge">Hlasové a videohovory</string>
+    <string name="setup_step3_quick_pick">Použít doporučené: %1$s</string>
+    <string name="setup_step3_also_add_whatsapp">Přidat také %1$s</string>
+    <string name="setup_step3_selected_banner">Vybrané zdroje hovorů: %1$s</string>
+    <string name="setup_step3_no_dialers">Automaticky nebyly zjištěny žádné telefonní aplikace. Obnovte po instalaci aplikace Telefon nebo WhatsApp.</string>
+    <string name="setup_step3_refresh">Obnovit aplikace</string>
+    <string name="setup_step4_title">Otestovat ochranu</string>
+    <string name="setup_step4_body">Spusťte bezpečný 10sekundový test, který ověří, zda Urgent Call dokáže přepnout na Normální a čistě obnovit režim.</string>
+    <string name="setup_step4_dnd_required_note">Přístup Nerušit stále chybí. Nejprve jej povolte, aby 10sekundový test mohl změnit vyzvánění.</string>
+    <string name="setup_step4_passed_note">Test ochrany prošel! Vaše zařízení podporuje automatické vyzvánění a obnovení.</string>
+    <string name="setup_step4_skip">Test zatím přeskočit</string>
+    <string name="setup_step5_title">Zapnout ochranu</string>
+    <string name="setup_step5_summary_timed">Po %1$d zmeškaných hovorech během %2$d minut se vyzvánění zapne až na %3$d minut.</string>
+    <string name="setup_step5_summary_manual">Po %1$d zmeškaných hovorech během %2$d minut zůstane vyzvánění zapnuté až do ručního ukončení.</string>
+    <string name="setup_step5_checklist_title">Kontrolní seznam připravenosti</string>
+    <string name="setup_step5_all_ready">Všechna požadovaná oprávnění a zdroj hovorů jsou připraveny.</string>
+    <string name="setup_step5_tap_to_fix">Opravit nyní</string>
+    <string name="setup_step5_notification_note">Stavová oznámení (volitelné) umožňují Urgent Call zobrazit upozornění a tlačítko Ukončit nouzový režim během vyzvánění.</string>
+    <string name="setup_step5_allow_notifications">Povolit stavová oznámení</string>
+    <string name="setup_step5_notifications_granted">Stavová oznámení povolena</string>
+    <string name="setup_step5_notifications_denied">Stavová oznámení vypnuta (detekce hovorů nadále funguje)</string>
+    <string name="setup_step5_enable_button">Zapnout ochranu</string>
+    <string name="setup_granted_badge">Uděleno</string>
+    <string name="setup_missing_badge">Vyžadováno</string>
+    <string name="setup_next_button">Pokračovat</string>
+    <string name="setup_back_button">Zpět</string>
+
+    <!-- Settings Screen -->
+    <string name="settings_title">Nastavení</string>
+    <string name="settings_section_rule">Nouzové pravidlo</string>
+    <string name="settings_missed_calls_title">Požadované zmeškané hovory</string>
+    <string name="settings_missed_calls_value">%1$d hovorů</string>
+    <string name="settings_window_title">Okno detekce</string>
+    <string name="settings_minutes_value">%1$d minut</string>
+    <string name="settings_duration_title">Délka nouzového vyzvánění</string>
+    <string name="settings_duration_manual">Do ručního ukončení</string>
+    <string name="settings_cooldown_title">Délka pauzy</string>
+    <string name="settings_cooldown_off">Vypnuto (bez pauzy)</string>
+    <string name="settings_restore_title">Obnovit předchozí režim</string>
+    <string name="settings_restore_subtitle">Po nouzovém vyzvánění se bezpečně vrátit do Tichého režimu nebo Vibrací, pokud jste jej nezměnili ručně</string>
+    <string name="settings_section_source_and_test">Zdroj hovorů a ověření</string>
+    <string name="settings_call_source_title">Zdroje hovorů</string>
+    <string name="settings_call_source_none">Nevybrán žádný důvěryhodný zdroj hovorů</string>
+    <string name="settings_test_protection_title">Otestovat ochranu</string>
+    <string name="settings_test_protection_subtitle">Ověřte přístup Nerušit, zapnutí Normálního režimu a bezpečné obnovení</string>
+    <string name="settings_section_history">Historie a uchovávání</string>
+    <string name="settings_retention_title">Uchovávání historie</string>
+    <string name="settings_retention_days">%1$d dnů</string>
+    <string name="settings_retention_year">1 rok</string>
+    <string name="settings_retention_forever">Navždy</string>
+    <string name="settings_section_privacy">Soukromí</string>
+    <string name="privacy_statement">Veškerá detekce hovorů a historie aktivit zůstávají v tomto zařízení. Urgent Call neodesílá informace o oznámeních ani hovorech.</string>
+    <string name="privacy_details">Urgent Call nevyžaduje přístup k internetu, kontaktům, výpisu hovorů, stavu telefonu ani poloze. Telefonní čísla, jména volajících ani text oznámení se nikdy neukládají.</string>
+    <string name="settings_rerun_setup">Znovu otevřít průvodce nastavením</string>
+    <string name="settings_section_language">Jazyk</string>
+    <string name="settings_language_title">Jazyk aplikace</string>
+    <string name="settings_language_system">Podle jazyka systému</string>
+    <string name="settings_version_format">Verze %1$s (Sestavení %2$d)</string>
+
+    <!-- Test Protection Screen -->
+    <string name="test_title">Otestovat ochranu</string>
+    <string name="test_explanation_title">Bezpečné 10sekundové ověření vyzvánění</string>
+    <string name="test_explanation_body">Tento test zkontroluje přístup Nerušit, přepne telefon na 10 sekund do Normálního režimu, ověří změnu a bezpečně obnoví původní režim. Nezmění průběh zmeškaných hovorů ani nespustí pauzu. Pokud během testu vyzvánění změníte ručně, obnovení vaši volbu nepřepíše.</string>
+    <string name="test_start_button">Spustit 10sekundový test</string>
+    <string name="test_cancel_button">Zrušit test</string>
+    <string name="test_running_title">Test probíhá</string>
+    <string name="test_countdown_format">Obnovení za %1$d sekund…</string>
+    <string name="test_original_mode_format">Uložený původní režim: %1$s</string>
+    <string name="test_passed_title">Test prošel</string>
+    <string name="test_passed_body">Urgent Call úspěšně zapnul normální vyzvánění a ověřil bezpečné obnovení.</string>
+    <string name="test_failed_title">Test selhal</string>
+    <string name="test_confirm_title">Spustit 10sekundový test vyzvánění?</string>
+    <string name="test_confirm_body">Vyzvánění telefonu se na 10 sekund dočasně přepne do Normálního režimu a poté se vrátí do předchozího režimu.</string>
+    <string name="test_confirm_action">Spustit test</string>
+
+    <!-- History Screen -->
+    <string name="history_title">Historie aktivit</string>
+    <string name="history_search_hint">Hledat zprávy, balíčky, důvody…</string>
+    <string name="history_empty_title">Zatím není zaznamenána žádná aktivita</string>
+    <string name="history_empty_subtitle">Události, změny stavů, ignorovaná oznámení a změny nastavení se zde zobrazí lokálně.</string>
+    <string name="history_filter_all">Vše</string>
+    <string name="history_filter_calls">Hovory</string>
+    <string name="history_filter_emergency">Nouze</string>
+    <string name="history_filter_permissions">Oprávnění</string>
+    <string name="history_filter_ignored">Ignorované</string>
+    <string name="history_filter_errors">Chyby</string>
+    <string name="history_filter_tests">Testy</string>
+    <string name="history_filter_settings">Nastavení</string>
+    <string name="history_export_action">Exportovat historii</string>
+    <string name="history_clear_action">Vymazat historii</string>
+    <string name="history_clear_dialog_title">Vymazat historii aktivit?</string>
+    <string name="history_clear_dialog_body">Smazat veškerou uloženou historii aktivit? Tuto akci nelze vrátit zpět.</string>
+    <string name="history_clear_confirm">Smazat vše</string>
+    <string name="history_export_dialog_title">Exportovat historii</string>
+    <string name="history_export_dialog_body">Vyberte místní formát exportu. Exportuje se pouze anonymizovaná diagnostika bez telefonních čísel, kontaktů nebo textů oznámení.</string>
+    <string name="history_export_csv">Exportovat CSV</string>
+    <string name="history_export_json">Exportovat JSON</string>
+    <string name="history_export_success">Historie úspěšně exportována</string>
+    <string name="history_export_failure">Nepodařilo se exportovat historii: %1$s</string>
+    <string name="history_meta_category">Kategorie</string>
+    <string name="history_meta_type">Typ události</string>
+    <string name="history_meta_result">Výsledek</string>
+    <string name="history_meta_reason">Důvod</string>
+    <string name="history_meta_package">Zdrojový balíček</string>
+    <string name="history_meta_modes">Změna režimu</string>
+    <string name="history_meta_progress">Průběh</string>
+    <string name="history_meta_session">ID relace</string>
+    <string name="history_date_today">Dnes</string>
+    <string name="history_date_yesterday">Včera</string>
+    <string name="history_cat_call_detection">Detekce hovorů</string>
+    <string name="history_cat_emergency_mode">Nouzový režim</string>
+    <string name="history_cat_ringer_change">Změna vyzvánění</string>
+    <string name="history_cat_restoration">Obnovení</string>
+    <string name="history_cat_cooldown">Pauza</string>
+    <string name="history_cat_permission">Oprávnění</string>
+    <string name="history_cat_setup">Nastavení</string>
+    <string name="history_cat_setting">Předvolba</string>
+    <string name="history_cat_test">Test</string>
+    <string name="history_cat_recovery">Obnova stavu</string>
+    <string name="history_cat_ignored_event">Ignorovaná událost</string>
+    <string name="history_cat_error">Chyba</string>
+    <string name="history_cat_user_action">Akce uživatele</string>
+    <string name="history_msg_missed_call_accepted">Zmeškaný hovor zaznamenán (%1$d)</string>
+    <string name="history_msg_threshold_reached">Dosažen limit zmeškaných hovorů (%1$d hovorů)</string>
+    <string name="history_msg_emergency_started">Nouzové vyzvánění aktivováno</string>
+    <string name="history_msg_emergency_ended">Relace nouzového vyzvánění bezpečně ukončena</string>
+    <string name="history_msg_emergency_manual_end">Nouzové vyzvánění ukončeno ručně</string>
+    <string name="history_msg_mode_restored">Předchozí režim vyzvánění obnoven</string>
+    <string name="history_msg_cooldown_started">Pauza aktivní</string>
+    <string name="history_msg_cooldown_completed">Pauza dokončena</string>
+    <string name="history_msg_cooldown_ended_early">Pauza předčasně ukončena uživatelem</string>
+    <string name="history_msg_cooldown_skipped_disabled">Pauza přeskočena (vypnuto v Nastavení)</string>
+    <string name="history_msg_progress_reset">Průběh zmeškaných hovorů ručně vynulován</string>
+    <string name="history_msg_protection_enabled">Ochrana zapnuta</string>
+    <string name="history_msg_protection_disabled">Ochrana vypnuta</string>
+    <string name="history_msg_test_started">Test ochrany spuštěn</string>
+    <string name="history_msg_test_passed">Test ochrany prošel</string>
+    <string name="history_msg_test_cancelled">Test ochrany zrušen uživatelem</string>
+    <string name="history_msg_history_cleared">Historie vymazána uživatelem</string>
+
+    <!-- Local Notifications -->
+    <string name="channel_emergency_name">Nouzové vyzvánění</string>
+    <string name="channel_emergency_desc">Zobrazuje se, když Urgent Call dočasně zapne normální vyzvánění po zmeškaných hovorech.</string>
+    <string name="channel_alerts_name">Nastavení a varování</string>
+    <string name="channel_alerts_desc">Důležitá upozornění při odebrání oprávnění nebo selhání ovládání vyzvánění.</string>
+    <string name="notif_emergency_title">Urgent Call zapnul vyzvánění po %1$d zmeškaných hovorech.</string>
+    <string name="notif_emergency_body_timed">Normální vyzvánění aktivní (původně: %1$s). Automatické obnovení v %2$s.</string>
+    <string name="notif_emergency_body_manual">Normální vyzvánění aktivní (původně: %1$s). Až skončíte, klepněte na Ukončit nouzový režim.</string>
+    <string name="notif_end_emergency_action">Ukončit nouzový režim</string>
+    <string name="notif_permission_warning_title">Nastavení Urgent Call vyžaduje pozornost</string>
+    <string name="notif_permission_warning_body">Požadovaný přístup byl odebrán. Otevřete aplikaci pro obnovení ochrany.</string>
+
+    <!-- Dialer Picker -->
+    <string name="dialer_picker_title">Vybrat důvěryhodné zdroje hovorů</string>
+    <string name="dialer_picker_subtitle">Vyberte aplikaci Telefon, WhatsApp nebo obojí pro sledování zmeškaných hovorů.</string>
+    <string name="dialer_picker_done">Hotovo</string>
+
+    <!-- Battery Reliability Guidance -->
+    <string name="settings_battery_title">Přístup k baterii na pozadí</string>
+    <string name="settings_battery_unrestricted">Neomezeno (doporučeno)</string>
+    <string name="settings_battery_optimized">Optimalizováno — klepnutím nastavte bez omezení</string>
+    <string name="setup_step5_battery_tip">Pro spolehlivou detekci na pozadí nastavte baterii na Neomezeno, pokud telefon pozastavuje nepoužívané aplikace.</string>
+    <string name="setup_step5_battery_button">Otevřít nastavení baterie</string>
+</resources>

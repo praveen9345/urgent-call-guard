@@ -1,0 +1,941 @@
+package com.example
+
+import com.example.data.AppStateRepository
+import com.example.data.HistoryRepository
+import com.example.data.SettingsRepository
+import com.example.domain.EscalationEngine
+import com.example.domain.PermissionStatusChecker
+import com.example.domain.RestorationScheduler
+import com.example.domain.RingerController
+import com.example.domain.RingerOperationResult
+import com.example.domain.TestProtectionRunner
+import com.example.domain.TestProtectionUiState
+import com.example.domain.TimeProvider
+import com.example.model.AppSettings
+import com.example.model.DetectionResult
+import com.example.model.DialerCandidate
+import com.example.model.EmergencySession
+import com.example.model.HistoryCategory
+import com.example.model.HistoryEntry
+import com.example.model.PermissionHealth
+import com.example.model.PersistedAppState
+import com.example.model.ProtectionState
+import com.example.model.RingerModeState
+import com.example.notification.CallNotificationSnapshot
+import com.example.notification.DialerDetector
+import com.example.notification.EmergencyNotifier
+import com.example.notification.NotificationCallClassifier
+import kotlinx.coroutines.async
+import kotlinx.coroutines.awaitAll
+import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.update
+import kotlinx.coroutines.test.runTest
+import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
+import org.junit.Assert.assertNotNull
+import org.junit.Assert.assertNull
+import org.junit.Assert.assertTrue
+import org.junit.Before
+import org.junit.Test
+import java.time.ZoneId
+
+class EscalationEngineUnitTest {
+
+    private lateinit var clock: FakeTimeProvider
+    private lateinit var prefs: FakePreferencesRepository
+    private lateinit var history: FakeHistoryRepository
+    private lateinit var ringer: FakeRingerController
+    private lateinit var permissions: FakePermissionChecker
+    private lateinit var dialerDetector: FakeDialerDetector
+    private lateinit var scheduler: FakeScheduler
+    private lateinit var notifier: FakeNotifier
+    private lateinit var engine: EscalationEngine
+    private lateinit var testRunner: TestProtectionRunner
+
+    private val trustedDialer = "com.google.android.dialer"
+
+    @Before
+    fun setup() = runTest {
+        clock = FakeTimeProvider(1_700_000_000_000L)
+        prefs = FakePreferencesRepository()
+        history = FakeHistoryRepository()
+        ringer = FakeRingerController(initialMode = RingerModeState.SILENT)
+        permissions = FakePermissionChecker()
+        dialerDetector = FakeDialerDetector(setOf(trustedDialer))
+        scheduler = FakeScheduler()
+        notifier = FakeNotifier()
+
+        prefs.updateSettings {
+            it.copy(
+                selectedDialerPackage = trustedDialer,
+                selectedDialerLabel = "Phone",
+                setupCompleted = true
+            )
+        }
+        prefs.updateState {
+            it.copy(
+                monitoringEnabled = true,
+                protectionState = ProtectionState.Ready
+            )
+        }
+
+        engine = EscalationEngine(
+            settingsRepository = prefs,
+            appStateRepository = prefs,
+            historyRepository = history,
+            ringerController = ringer,
+            permissionStatusChecker = permissions,
+            dialerDetector = dialerDetector,
+            restorationScheduler = scheduler,
+            emergencyNotifier = notifier,
+            timeProvider = clock
+        )
+
+        testRunner = TestProtectionRunner(
+            ringerController = ringer,
+            escalationEngine = engine,
+            durationSeconds = 2,
+            tickDelayMillis = 1L
+        )
+    }
+
+    private fun missedCallSnapshot(
+        key: String,
+        pkg: String = trustedDialer,
+        postTime: Long = clock.nowMillis(),
+        category: String? = NotificationCallClassifier.CATEGORY_CALL,
+        isOngoing: Boolean = false,
+        hasFullScreenIntent: Boolean = false,
+        callType: Int? = null,
+        channelId: String? = "phone_missed_call",
+        title: String? = "Missed call",
+        text: String? = "Caller"
+    ) = CallNotificationSnapshot(
+        notificationKey = key,
+        packageName = pkg,
+        postTimeMillis = postTime,
+        category = category,
+        isOngoing = isOngoing,
+        isForegroundService = false,
+        isGroupSummary = false,
+        hasFullScreenIntent = hasFullScreenIntent,
+        callType = callType,
+        channelId = channelId,
+        title = title,
+        text = text
+    )
+
+    @Test
+    fun `1 two valid missed calls inside 15 minutes trigger escalation`() = runTest {
+        val r1 = engine.processNotification(missedCallSnapshot("k1"))
+        assertTrue(r1 is DetectionResult.ProgressUpdated)
+
+        clock.advanceMinutes(12)
+        val r2 = engine.processNotification(missedCallSnapshot("k2"))
+        assertTrue(r2 is DetectionResult.EmergencyStarted)
+        assertEquals(ProtectionState.EmergencyRinging, prefs.getState().protectionState)
+        assertEquals(RingerModeState.NORMAL, ringer.currentMode)
+    }
+
+    @Test
+    fun `2 single missed call does not trigger escalation`() = runTest {
+        val r1 = engine.processNotification(missedCallSnapshot("k1"))
+        assertEquals(DetectionResult.ProgressUpdated(1, 2, trustedDialer), r1)
+        assertEquals(ProtectionState.CallProgress, prefs.getState().protectionState)
+        assertEquals(RingerModeState.SILENT, ringer.currentMode)
+    }
+
+    @Test
+    fun `3 two calls more than 15 minutes apart do not trigger`() = runTest {
+        engine.processNotification(missedCallSnapshot("k1"))
+        clock.advanceMinutes(20)
+        val r2 = engine.processNotification(missedCallSnapshot("k2"))
+        assertEquals(DetectionResult.ProgressUpdated(1, 2, trustedDialer), r2)
+        assertEquals(1, prefs.getState().activeEvents.size)
+        assertEquals(RingerModeState.SILENT, ringer.currentMode)
+    }
+
+    @Test
+    fun `4 expired event is removed from active progress`() = runTest {
+        engine.processNotification(missedCallSnapshot("k1"))
+        assertEquals(1, prefs.getState().activeEvents.size)
+
+        clock.advanceMinutes(16)
+        engine.refreshPermissionAndDialerHealth()
+
+        assertEquals(0, prefs.getState().activeEvents.size)
+        assertEquals(ProtectionState.Ready, prefs.getState().protectionState)
+    }
+
+    @Test
+    fun `5 same notification key is counted only once`() = runTest {
+        val r1 = engine.processNotification(missedCallSnapshot("same-key"))
+        val r2 = engine.processNotification(missedCallSnapshot("same-key"))
+        assertTrue(r1 is DetectionResult.ProgressUpdated)
+        assertTrue(r2 is DetectionResult.DuplicateIgnored)
+        assertEquals(1, prefs.getState().activeEvents.size)
+    }
+
+    @Test
+    fun `6 simultaneous duplicate processing cannot increment twice`() = runTest {
+        val results = (1..8).map {
+            async { engine.processNotification(missedCallSnapshot("burst-key")) }
+        }.awaitAll()
+
+        val acceptedCount = results.count { it is DetectionResult.ProgressUpdated }
+        val dupCount = results.count { it is DetectionResult.DuplicateIgnored }
+        assertEquals(1, acceptedCount)
+        assertEquals(7, dupCount)
+        assertEquals(1, prefs.getState().activeEvents.size)
+    }
+
+    @Test
+    fun `7 ongoing call notification is rejected`() = runTest {
+        val res = engine.processNotification(
+            missedCallSnapshot("ongoing-1", isOngoing = true, callType = 2, title = "Ongoing call")
+        )
+        assertTrue(res is DetectionResult.Ignored)
+        assertEquals(0, prefs.getState().activeEvents.size)
+    }
+
+    @Test
+    fun `8 incoming call notification is rejected`() = runTest {
+        val res = engine.processNotification(
+            missedCallSnapshot("incoming-1", hasFullScreenIntent = true, callType = 1, title = "Incoming call")
+        )
+        assertTrue(res is DetectionResult.Ignored)
+        assertEquals(0, prefs.getState().activeEvents.size)
+    }
+
+    @Test
+    fun `9 non-call notification containing missed is rejected`() = runTest {
+        val res = engine.processNotification(
+            missedCallSnapshot(
+                key = "msg-1",
+                category = "msg",
+                channelId = "messages",
+                title = "You missed a message",
+                text = "Missed call text inside message"
+            )
+        )
+        assertTrue(res is DetectionResult.Ignored)
+        assertEquals(0, prefs.getState().activeEvents.size)
+    }
+
+    @Test
+    fun `10 untrusted package is rejected`() = runTest {
+        val res = engine.processNotification(
+            missedCallSnapshot("other-app-1", pkg = "com.whatsapp")
+        )
+        assertTrue(res is DetectionResult.Ignored)
+        assertEquals(0, prefs.getState().activeEvents.size)
+    }
+
+    @Test
+    fun `11 approved dialer missed-call notification is accepted`() = runTest {
+        val res = engine.processNotification(
+            missedCallSnapshot("german-1", channelId = null, title = "Verpasster Anruf", text = null)
+        )
+        assertEquals(DetectionResult.ProgressUpdated(1, 2, trustedDialer), res)
+    }
+
+    @Test
+    fun `12 emergency escalation is allowed in Silent mode`() = runTest {
+        ringer.currentMode = RingerModeState.SILENT
+        engine.processNotification(missedCallSnapshot("k1"))
+        clock.advanceMinutes(1)
+        val res = engine.processNotification(missedCallSnapshot("k2"))
+        assertTrue(res is DetectionResult.EmergencyStarted)
+        assertEquals(RingerModeState.NORMAL, ringer.currentMode)
+    }
+
+    @Test
+    fun `13 emergency escalation is allowed in Vibrate mode`() = runTest {
+        ringer.currentMode = RingerModeState.VIBRATE
+        engine.processNotification(missedCallSnapshot("k1"))
+        clock.advanceMinutes(1)
+        val res = engine.processNotification(missedCallSnapshot("k2"))
+        assertTrue(res is DetectionResult.EmergencyStarted)
+        assertEquals(RingerModeState.NORMAL, ringer.currentMode)
+    }
+
+    @Test
+    fun `14 emergency escalation does not change Normal mode`() = runTest {
+        ringer.currentMode = RingerModeState.NORMAL
+        engine.processNotification(missedCallSnapshot("k1"))
+        clock.advanceMinutes(1)
+        val res = engine.processNotification(missedCallSnapshot("k2"))
+        assertTrue(res is DetectionResult.ThresholdReachedAlreadyNormal)
+        assertEquals(ProtectionState.Ready, prefs.getState().protectionState)
+        assertTrue(history.entries.any { it.message.contains("already ringing") })
+    }
+
+    @Test
+    fun `15 missing DND access produces permission-required result`() = runTest {
+        permissions.dndAccessGranted = false
+        ringer.dndGranted = false
+        engine.processNotification(missedCallSnapshot("k1"))
+        clock.advanceMinutes(1)
+        val res = engine.processNotification(missedCallSnapshot("k2"))
+        assertTrue(res is DetectionResult.PermissionRequired)
+        assertEquals(ProtectionState.SetupRequired, prefs.getState().protectionState)
+    }
+
+    @Test
+    fun `16 successful mode change creates correct History records`() = runTest {
+        ringer.currentMode = RingerModeState.VIBRATE
+        engine.processNotification(missedCallSnapshot("k1"))
+        clock.advanceMinutes(1)
+        engine.processNotification(missedCallSnapshot("k2"))
+
+        assertTrue(history.entries.any {
+            it.category == HistoryCategory.RINGER_CHANGE && it.message == "Vibrate → Normal"
+        })
+        assertTrue(history.entries.any {
+            it.category == HistoryCategory.EMERGENCY_MODE && it.eventType == "EMERGENCY_MODE_STARTED"
+        })
+    }
+
+    @Test
+    fun `17 failed mode change creates error History record`() = runTest {
+        ringer.failNextChange = true
+        engine.processNotification(missedCallSnapshot("k1"))
+        clock.advanceMinutes(1)
+        val res = engine.processNotification(missedCallSnapshot("k2"))
+
+        assertTrue(res is DetectionResult.RingerControlFailed)
+        assertEquals(ProtectionState.Error, prefs.getState().protectionState)
+        assertTrue(history.entries.any { it.category == HistoryCategory.ERROR })
+    }
+
+    @Test
+    fun `18 previous Silent mode is restored after emergency mode`() = runTest {
+        ringer.currentMode = RingerModeState.SILENT
+        engine.processNotification(missedCallSnapshot("k1"))
+        clock.advanceMinutes(1)
+        engine.processNotification(missedCallSnapshot("k2"))
+        val sessionId = prefs.getState().emergencySession?.sessionId
+        assertNotNull(sessionId)
+
+        clock.advanceMinutes(10)
+        engine.onEmergencyTimerExpired(sessionId)
+
+        assertEquals(RingerModeState.SILENT, ringer.currentMode)
+        assertEquals(ProtectionState.Cooldown, prefs.getState().protectionState)
+        assertTrue(history.entries.any { it.message == "Normal → Silent" })
+    }
+
+    @Test
+    fun `19 previous Vibrate mode is restored after emergency mode`() = runTest {
+        ringer.currentMode = RingerModeState.VIBRATE
+        engine.processNotification(missedCallSnapshot("k1"))
+        clock.advanceMinutes(1)
+        engine.processNotification(missedCallSnapshot("k2"))
+        val sessionId = prefs.getState().emergencySession?.sessionId
+
+        clock.advanceMinutes(10)
+        engine.onEmergencyTimerExpired(sessionId)
+
+        assertEquals(RingerModeState.VIBRATE, ringer.currentMode)
+        assertTrue(history.entries.any { it.message == "Normal → Vibrate" })
+    }
+
+    @Test
+    fun `20 restoration is skipped after a manual ringer change`() = runTest {
+        ringer.currentMode = RingerModeState.VIBRATE
+        engine.processNotification(missedCallSnapshot("k1"))
+        clock.advanceMinutes(1)
+        engine.processNotification(missedCallSnapshot("k2"))
+        val sessionId = prefs.getState().emergencySession?.sessionId
+
+        // User manually changes phone to Silent while emergency is active
+        ringer.currentMode = RingerModeState.SILENT
+
+        clock.advanceMinutes(10)
+        engine.onEmergencyTimerExpired(sessionId)
+
+        // Must NOT overwrite user's choice back to Vibrate
+        assertEquals(RingerModeState.SILENT, ringer.currentMode)
+        assertEquals(ProtectionState.Cooldown, prefs.getState().protectionState)
+        assertTrue(history.entries.any {
+            it.message.contains("Automatic restoration skipped because the ringer mode was changed manually")
+        })
+    }
+
+    @Test
+    fun `21 cooldown blocks another automatic escalation`() = runTest {
+        engine.processNotification(missedCallSnapshot("k1"))
+        clock.advanceMinutes(1)
+        engine.processNotification(missedCallSnapshot("k2"))
+        val sessionId = prefs.getState().emergencySession?.sessionId
+        clock.advanceMinutes(10)
+        engine.onEmergencyTimerExpired(sessionId)
+        assertEquals(ProtectionState.Cooldown, prefs.getState().protectionState)
+
+        clock.advanceMinutes(5)
+        val blocked1 = engine.processNotification(missedCallSnapshot("k3"))
+        val blocked2 = engine.processNotification(missedCallSnapshot("k4"))
+        assertTrue(blocked1 is DetectionResult.BlockedByCooldown)
+        assertTrue(blocked2 is DetectionResult.BlockedByCooldown)
+        assertEquals(RingerModeState.SILENT, ringer.currentMode)
+    }
+
+    @Test
+    fun `22 monitoring resumes after cooldown`() = runTest {
+        engine.processNotification(missedCallSnapshot("k1"))
+        clock.advanceMinutes(1)
+        engine.processNotification(missedCallSnapshot("k2"))
+        val sessionId = prefs.getState().emergencySession?.sessionId
+        clock.advanceMinutes(10)
+        engine.onEmergencyTimerExpired(sessionId)
+
+        clock.advanceMinutes(31)
+        engine.onCooldownTimerExpired()
+        assertEquals(ProtectionState.Ready, prefs.getState().protectionState)
+
+        val next = engine.processNotification(missedCallSnapshot("k3"))
+        assertTrue(next is DetectionResult.ProgressUpdated)
+    }
+
+    @Test
+    fun `23 process recovery restores a valid emergency state`() = runTest {
+        val futureEnd = clock.nowMillis() + 5 * 60_000L
+        prefs.updateState {
+            it.copy(
+                protectionState = ProtectionState.EmergencyRinging,
+                emergencySession = EmergencySession(
+                    sessionId = "rec-1",
+                    previousRingerMode = RingerModeState.VIBRATE,
+                    startedAtMillis = clock.nowMillis() - 5 * 60_000L,
+                    plannedEndAtMillis = futureEnd,
+                    appChangedModeSuccessfully = true
+                )
+            )
+        }
+        ringer.currentMode = RingerModeState.NORMAL
+
+        engine.onStateRecovery("Process restart")
+
+        assertEquals(ProtectionState.EmergencyRinging, prefs.getState().protectionState)
+        assertEquals(futureEnd, scheduler.lastScheduledEmergencyEnd)
+        assertTrue(notifier.emergencyShown)
+    }
+
+    @Test
+    fun `24 expired emergency state is safely resolved after restart`() = runTest {
+        prefs.updateState {
+            it.copy(
+                protectionState = ProtectionState.EmergencyRinging,
+                emergencySession = EmergencySession(
+                    sessionId = "exp-1",
+                    previousRingerMode = RingerModeState.VIBRATE,
+                    startedAtMillis = clock.nowMillis() - 20 * 60_000L,
+                    plannedEndAtMillis = clock.nowMillis() - 10 * 60_000L,
+                    appChangedModeSuccessfully = true
+                )
+            )
+        }
+        ringer.currentMode = RingerModeState.NORMAL
+
+        engine.onStateRecovery("Reboot recovery")
+
+        assertEquals(RingerModeState.VIBRATE, ringer.currentMode)
+        assertEquals(ProtectionState.Cooldown, prefs.getState().protectionState)
+        assertNull(prefs.getState().emergencySession)
+    }
+
+    @Test
+    fun `25 history retention removes only expired entries`() = runTest {
+        val now = clock.nowMillis()
+        val ninetyOneDaysAgo = now - 91L * 86_400_000L
+        val tenDaysAgo = now - 10L * 86_400_000L
+
+        history.record(
+            HistoryEntry(
+                timestampMillis = ninetyOneDaysAgo,
+                category = HistoryCategory.CALL_DETECTION,
+                eventType = "OLD",
+                message = "Old entry",
+                result = "Accepted"
+            )
+        )
+        history.record(
+            HistoryEntry(
+                timestampMillis = tenDaysAgo,
+                category = HistoryCategory.CALL_DETECTION,
+                eventType = "RECENT",
+                message = "Recent entry",
+                result = "Accepted"
+            )
+        )
+
+        val pruned = history.pruneExpiredEntries(90, now).getOrThrow()
+        assertEquals(1, pruned)
+        assertTrue(history.entries.any { it.eventType == "RECENT" })
+        assertFalse(history.entries.any { it.eventType == "OLD" })
+    }
+
+    @Test
+    fun `26 active progress remains independent of History`() = runTest {
+        engine.processNotification(missedCallSnapshot("k1"))
+        assertEquals(1, prefs.getState().activeEvents.size)
+
+        history.clearAllAndLog(clock.nowMillis())
+        assertEquals(1, prefs.getState().activeEvents.size)
+        assertEquals(ProtectionState.CallProgress, prefs.getState().protectionState)
+    }
+
+    @Test
+    fun `27 reset progress does not delete History`() = runTest {
+        engine.processNotification(missedCallSnapshot("k1"))
+        val countBefore = history.entries.size
+        assertTrue(countBefore > 0)
+
+        engine.resetProgress()
+        assertEquals(0, prefs.getState().activeEvents.size)
+        assertEquals(ProtectionState.Ready, prefs.getState().protectionState)
+        assertTrue(history.entries.size > countBefore)
+        assertTrue(history.entries.any { it.eventType == "PROGRESS_RESET" })
+    }
+
+    @Test
+    fun `28 clearing History does not change protection settings`() = runTest {
+        engine.updateSettings(missedCallsRequired = 3, cooldownMinutes = 60)
+        history.clearAllAndLog(clock.nowMillis())
+
+        val settings = prefs.getSettings()
+        assertEquals(3, settings.missedCallsRequired)
+        assertEquals(60, settings.cooldownMinutes)
+        assertEquals(trustedDialer, settings.selectedDialerPackage)
+        assertTrue(prefs.getState().monitoringEnabled)
+    }
+
+    @Test
+    fun `29 test protection does not alter missed-call progress`() = runTest {
+        engine.processNotification(missedCallSnapshot("k1"))
+        assertEquals(1, prefs.getState().activeEvents.size)
+
+        val result = testRunner.runTest()
+        assertTrue(result is TestProtectionUiState.Passed)
+        assertEquals(1, prefs.getState().activeEvents.size)
+        assertEquals(ProtectionState.CallProgress, prefs.getState().protectionState)
+        assertNull(prefs.getState().cooldownEndAtMillis)
+    }
+
+    @Test
+    fun `30 test protection safely restores the original mode`() = runTest {
+        ringer.currentMode = RingerModeState.VIBRATE
+        val result = testRunner.runTest()
+        assertTrue(result is TestProtectionUiState.Passed)
+        assertEquals(RingerModeState.VIBRATE, ringer.currentMode)
+        assertTrue(history.entries.any { it.eventType == "TEST_PASSED" })
+    }
+
+    @Test
+    fun `31 missed call with null or missed_call category from trusted dialer triggers escalation`() = runTest {
+        ringer.currentMode = RingerModeState.SILENT
+        val r1 = engine.processNotification(
+            missedCallSnapshot(
+                key = "gphone-1",
+                category = null,
+                channelId = "phone_missed_call",
+                title = "+49 8442 9599275",
+                text = "Missed call • On silent mode"
+            )
+        )
+        assertTrue(r1 is DetectionResult.ProgressUpdated)
+
+        clock.advanceMinutes(1)
+        val r2 = engine.processNotification(
+            missedCallSnapshot(
+                key = "gphone-2",
+                category = NotificationCallClassifier.CATEGORY_MISSED_CALL,
+                channelId = "phone_missed_call",
+                title = "+49 8442 9599275",
+                text = "Missed call • On silent mode"
+            )
+        )
+        assertTrue(r2 is DetectionResult.EmergencyStarted)
+        assertEquals(RingerModeState.NORMAL, ringer.currentMode)
+    }
+
+    @Test
+    fun `32 repeated missed call updating same notification key at later timestamp counts`() = runTest {
+        ringer.currentMode = RingerModeState.SILENT
+        val r1 = engine.processNotification(
+            missedCallSnapshot(key = "shared-key", postTime = clock.nowMillis())
+        )
+        assertTrue(r1 is DetectionResult.ProgressUpdated)
+
+        clock.advanceMinutes(1)
+        val r2 = engine.processNotification(
+            missedCallSnapshot(key = "shared-key", postTime = clock.nowMillis(), title = "2 missed calls")
+        )
+        assertTrue(r2 is DetectionResult.EmergencyStarted)
+        assertEquals(RingerModeState.NORMAL, ringer.currentMode)
+    }
+
+    @Test
+    fun `33 telecom framework package auto-corrects to real dialer and escalates`() = runTest {
+        ringer.currentMode = RingerModeState.SILENT
+        prefs.updateSettings {
+            it.copy(
+                selectedDialerPackage = "com.android.server.telecom",
+                selectedDialerLabel = "Phone calls"
+            )
+        }
+
+        val r1 = engine.processNotification(
+            missedCallSnapshot(key = "real-1", pkg = trustedDialer, category = null)
+        )
+        assertTrue(r1 is DetectionResult.ProgressUpdated)
+        assertEquals(trustedDialer, prefs.getSettings().selectedDialerPackage)
+
+        clock.advanceMinutes(1)
+        val r2 = engine.processNotification(
+            missedCallSnapshot(key = "real-2", pkg = trustedDialer, category = null)
+        )
+        assertTrue(r2 is DetectionResult.EmergencyStarted)
+        assertEquals(RingerModeState.NORMAL, ringer.currentMode)
+    }
+
+    @Test
+    fun `34 whatsapp missed voice and video calls trigger escalation when added alongside phone`() = runTest {
+        ringer.currentMode = RingerModeState.SILENT
+        val whatsappPkg = "com.whatsapp"
+        dialerDetector = FakeDialerDetector(setOf(trustedDialer, whatsappPkg))
+        engine = EscalationEngine(
+            settingsRepository = prefs,
+            appStateRepository = prefs,
+            historyRepository = history,
+            ringerController = ringer,
+            permissionStatusChecker = permissions,
+            dialerDetector = dialerDetector,
+            restorationScheduler = scheduler,
+            emergencyNotifier = notifier,
+            timeProvider = clock
+        )
+
+        engine.toggleDialerSource(whatsappPkg, "WhatsApp", fromSetup = true)
+        assertEquals(setOf(trustedDialer, whatsappPkg), prefs.getSettings().trustedPackages)
+
+        // Regular WhatsApp chat message must never be counted
+        val chatResult = engine.processNotification(
+            missedCallSnapshot(
+                key = "wa-chat-1",
+                pkg = whatsappPkg,
+                category = "msg",
+                channelId = "individual_chat_defaults",
+                title = "Alex",
+                text = "Missed voice call?"
+            )
+        )
+        assertTrue(chatResult is DetectionResult.Ignored)
+        assertEquals(0, prefs.getState().activeEvents.size)
+
+        // Real WhatsApp missed voice call + regular Phone missed call combine across trusted sources
+        val waCall1 = engine.processNotification(
+            missedCallSnapshot(
+                key = "wa-call-1",
+                pkg = whatsappPkg,
+                category = NotificationCallClassifier.CATEGORY_CALL,
+                channelId = "voip_notification_1",
+                title = "Alex",
+                text = "Missed voice call"
+            )
+        )
+        assertTrue(waCall1 is DetectionResult.ProgressUpdated)
+
+        clock.advanceMinutes(1)
+        val waCall2 = engine.processNotification(
+            missedCallSnapshot(
+                key = "wa-call-2",
+                pkg = whatsappPkg,
+                category = null,
+                channelId = "voip_notification_1",
+                title = "Alex",
+                text = "Verpasster Videoanruf"
+            )
+        )
+        assertTrue(waCall2 is DetectionResult.EmergencyStarted)
+        assertEquals(RingerModeState.NORMAL, ringer.currentMode)
+    }
+
+    @Test
+    fun `35 toggling off primary phone promotes whatsapp cleanly`() = runTest {
+        engine.toggleDialerSource("com.whatsapp", "WhatsApp", fromSetup = false)
+        assertEquals(setOf(trustedDialer, "com.whatsapp"), prefs.getSettings().trustedPackages)
+
+        engine.toggleDialerSource(trustedDialer, "Phone", fromSetup = false)
+        assertEquals(setOf("com.whatsapp"), prefs.getSettings().trustedPackages)
+        assertEquals("com.whatsapp", prefs.getSettings().selectedDialerPackage)
+        assertEquals("WhatsApp", prefs.getSettings().selectedDialerLabel)
+    }
+
+    @Test
+    fun `36 cooldown set to 0 skips cooldown directly to Ready and allows immediate re-trigger`() = runTest {
+        engine.updateSettings(cooldownMinutes = 0)
+        ringer.currentMode = RingerModeState.SILENT
+
+        engine.processNotification(missedCallSnapshot("c0-1"))
+        clock.advanceMinutes(1)
+        val started = engine.processNotification(missedCallSnapshot("c0-2"))
+        assertTrue(started is DetectionResult.EmergencyStarted)
+        assertEquals(RingerModeState.NORMAL, ringer.currentMode)
+
+        clock.advanceMinutes(11)
+        engine.onEmergencyTimerExpired(prefs.getState().emergencySession!!.sessionId)
+
+        val postRestoreState = prefs.getState()
+        assertEquals(ProtectionState.Ready, postRestoreState.protectionState)
+        assertNull(postRestoreState.cooldownEndAtMillis)
+        assertNull(scheduler.lastScheduledCooldownEnd)
+        assertEquals(RingerModeState.SILENT, ringer.currentMode)
+        assertTrue(history.entries.any { it.eventType == "COOLDOWN_SKIPPED_DISABLED" })
+
+        clock.advanceMinutes(1)
+        val nextCall = engine.processNotification(missedCallSnapshot("c0-3"))
+        assertTrue(nextCall is DetectionResult.ProgressUpdated)
+        assertEquals(ProtectionState.CallProgress, prefs.getState().protectionState)
+    }
+
+    @Test
+    fun `37 disabling cooldown in Settings during active cooldown immediately returns to Ready`() = runTest {
+        ringer.currentMode = RingerModeState.SILENT
+        engine.processNotification(missedCallSnapshot("c-off-1"))
+        clock.advanceMinutes(1)
+        engine.processNotification(missedCallSnapshot("c-off-2"))
+
+        clock.advanceMinutes(11)
+        engine.onEmergencyTimerExpired(prefs.getState().emergencySession!!.sessionId)
+        assertEquals(ProtectionState.Cooldown, prefs.getState().protectionState)
+
+        engine.updateSettings(cooldownMinutes = 0)
+        val stateAfter = prefs.getState()
+        assertEquals(ProtectionState.Ready, stateAfter.protectionState)
+        assertNull(stateAfter.cooldownEndAtMillis)
+        assertNull(scheduler.lastScheduledCooldownEnd)
+    }
+
+    @Test
+    fun `38 multilingual missed-call notifications across scripts are detected accurately`() = runTest {
+        val phrases = listOf(
+            "मिस कॉल", // Hindi
+            "छुटेको कल", // Nepali
+            "مكالمة فائتة", // Arabic
+            "不在着信", // Japanese
+            "Cevapsız arama", // Turkish
+            "Nieodebrane połączenie", // Polish
+            "Пропущенный вызов", // Russian
+            "Missed voice call" // English VoIP
+        )
+        phrases.forEachIndexed { idx, label ->
+            ringer.currentMode = RingerModeState.SILENT
+            engine.resetProgress()
+            val r1 = engine.processNotification(
+                missedCallSnapshot(
+                    key = "lang-$idx-1",
+                    category = null,
+                    channelId = null,
+                    title = "Caller",
+                    text = label
+                )
+            )
+            assertTrue("Expected first call accepted for '$label'", r1 is DetectionResult.ProgressUpdated)
+
+            clock.advanceMinutes(1)
+            val r2 = engine.processNotification(
+                missedCallSnapshot(
+                    key = "lang-$idx-2",
+                    category = null,
+                    channelId = null,
+                    title = label,
+                    text = null
+                )
+            )
+            assertTrue("Expected emergency triggered for '$label'", r2 is DetectionResult.EmergencyStarted)
+            engine.endEmergencyModeManually()
+            engine.endCooldownEarly()
+            clock.advanceMinutes(1)
+        }
+    }
+
+    @Test
+    fun `39 appLanguageTag setting can be updated and cleared back to system default`() = runTest {
+        engine.updateSettings(appLanguageTag = "de", updateAppLanguage = true)
+        assertEquals("de", prefs.getSettings().appLanguageTag)
+
+        engine.updateSettings(appLanguageTag = null, updateAppLanguage = true)
+        assertNull(prefs.getSettings().appLanguageTag)
+    }
+
+    private class FakeTimeProvider(private var current: Long) : TimeProvider {
+        override fun nowMillis(): Long = current
+        fun advanceMinutes(minutes: Int) {
+            current += minutes * 60_000L
+        }
+    }
+
+    private class FakePreferencesRepository : SettingsRepository, AppStateRepository {
+        private val settings = MutableStateFlow(AppSettings())
+        private val state = MutableStateFlow(PersistedAppState())
+
+        override val settingsFlow: Flow<AppSettings> = settings
+        override val stateFlow: Flow<PersistedAppState> = state
+
+        override suspend fun getSettings(): AppSettings = settings.value
+        override suspend fun updateSettings(transform: (AppSettings) -> AppSettings): Result<AppSettings> {
+            settings.update(transform)
+            return Result.success(settings.value)
+        }
+
+        override suspend fun getState(): PersistedAppState = state.value
+        override suspend fun updateState(transform: (PersistedAppState) -> PersistedAppState): Result<PersistedAppState> {
+            state.update(transform)
+            return Result.success(state.value)
+        }
+    }
+
+    private class FakeHistoryRepository : HistoryRepository {
+        val entries = mutableListOf<HistoryEntry>()
+        private val flow = MutableStateFlow<List<HistoryEntry>>(emptyList())
+        private var seq = 1L
+
+        override val entriesFlow: Flow<List<HistoryEntry>> = flow
+
+        override suspend fun record(entry: HistoryEntry): Result<Long> {
+            val id = seq++
+            entries.add(0, entry.copy(id = id))
+            flow.value = entries.toList()
+            return Result.success(id)
+        }
+
+        override suspend fun getAllOnce(): Result<List<HistoryEntry>> = Result.success(entries.toList())
+
+        override suspend fun clearAllAndLog(nowMillis: Long): Result<Unit> {
+            entries.clear()
+            record(
+                HistoryEntry(
+                    timestampMillis = nowMillis,
+                    category = HistoryCategory.USER_ACTION,
+                    eventType = "HISTORY_CLEARED",
+                    message = "History cleared by user",
+                    result = "Cleared"
+                )
+            )
+            return Result.success(Unit)
+        }
+
+        override suspend fun pruneExpiredEntries(retentionDays: Int?, nowMillis: Long): Result<Int> {
+            if (retentionDays == null) return Result.success(0)
+            val cutoff = nowMillis - retentionDays * 86_400_000L
+            val before = entries.size
+            entries.removeAll { it.timestampMillis < cutoff }
+            val removed = before - entries.size
+            if (removed > 0) {
+                record(
+                    HistoryEntry(
+                        timestampMillis = nowMillis,
+                        category = HistoryCategory.RECOVERY,
+                        eventType = "RETENTION_CLEANUP",
+                        message = "Removed $removed History entries older than $retentionDays days.",
+                        result = "Cleaned"
+                    )
+                )
+            }
+            flow.value = entries.toList()
+            return Result.success(removed)
+        }
+
+        override fun formatAsCsv(entries: List<HistoryEntry>, zoneId: ZoneId): String = ""
+        override fun formatAsJson(entries: List<HistoryEntry>, zoneId: ZoneId): String = "[]"
+    }
+
+    private class FakeRingerController(initialMode: RingerModeState) : RingerController {
+        var currentMode: RingerModeState = initialMode
+        var dndGranted: Boolean = true
+        var failNextChange: Boolean = false
+
+        override fun getCurrentRingerMode(): RingerModeState = currentMode
+        override fun hasDndPolicyAccess(): Boolean = dndGranted
+        override fun setRingerModeNormal(): RingerOperationResult {
+            if (!dndGranted) return RingerOperationResult.PermissionDenied("DND denied")
+            if (failNextChange) return RingerOperationResult.Failed("OEM refused")
+            val prev = currentMode
+            currentMode = RingerModeState.NORMAL
+            return RingerOperationResult.Success(prev, RingerModeState.NORMAL)
+        }
+
+        override fun restoreRingerMode(targetMode: RingerModeState): RingerOperationResult {
+            if (!dndGranted) return RingerOperationResult.PermissionDenied("DND denied")
+            if (failNextChange) return RingerOperationResult.Failed("OEM refused")
+            val prev = currentMode
+            currentMode = targetMode
+            return RingerOperationResult.Success(prev, targetMode)
+        }
+    }
+
+    private class FakePermissionChecker : PermissionStatusChecker {
+        var notificationAccessGranted = true
+        var dndAccessGranted = true
+        override fun checkHealth(
+            selectedDialerPackage: String?,
+            listenerConnected: Boolean,
+            additionalTrustedPackages: Set<String>
+        ) = PermissionHealth(
+            notificationAccessGranted = notificationAccessGranted,
+            dndAccessGranted = dndAccessGranted,
+            postNotificationsGranted = true,
+            selectedDialerInstalled = !selectedDialerPackage.isNullOrBlank() || additionalTrustedPackages.isNotEmpty(),
+            selectedDialerPackage = selectedDialerPackage ?: additionalTrustedPackages.firstOrNull(),
+            listenerConnected = listenerConnected
+        )
+    }
+
+    private class FakeDialerDetector(private val installed: Set<String>) : DialerDetector {
+        override fun findCandidateDialers(observedPackages: Set<String>) =
+            installed.map { DialerCandidate(it, "Phone", isSuggestedDefault = true) }
+
+        override fun isPackageAvailable(packageName: String?) = packageName in installed
+        override fun loadAppIcon(packageName: String) = null
+        override fun getAppLabel(packageName: String) = "Phone"
+    }
+
+    private class FakeScheduler : RestorationScheduler {
+        var lastScheduledEmergencyEnd: Long? = null
+        var lastScheduledCooldownEnd: Long? = null
+        override fun scheduleEmergencyEnd(sessionId: String, triggerAtMillis: Long) {
+            lastScheduledEmergencyEnd = triggerAtMillis
+        }
+
+        override fun cancelEmergencyEnd() {
+            lastScheduledEmergencyEnd = null
+        }
+
+        override fun scheduleCooldownEnd(triggerAtMillis: Long) {
+            lastScheduledCooldownEnd = triggerAtMillis
+        }
+
+        override fun cancelCooldownEnd() {
+            lastScheduledCooldownEnd = null
+        }
+
+        override fun schedulePeriodicHistoryCleanup() = Unit
+    }
+
+    private class FakeNotifier : EmergencyNotifier {
+        var emergencyShown = false
+        override fun ensureChannels() = Unit
+        override fun showEmergencyActiveNotification(session: EmergencySession, missedCallCount: Int) {
+            emergencyShown = true
+        }
+
+        override fun dismissEmergencyNotification() {
+            emergencyShown = false
+        }
+
+        override fun showPermissionAttentionNotification() = Unit
+        override fun dismissPermissionAttentionNotification() = Unit
+    }
+}

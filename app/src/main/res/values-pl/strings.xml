@@ -1,0 +1,282 @@
+<resources>
+    <string name="app_name">Urgent Call</string>
+    <string name="app_tagline">Nie przegap pilnego powtarzanego połączenia.</string>
+    <string name="notification_listener_label">Detektor pilnych połączeń</string>
+
+    <!-- Navigation & Top Bar -->
+    <string name="cd_history_action">Otwórz historię aktywności</string>
+    <string name="cd_settings_action">Otwórz ustawienia</string>
+    <string name="cd_back_action">Wróć</string>
+    <string name="cd_setup_action">Otwórz konfigurację</string>
+    <string name="cd_status_icon">Ikona stanu ochrony</string>
+    <string name="cd_expand_details">Przełącz szczegóły diagnostyczne</string>
+    <string name="cd_clear_search">Wyczyść wyszukiwanie</string>
+
+    <!-- Main Statuses -->
+    <string name="status_ready">Gotowy</string>
+    <string name="status_protection_off">Ochrona wyłączona</string>
+    <string name="status_setup_required">Wymagana konfiguracja</string>
+    <string name="status_calls_detected">Wykryto %1$d z %2$d połączeń</string>
+    <string name="status_emergency_starting">Uruchamianie dzwonka alarmowego</string>
+    <string name="status_emergency_ringing">Dzwonek alarmowy</string>
+    <string name="status_restoring">Przywracanie poprzedniego trybu</string>
+    <string name="status_cooldown">Przerwa</string>
+    <string name="status_error">Błąd wymaga uwagi</string>
+
+    <!-- Main Screen Labels -->
+    <string name="protection_switch_label">Ochrona</string>
+    <string name="protection_switch_active">Monitorowanie nieodebranych połączeń</string>
+    <string name="protection_switch_paused">Monitorowanie wstrzymane</string>
+    <string name="configured_rule_label">Aktywna reguła</string>
+    <string name="configured_rule_format">%1$d nieodebranych połączeń w ciągu %2$d minut</string>
+    <string name="resulting_action_until_manual">Dzwonek włącza się do ręcznego zakończenia</string>
+    <string name="resulting_action_timed">Dzwonek włącza się na maksymalnie %1$d minut</string>
+    <string name="finish_setup_button">Dokończ konfigurację</string>
+
+    <!-- Progress Card -->
+    <string name="progress_card_title">Okno nieodebranych połączeń</string>
+    <string name="progress_waiting">Oczekiwanie na powtarzane nieodebrane połączenia</string>
+    <string name="progress_count_format">%1$d z %2$d nieodebranych połączeń</string>
+    <string name="progress_last_event_time">Ostatnie zaakceptowane zdarzenie: %1$s</string>
+    <string name="progress_expires_at">Okno wygasa: %1$s</string>
+    <string name="progress_current_mode">Obecny tryb telefonu: %1$s</string>
+    <string name="progress_normal_mode_hint">Telefon jest w trybie Normalnym. Przełącz na Cichy lub Wibracje, aby uzbroić wykrywanie pilnych połączeń.</string>
+    <string name="progress_trusted_source">Zaufane źródło połączeń: %1$s</string>
+    <string name="progress_trusted_sources">Zaufane źródła połączeń: %1$s</string>
+    <string name="progress_no_source">Nie wybrano</string>
+    <string name="reset_progress_button">Resetuj postęp</string>
+
+    <!-- Emergency Card -->
+    <string name="emergency_card_title">Aktywny dzwonek alarmowy</string>
+    <string name="emergency_countdown_format">Zakończy się automatycznie za %1$s</string>
+    <string name="emergency_until_manual_note">Pozostaje aktywny do ręcznego zakończenia</string>
+    <string name="emergency_previous_mode">Poprzedni tryb: %1$s</string>
+    <string name="emergency_current_mode">Obecny tryb: %1$s</string>
+    <string name="end_emergency_button">Zakończ tryb alarmowy</string>
+
+    <!-- Cooldown Card -->
+    <string name="cooldown_card_title">Aktywna przerwa</string>
+    <string name="cooldown_remaining_format">Pozostały czas: %1$s</string>
+    <string name="cooldown_resumes_at">Wznowienie automatyczne o %1$s</string>
+    <string name="cooldown_explanation">Automatyczny dzwonek jest tymczasowo wstrzymany po przywróceniu cichego trybu, aby powtarzane połączenia nie wyzwoliły go od razu ponownie.</string>
+    <string name="end_cooldown_early_button">Zakończ przerwę wcześniej</string>
+    <string name="end_cooldown_dialog_title">Zakończyć przerwę wcześniej?</string>
+    <string name="end_cooldown_dialog_body">Wcześniejsze zakończenie przerwy natychmiast wznawia automatyczne dzwonienie przy powtarzanych nieodebranych połączeniach. Kontynuować?</string>
+    <string name="dialog_confirm">Potwierdź</string>
+    <string name="dialog_cancel">Anuluj</string>
+
+    <!-- Warnings -->
+    <string name="warning_notification_access_title">Brak dostępu do powiadomień</string>
+    <string name="warning_notification_access_body">Urgent Call nie może wykrywać nieodebranych połączeń, dopóki dostęp do powiadomień nie zostanie włączony.</string>
+    <string name="warning_restricted_toggle_prompt">Przełącznik jest szary lub zablokowany? (Android 13+)</string>
+    <string name="warning_restricted_title">Odblokuj ograniczone ustawienia (dla pobranych APK)</string>
+    <string name="warning_restricted_steps">1. Stuknij Otwórz informacje o aplikacji poniżej.\n2. Stuknij menu ⋮ (prawy górny róg) i wybierz Zezwalaj na ograniczone ustawienia.\n3. Wróć tutaj i stuknij Napraw, aby włączyć dostęp do powiadomień.</string>
+    <string name="open_app_info_button">Otwórz informacje o aplikacji</string>
+    <string name="warning_dnd_access_title">Brak dostępu DND / dzwonka</string>
+    <string name="warning_dnd_access_body">Urgent Call potrzebuje dostępu Nie przeszkadzać, aby przełączyć tryb Cichy lub Wibracje na Normalny.</string>
+    <string name="warning_call_source_missing_title">Brak zaufanego źródła połączeń</string>
+    <string name="warning_call_source_missing_body">Wybierz aplikację telefonu, aby niezwiązane powiadomienia nigdy nie były liczone.</string>
+    <string name="warning_call_source_unavailable_title">Źródło połączeń wymaga uwagi</string>
+    <string name="warning_call_source_unavailable_body">Wybrana aplikacja telefonu (%1$s) została usunięta lub wyłączona. Wybierz nowe źródło połączeń.</string>
+    <string name="warning_test_failed_title">Test ochrony wymaga uwagi</string>
+    <string name="warning_ringer_failed_title">Błąd sterowania dzwonkiem</string>
+    <string name="fix_button">Napraw</string>
+    <string name="select_source_button">Wybierz źródło</string>
+    <string name="retry_test_button">Uruchom test</string>
+    <string name="dismiss_button">Odrzuć</string>
+
+    <!-- Ringer Mode Labels -->
+    <string name="ringer_mode_silent">Cichy</string>
+    <string name="ringer_mode_vibrate">Wibracje</string>
+    <string name="ringer_mode_normal">Normalny</string>
+    <string name="ringer_mode_unknown">Nieznany</string>
+
+    <!-- Setup Flow -->
+    <string name="quick_setup_card_title">Szybka konfiguracja z przewodnikiem</string>
+    <string name="quick_setup_card_progress">%1$d z 3 podstawowych elementów gotowe</string>
+    <string name="quick_setup_item_notifications">Dostęp do powiadomień</string>
+    <string name="quick_setup_item_dnd">Dostęp DND / dzwonka</string>
+    <string name="quick_setup_item_dialer">Zaufane źródło połączeń</string>
+    <string name="setup_title">Konfiguracja Urgent Call</string>
+    <string name="setup_step_indicator">Krok %1$d z %2$d</string>
+    <string name="setup_nav_step1">1. Alerty</string>
+    <string name="setup_nav_step2">2. Dzwonek</string>
+    <string name="setup_nav_step3">3. Telefon</string>
+    <string name="setup_nav_step4">4. Test</string>
+    <string name="setup_nav_step5">5. Koniec</string>
+    <string name="setup_step1_title">Zezwól na wykrywanie połączeń</string>
+    <string name="setup_step1_body">Urgent Call potrzebuje dostępu do powiadomień, aby rozpoznawać nieodebrane połączenia z aplikacji telefonu. Treść powiadomień pozostaje na tym urządzeniu.</string>
+    <string name="setup_step1_button">Otwórz dostęp do powiadomień</string>
+    <string name="setup_step1_granted_note">Dostęp do powiadomień jest włączony. Stuknij Kontynuuj, aby przejść dalej.</string>
+    <string name="setup_step2_title">Zezwól na dzwonek alarmowy</string>
+    <string name="setup_step2_body">Ten dostęp pozwala Urgent Call tymczasowo zmienić tryb Cichy lub Wibracje na Normalny po powtarzanych nieodebranych połączeniach.</string>
+    <string name="setup_step2_button">Otwórz dostęp DND</string>
+    <string name="setup_step2_granted_note">Dostęp Nie przeszkadzać jest włączony. Urgent Call może teraz włączać dzwonek w razie potrzeby.</string>
+    <string name="setup_step3_title">Wybierz źródła połączeń</string>
+    <string name="setup_step3_body">Wybierz aplikację telefonu, WhatsApp lub obie. Liczone będą tylko nieodebrane połączenia z wybranych źródeł.</string>
+    <string name="setup_step3_suggested_badge">Sugerowane</string>
+    <string name="setup_step3_observed_badge">Wykryta aplikacja połączeń</string>
+    <string name="setup_step3_voip_badge">Połączenia głosowe i wideo</string>
+    <string name="setup_step3_quick_pick">Użyj sugerowanego: %1$s</string>
+    <string name="setup_step3_also_add_whatsapp">Dodaj także %1$s</string>
+    <string name="setup_step3_selected_banner">Wybrane źródła połączeń: %1$s</string>
+    <string name="setup_step3_no_dialers">Nie wykryto automatycznie aplikacji telefonu ani połączeń. Odśwież po zainstalowaniu aplikacji telefonu lub WhatsApp.</string>
+    <string name="setup_step3_refresh">Odśwież aplikacje</string>
+    <string name="setup_step4_title">Testuj ochronę</string>
+    <string name="setup_step4_body">Uruchom bezpieczny 10-sekundowy test, aby sprawdzić, czy Urgent Call może przełączyć dzwonek na Normalny i czysto go przywrócić.</string>
+    <string name="setup_step4_dnd_required_note">Nadal brakuje dostępu DND. Najpierw włącz dostęp DND, aby test mógł przełączyć dzwonek.</string>
+    <string name="setup_step4_passed_note">Test ochrony zakończony sukcesem! Urządzenie obsługuje automatyczne dzwonienie i przywracanie.</string>
+    <string name="setup_step4_skip">Pomiń test na razie</string>
+    <string name="setup_step5_title">Włącz ochronę</string>
+    <string name="setup_step5_summary_timed">Po %1$d nieodebranych połączeniach w ciągu %2$d minut dzwonek zostanie włączony na maksymalnie %3$d minut.</string>
+    <string name="setup_step5_summary_manual">Po %1$d nieodebranych połączeniach w ciągu %2$d minut dzwonek pozostanie włączony do ręcznego zakończenia.</string>
+    <string name="setup_step5_checklist_title">Lista gotowości</string>
+    <string name="setup_step5_all_ready">Wszystkie wymagane uprawnienia i źródło połączeń są gotowe.</string>
+    <string name="setup_step5_tap_to_fix">Napraw teraz</string>
+    <string name="setup_step5_notification_note">Powiadomienia stanu (opcjonalne) pozwalają Urgent Call pokazywać alert oraz przycisk Zakończ tryb alarmowy podczas dzwonienia.</string>
+    <string name="setup_step5_allow_notifications">Zezwól na powiadomienia stanu</string>
+    <string name="setup_step5_notifications_granted">Powiadomienia stanu dozwolone</string>
+    <string name="setup_step5_notifications_denied">Powiadomienia stanu wyłączone (wykrywanie połączeń nadal działa)</string>
+    <string name="setup_step5_enable_button">Włącz ochronę</string>
+    <string name="setup_granted_badge">Przyznano</string>
+    <string name="setup_missing_badge">Wymagane</string>
+    <string name="setup_next_button">Kontynuuj</string>
+    <string name="setup_back_button">Wstecz</string>
+
+    <!-- Settings Screen -->
+    <string name="settings_title">Ustawienia</string>
+    <string name="settings_section_rule">Reguła alarmowa</string>
+    <string name="settings_missed_calls_title">Wymagane nieodebrane połączenia</string>
+    <string name="settings_missed_calls_value">%1$d połączeń</string>
+    <string name="settings_window_title">Okno wykrywania</string>
+    <string name="settings_minutes_value">%1$d minut</string>
+    <string name="settings_duration_title">Czas dzwonka alarmowego</string>
+    <string name="settings_duration_manual">Do ręcznego zakończenia</string>
+    <string name="settings_cooldown_title">Czas przerwy</string>
+    <string name="settings_cooldown_off">Wyłączona (brak przerwy)</string>
+    <string name="settings_restore_title">Przywróć poprzedni tryb</string>
+    <string name="settings_restore_subtitle">Bezpiecznie wróć do trybu Cichy lub Wibracje po dzwonku alarmowym, chyba że zmienisz go ręcznie</string>
+    <string name="settings_section_source_and_test">Źródło połączeń i weryfikacja</string>
+    <string name="settings_call_source_title">Źródła połączeń</string>
+    <string name="settings_call_source_none">Nie wybrano zaufanego źródła połączeń</string>
+    <string name="settings_test_protection_title">Testuj ochronę</string>
+    <string name="settings_test_protection_subtitle">Zweryfikuj dostęp DND, tryb Normalny i bezpieczne przywracanie</string>
+    <string name="settings_section_history">Historia i przechowywanie</string>
+    <string name="settings_retention_title">Przechowywanie historii</string>
+    <string name="settings_retention_days">%1$d dni</string>
+    <string name="settings_retention_year">1 rok</string>
+    <string name="settings_retention_forever">Na zawsze</string>
+    <string name="settings_section_privacy">Prywatność</string>
+    <string name="privacy_statement">Całe wykrywanie połączeń i historia aktywności pozostają na tym urządzeniu. Urgent Call nie przesyła danych o powiadomieniach ani połączeniach.</string>
+    <string name="privacy_details">Urgent Call nie wymaga dostępu do internetu, kontaktów, rejestru połączeń, stanu telefonu ani lokalizacji. Numery telefonów, nazwy dzwoniących i treść powiadomień nigdy nie są zapisywane.</string>
+    <string name="settings_rerun_setup">Otwórz ponownie konfigurację</string>
+    <string name="settings_section_language">Język</string>
+    <string name="settings_language_title">Język aplikacji</string>
+    <string name="settings_language_system">Zgodnie z językiem systemu</string>
+    <string name="settings_version_format">Wersja %1$s (kompilacja %2$d)</string>
+
+    <!-- Test Protection Screen -->
+    <string name="test_title">Testuj ochronę</string>
+    <string name="test_explanation_title">Bezpieczny 10-sekundowy test dzwonka</string>
+    <string name="test_explanation_body">Ten test sprawdza dostęp Nie przeszkadzać, przełącza telefon w tryb Normalny na 10 sekund, weryfikuje zmianę i bezpiecznie przywraca poprzedni tryb. Nie zmienia postępu nieodebranych połączeń ani nie uruchamia przerwy. Jeśli zmienisz tryb ręcznie w trakcie testu, przywracanie go nie nadpisze.</string>
+    <string name="test_start_button">Rozpocznij 10-sekundowy test</string>
+    <string name="test_cancel_button">Anuluj test</string>
+    <string name="test_running_title">Test w toku</string>
+    <string name="test_countdown_format">Przywracanie za %1$d sekund…</string>
+    <string name="test_original_mode_format">Zapisany pierwotny tryb: %1$s</string>
+    <string name="test_passed_title">Test zakończony sukcesem</string>
+    <string name="test_passed_body">Urgent Call pomyślnie włączył tryb Normalny i zweryfikował bezpieczne przywracanie.</string>
+    <string name="test_failed_title">Test nie powiódł się</string>
+    <string name="test_confirm_title">Uruchomić 10-sekundowy test dzwonka?</string>
+    <string name="test_confirm_body">Dzwonek telefonu tymczasowo przełączy się w tryb Normalny na 10 sekund, a następnie wróci do poprzedniego trybu.</string>
+    <string name="test_confirm_action">Uruchom test</string>
+
+    <!-- History Screen -->
+    <string name="history_title">Historia aktywności</string>
+    <string name="history_search_hint">Szukaj wiadomości, pakietów, powodów…</string>
+    <string name="history_empty_title">Brak zapisanej aktywności</string>
+    <string name="history_empty_subtitle">Zdarzenia, zmiany stanów, zignorowane powiadomienia i zmiany ustawień będą pojawiać się tutaj lokalnie.</string>
+    <string name="history_filter_all">Wszystkie</string>
+    <string name="history_filter_calls">Połączenia</string>
+    <string name="history_filter_emergency">Alarm</string>
+    <string name="history_filter_permissions">Uprawnienia</string>
+    <string name="history_filter_ignored">Zignorowane</string>
+    <string name="history_filter_errors">Błędy</string>
+    <string name="history_filter_tests">Testy</string>
+    <string name="history_filter_settings">Ustawienia</string>
+    <string name="history_export_action">Eksportuj historię</string>
+    <string name="history_clear_action">Wyczyść historię</string>
+    <string name="history_clear_dialog_title">Wyczyścić historię aktywności?</string>
+    <string name="history_clear_dialog_body">Usunąć całą zapisaną historię aktywności? Tej operacji nie można cofnąć.</string>
+    <string name="history_clear_confirm">Usuń wszystko</string>
+    <string name="history_export_dialog_title">Eksportuj historię</string>
+    <string name="history_export_dialog_body">Wybierz lokalny format eksportu. Eksportowana jest tylko zanonimizowana diagnostyka; bez numerów telefonów, kontaktów ani treści powiadomień.</string>
+    <string name="history_export_csv">Eksportuj CSV</string>
+    <string name="history_export_json">Eksportuj JSON</string>
+    <string name="history_export_success">Historia została wyeksportowana</string>
+    <string name="history_export_failure">Nie udało się wyeksportować historii: %1$s</string>
+    <string name="history_meta_category">Kategoria</string>
+    <string name="history_meta_type">Typ zdarzenia</string>
+    <string name="history_meta_result">Wynik</string>
+    <string name="history_meta_reason">Powód</string>
+    <string name="history_meta_package">Pakiet źródłowy</string>
+    <string name="history_meta_modes">Zmiana trybu</string>
+    <string name="history_meta_progress">Postęp</string>
+    <string name="history_meta_session">ID sesji</string>
+    <string name="history_date_today">Dzisiaj</string>
+    <string name="history_date_yesterday">Wczoraj</string>
+    <string name="history_cat_call_detection">Wykrywanie połączeń</string>
+    <string name="history_cat_emergency_mode">Tryb alarmowy</string>
+    <string name="history_cat_ringer_change">Zmiana dzwonka</string>
+    <string name="history_cat_restoration">Przywracanie</string>
+    <string name="history_cat_cooldown">Przerwa</string>
+    <string name="history_cat_permission">Uprawnienie</string>
+    <string name="history_cat_setup">Konfiguracja</string>
+    <string name="history_cat_setting">Ustawienie</string>
+    <string name="history_cat_test">Test</string>
+    <string name="history_cat_recovery">Odzyskiwanie</string>
+    <string name="history_cat_ignored_event">Zignorowane zdarzenie</string>
+    <string name="history_cat_error">Błąd</string>
+    <string name="history_cat_user_action">Akcja użytkownika</string>
+    <string name="history_msg_missed_call_accepted">Zarejestrowano nieodebrane połączenie (%1$d)</string>
+    <string name="history_msg_threshold_reached">Osiągnięto próg nieodebranych połączeń (%1$d połączeń)</string>
+    <string name="history_msg_emergency_started">Aktywowano dzwonek alarmowy</string>
+    <string name="history_msg_emergency_ended">Sesja dzwonka alarmowego zakończona bezpiecznie</string>
+    <string name="history_msg_emergency_manual_end">Dzwonek alarmowy zakończony ręcznie</string>
+    <string name="history_msg_mode_restored">Przywrócono poprzedni tryb dzwonka</string>
+    <string name="history_msg_cooldown_started">Przerwa aktywna</string>
+    <string name="history_msg_cooldown_completed">Przerwa zakończona</string>
+    <string name="history_msg_cooldown_ended_early">Przerwa zakończona wcześniej przez użytkownika</string>
+    <string name="history_msg_cooldown_skipped_disabled">Pominięto przerwę (wyłączona w Ustawieniach)</string>
+    <string name="history_msg_progress_reset">Postęp nieodebranych połączeń zresetowany ręcznie</string>
+    <string name="history_msg_protection_enabled">Ochrona włączona</string>
+    <string name="history_msg_protection_disabled">Ochrona wyłączona</string>
+    <string name="history_msg_test_started">Rozpoczęto test ochrony</string>
+    <string name="history_msg_test_passed">Test ochrony zaliczony</string>
+    <string name="history_msg_test_cancelled">Test ochrony anulowany przez użytkownika</string>
+    <string name="history_msg_history_cleared">Historia wyczyszczona przez użytkownika</string>
+
+    <!-- Local Notifications -->
+    <string name="channel_emergency_name">Dzwonek alarmowy</string>
+    <string name="channel_emergency_desc">Pokazuje, gdy Urgent Call tymczasowo włączył tryb Normalny po nieodebranych połączeniach.</string>
+    <string name="channel_alerts_name">Konfiguracja i ostrzeżenia</string>
+    <string name="channel_alerts_desc">Ważne alerty, gdy uprawnienia zostaną cofnięte lub sterowanie dzwonkiem zawiedzie.</string>
+    <string name="notif_emergency_title">Urgent Call włączył dzwonek po %1$d nieodebranych połączeniach.</string>
+    <string name="notif_emergency_body_timed">Tryb Normalny aktywny (poprzednio: %1$s). Automatyczne przywrócenie o %2$s.</string>
+    <string name="notif_emergency_body_manual">Tryb Normalny aktywny (poprzednio: %1$s). Stuknij Zakończ tryb alarmowy, gdy skończysz.</string>
+    <string name="notif_end_emergency_action">Zakończ tryb alarmowy</string>
+    <string name="notif_permission_warning_title">Konfiguracja Urgent Call wymaga uwagi</string>
+    <string name="notif_permission_warning_body">Wymagany dostęp został usunięty. Otwórz aplikację, aby przywrócić ochronę.</string>
+
+    <!-- Dialer Picker -->
+    <string name="dialer_picker_title">Wybierz zaufane źródła połączeń</string>
+    <string name="dialer_picker_subtitle">Wybierz aplikację telefonu, WhatsApp lub obie do monitorowania nieodebranych połączeń.</string>
+    <string name="dialer_picker_done">Gotowe</string>
+
+    <!-- Battery Reliability Guidance -->
+    <string name="settings_battery_title">Bateria w tle</string>
+    <string name="settings_battery_unrestricted">Bez ograniczeń (Zalecane)</string>
+    <string name="settings_battery_optimized">Bateria zoptymalizowana — stuknij, aby zdjąć limit</string>
+    <string name="setup_step5_battery_tip">Aby wykrywanie w tle działało niezawodnie, ustaw baterię na Bez ograniczeń, jeśli telefon usypia aplikacje.</string>
+    <string name="setup_step5_battery_button">Otwórz ustawienia baterii</string>
+</resources>
