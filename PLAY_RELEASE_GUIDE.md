@@ -120,6 +120,20 @@ This repository's `.gitignore` already excludes `**/build/`, `.gradle/`, `.idea/
    ```
 3. Once pushed, you can link directly to `https://github.com/<your-username>/<your-repo>/blob/main/PRIVACY_POLICY.md` as your **Privacy Policy URL** in Google Play Console.
 
+### Automated Cloud Build with GitHub Actions (`.github/workflows/build-release-aab.yml`)
+
+You can also let GitHub build and sign `UrgentCall-v<versionName>-release.aab` automatically in the cloud:
+
+1. Generate `my-upload-key.jks` with `-alias upload` and encode it to base64:
+   - macOS/Linux: `base64 -w 0 my-upload-key.jks` (or `base64 -i my-upload-key.jks | tr -d '\n'` on macOS)
+   - Windows PowerShell: `[Convert]::ToBase64String([IO.File]::ReadAllBytes("my-upload-key.jks")) | Set-Clipboard`
+2. On GitHub, go to **Settings → Secrets and variables → Actions → New repository secret** and add:
+   - `ANDROID_KEYSTORE_BASE64`
+   - `KEYSTORE_STORE_PASSWORD`
+   - `KEYSTORE_KEY_PASSWORD`
+3. Go to the **Actions** tab → **Build Play Store Release AAB** → **Run workflow** (or push a tag like `v1.0.29`).
+4. Download the **`urgent-call-release-aab`** artifact zip containing your signed `.aab` and R8 `mapping.txt`.
+
 ---
 
 ## Part 3 — Publish via Google Play Internal Testing (Fastest for Friends)
