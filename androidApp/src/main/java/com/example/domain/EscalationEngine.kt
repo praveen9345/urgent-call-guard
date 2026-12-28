@@ -453,7 +453,12 @@ class EscalationEngine(
             )
 
             val currentMode = ringerController.getCurrentRingerMode()
-            if (currentMode == RingerModeState.NORMAL) {
+            // NORMAL alone is not enough: low ring volume or DND on still
+            // silences the 3rd call. Only truly audible Normal skips the
+            // emergency flip; otherwise fall through and raise it.
+            if (currentMode == RingerModeState.NORMAL &&
+                ringerController.isAudibleForEmergency()
+            ) {
                 appStateRepository.updateState {
                     it.copy(
                         protectionState = ProtectionState.Ready,
@@ -512,7 +517,7 @@ class EscalationEngine(
                 return@withLock DetectionResult.ThresholdReachedAlreadyNormal(snapshot.packageName)
             }
 
-            if (!currentMode.isQuietMode) {
+            if (!currentMode.isQuietMode && currentMode != RingerModeState.NORMAL) {
                 val err = "Unable to read valid Silent or Vibrate mode (current: ${currentMode.displayName})."
                 appStateRepository.updateState {
                     it.copy(
@@ -566,7 +571,11 @@ class EscalationEngine(
                     val confirmedSession = pendingSession.copy(
                         appChangedModeSuccessfully = true,
                         previousInterruptionFilter = opResult.previousInterruptionFilter,
-                        appliedInterruptionFilter = opResult.appliedInterruptionFilter
+                        appliedInterruptionFilter = opResult.appliedInterruptionFilter,
+                        previousRingVolume = opResult.previousRingVolume,
+                        appliedRingVolume = opResult.appliedRingVolume,
+                        previousAlarmVolume = opResult.previousAlarmVolume,
+                        appliedAlarmVolume = opResult.appliedAlarmVolume
                     )
                     appStateRepository.updateState {
                         it.copy(
@@ -829,7 +838,11 @@ class EscalationEngine(
         when (val result = ringerController.restoreRingerMode(
             targetMode = session.previousRingerMode,
             targetInterruptionFilter = session.previousInterruptionFilter,
-            expectedCurrentInterruptionFilter = session.appliedInterruptionFilter
+            expectedCurrentInterruptionFilter = session.appliedInterruptionFilter,
+            previousRingVolume = session.previousRingVolume,
+            appliedRingVolume = session.appliedRingVolume,
+            previousAlarmVolume = session.previousAlarmVolume,
+            appliedAlarmVolume = session.appliedAlarmVolume
         )) {
             is RingerOperationResult.Success -> {
                 logger.log(

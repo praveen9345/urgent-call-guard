@@ -1,6 +1,7 @@
 package com.example
 
 import com.example.domain.AlertPolicy
+import com.example.domain.EmergencyVolumePolicy
 import com.example.domain.AppSelectionPolicy
 import com.example.domain.InitOnceGate
 import com.example.domain.NotificationIds
@@ -23,6 +24,19 @@ import org.junit.Test
  * pure policies behind background/perf/setup/app-selection.
  */
 class HardRequirementSuretyTest {
+
+    @Test
+    fun `3rd call loud volume policy raises low and restores exact`() {
+        assertEquals(6, EmergencyVolumePolicy.loudTarget(1, 7))
+        assertEquals(6, EmergencyVolumePolicy.loudTarget(0, 7))
+        assertEquals(7, EmergencyVolumePolicy.loudTarget(7, 7))
+        assertTrue(EmergencyVolumePolicy.isLoud(6, 7))
+        assertFalse(EmergencyVolumePolicy.isLoud(5, 7))
+        assertEquals(1, EmergencyVolumePolicy.restoreTarget(6, 6, 1))
+        assertEquals(null, EmergencyVolumePolicy.restoreTarget(3, 6, 1))
+        assertEquals(null, EmergencyVolumePolicy.restoreTarget(6, -1, -1))
+    }
+
 
     // ---- Background: FGS start/stop + boot restart ----
 

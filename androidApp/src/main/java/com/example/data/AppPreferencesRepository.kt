@@ -77,6 +77,10 @@ class DataStorePreferencesRepository(
         val EMERGENCY_PREV_FILTER = stringPreferencesKey("emergency_prev_interruption_filter")
         val EMERGENCY_APPLIED_FILTER = stringPreferencesKey("emergency_applied_interruption_filter")
         val EMERGENCY_ALERT_DISMISSED = booleanPreferencesKey("emergency_alert_dismissed")
+        val EMERGENCY_PREV_RING_VOL = intPreferencesKey("emergency_prev_ring_volume")
+        val EMERGENCY_APPLIED_RING_VOL = intPreferencesKey("emergency_applied_ring_volume")
+        val EMERGENCY_PREV_ALARM_VOL = intPreferencesKey("emergency_prev_alarm_volume")
+        val EMERGENCY_APPLIED_ALARM_VOL = intPreferencesKey("emergency_applied_alarm_volume")
 
         val COOLDOWN_END_AT = longPreferencesKey("cooldown_end_at")
         val LAST_ERROR_MESSAGE = stringPreferencesKey("last_error_message")
@@ -265,7 +269,11 @@ class DataStorePreferencesRepository(
                 appliedInterruptionFilter = InterruptionFilterState.fromNameOrNull(
                     prefs[Keys.EMERGENCY_APPLIED_FILTER]
                 ) ?: InterruptionFilterState.UNKNOWN,
-                alertDismissed = prefs[Keys.EMERGENCY_ALERT_DISMISSED] ?: false
+                alertDismissed = prefs[Keys.EMERGENCY_ALERT_DISMISSED] ?: false,
+                previousRingVolume = prefs[Keys.EMERGENCY_PREV_RING_VOL] ?: -1,
+                appliedRingVolume = prefs[Keys.EMERGENCY_APPLIED_RING_VOL] ?: -1,
+                previousAlarmVolume = prefs[Keys.EMERGENCY_PREV_ALARM_VOL] ?: -1,
+                appliedAlarmVolume = prefs[Keys.EMERGENCY_APPLIED_ALARM_VOL] ?: -1
             )
         } else null
 
@@ -312,6 +320,10 @@ class DataStorePreferencesRepository(
             prefs[Keys.EMERGENCY_PREV_FILTER] = session.previousInterruptionFilter.name
             prefs[Keys.EMERGENCY_APPLIED_FILTER] = session.appliedInterruptionFilter.name
             prefs[Keys.EMERGENCY_ALERT_DISMISSED] = session.alertDismissed
+            prefs[Keys.EMERGENCY_PREV_RING_VOL] = session.previousRingVolume
+            prefs[Keys.EMERGENCY_APPLIED_RING_VOL] = session.appliedRingVolume
+            prefs[Keys.EMERGENCY_PREV_ALARM_VOL] = session.previousAlarmVolume
+            prefs[Keys.EMERGENCY_APPLIED_ALARM_VOL] = session.appliedAlarmVolume
         } else {
             prefs.remove(Keys.EMERGENCY_SESSION_ID)
             prefs.remove(Keys.EMERGENCY_PREV_MODE)
@@ -321,6 +333,10 @@ class DataStorePreferencesRepository(
             prefs.remove(Keys.EMERGENCY_PREV_FILTER)
             prefs.remove(Keys.EMERGENCY_APPLIED_FILTER)
             prefs.remove(Keys.EMERGENCY_ALERT_DISMISSED)
+            prefs.remove(Keys.EMERGENCY_PREV_RING_VOL)
+            prefs.remove(Keys.EMERGENCY_APPLIED_RING_VOL)
+            prefs.remove(Keys.EMERGENCY_PREV_ALARM_VOL)
+            prefs.remove(Keys.EMERGENCY_APPLIED_ALARM_VOL)
         }
 
         if (state.cooldownEndAtMillis != null) {

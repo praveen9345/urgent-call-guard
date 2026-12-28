@@ -19,6 +19,15 @@ sealed interface RingerOperationResult {
         // Restore only: true when DND was left alone because the user changed
         // it manually while the app had switched the ringer to Normal.
         val interruptionFilterSkippedManualChange: Boolean = false,
+        // Ring/alarm volumes before / applied by this operation (-1 unknown).
+        val previousRingVolume: Int = -1,
+        val appliedRingVolume: Int = -1,
+        val previousAlarmVolume: Int = -1,
+        val appliedAlarmVolume: Int = -1,
+        // Restore only: exact previous volumes put back / left alone
+        // because the user changed volume manually during the emergency.
+        val volumesRestored: Boolean = false,
+        val volumesSkippedManualChange: Boolean = false,
         // Ringer/filter/mute snapshot for on-device diagnosis.
         val diagnostic: String = ""
     ) : RingerOperationResult
@@ -26,6 +35,26 @@ sealed interface RingerOperationResult {
     data class PermissionDenied(val reason: String) : RingerOperationResult
 
     data class Failed(val reason: String) : RingerOperationResult
+}
+
+/** Pure volume decisions for the emergency flip (unit-tested). */
+object EmergencyVolumePolicy {
+    /** Loud = at least 80% of max; never lower a louder user volume. */
+    fun loudTarget(current: Int, max: Int): Int {
+        if (max <= 0) return current.coerceAtLeast(0)
+        val loud = (max * 4 + 4) / 5 // ceil(80%)
+        return maxOf(current, loud).coerceIn(0, max)
+    }
+
+    fun isLoud(current: Int, max: Int): Boolean =
+        max > 0 && current >= loudTarget(current, max)
+
+    /** Restore exact previous unless user changed it during emergency. */
+    fun restoreTarget(current: Int, applied: Int, previous: Int): Int? = when {
+        previous < 0 || applied < 0 -> null
+        current != applied -> null // manual change: respect it
+        else -> previous
+    }
 }
 
 interface RingerController {
@@ -46,8 +75,20 @@ interface RingerController {
     fun restoreRingerMode(
         targetMode: RingerModeState,
         targetInterruptionFilter: InterruptionFilterState = InterruptionFilterState.UNKNOWN,
-        expectedCurrentInterruptionFilter: InterruptionFilterState = InterruptionFilterState.UNKNOWN
+        expectedCurrentInterruptionFilter: InterruptionFilterState = InterruptionFilterState.UNKNOWN,
+        previousRingVolume: Int = -1,
+        appliedRingVolume: Int = -1,
+        previousAlarmVolume: Int = -1,
+        appliedAlarmVolume: Int = -1
     ): RingerOperationResult
+
+    /**
+     * True only when an incoming call would actually ring LOUD right now:
+     * ringer Normal, ring stream unmuted at an audible volume, DND not
+     * blocking. NORMAL with a low ring-volume index is not audible —
+     * threshold must still raise it so the 3rd call rings loud.
+     */
+    fun isAudibleForEmergency(): Boolean = getCurrentRingerMode() == RingerModeState.NORMAL
 
     /** True when ring stream is muted (silent-equivalent without zen). */
     fun isRingStreamMuted(): Boolean = false
@@ -132,11 +173,43 @@ class AndroidRingerController(
         "ringer=${getCurrentRingerMode()} filter=${getCurrentInterruptionFilter()} " +
             "ringMuted=${isRingStreamMuted()} ringVol=" +
             runCatching { audioManager.getStreamVolume(AudioManager.STREAM_RING) }
+                .getOrDefault(-1) +
+            "/" + runCatching { audioManager.getStreamMaxVolume(AudioManager.STREAM_RING) }
+                .getOrDefault(-1) +
+            " alarmVol=" +
+            runCatching { audioManager.getStreamVolume(AudioManager.STREAM_ALARM) }
                 .getOrDefault(-1)
 
     override fun hasDndPolicyAccess(): Boolean {
         return runCatching { notificationManager.isNotificationPolicyAccessGranted }
             .getOrDefault(false)
+    }
+
+    override fun isAudibleForEmergency(): Boolean = runCatching {
+        val filter = getCurrentInterruptionFilter()
+        getCurrentRingerMode() == RingerModeState.NORMAL &&
+            !isRingStreamMuted() &&
+            EmergencyVolumePolicy.isLoud(
+                audioManager.getStreamVolume(AudioManager.STREAM_RING),
+                audioManager.getStreamMaxVolume(AudioManager.STREAM_RING)
+            ) &&
+            (filter == InterruptionFilterState.ALL ||
+                filter == InterruptionFilterState.UNKNOWN)
+    }.getOrDefault(false)
+
+    private fun streamVolume(stream: Int): Int =
+        runCatching { audioManager.getStreamVolume(stream) }.getOrDefault(-1)
+
+    /** Unmute + raise one stream to loud; returns applied volume. */
+    private fun raiseStreamLoud(stream: Int): Int {
+        runCatching {
+            audioManager.adjustStreamVolume(stream, AudioManager.ADJUST_UNMUTE, 0)
+        }
+        val max = runCatching { audioManager.getStreamMaxVolume(stream) }
+            .getOrDefault(0)
+        val target = EmergencyVolumePolicy.loudTarget(streamVolume(stream), max)
+        runCatching { audioManager.setStreamVolume(stream, target, 0) }
+        return streamVolume(stream)
     }
 
     override fun setRingerModeNormal(): RingerOperationResult {
@@ -147,25 +220,17 @@ class AndroidRingerController(
         }
         val previous = getCurrentRingerMode()
         val previousFilter = getCurrentInterruptionFilter()
+        val previousRingVolume = streamVolume(AudioManager.STREAM_RING)
+        val previousAlarmVolume = streamVolume(AudioManager.STREAM_ALARM)
         return try {
-            // Undo any stream-mute silent restore and ensure audible ring.
-            runCatching {
-                audioManager.adjustStreamVolume(
-                    AudioManager.STREAM_RING, AudioManager.ADJUST_UNMUTE, 0
-                )
-                audioManager.adjustStreamVolume(
-                    AudioManager.STREAM_NOTIFICATION, AudioManager.ADJUST_UNMUTE, 0
-                )
-                if (audioManager.getStreamVolume(AudioManager.STREAM_RING) == 0) {
-                    val max = audioManager.getStreamMaxVolume(AudioManager.STREAM_RING)
-                    audioManager.setStreamVolume(
-                        AudioManager.STREAM_RING, (max / 2).coerceAtLeast(1), 0
-                    )
-                }
-            }
+            // HARD REQUIREMENT: 2 missed -> 3rd call rings LOUD.
+            // Immediate flip, NO settle sleep on this path (settle is
+            // restore-only): ringer Normal + DND lifted + ring/alarm
+            // volume loud, in that order. Raising volume BEFORE Normal
+            // (old code, and only when volume was exactly 0, to half)
+            // left a low-but-nonzero ring volume inaudible on the 3rd
+            // call (user report 2026-12-28).
             audioManager.ringerMode = AudioManager.RINGER_MODE_NORMAL
-            // DND left on would still silence the next call: lift it too.
-            // Previous filter is captured above and restored afterwards.
             if (previousFilter != InterruptionFilterState.ALL &&
                 previousFilter != InterruptionFilterState.UNKNOWN
             ) {
@@ -175,7 +240,25 @@ class AndroidRingerController(
                     )
                 }
             }
-            settle()
+            var appliedRingVolume = raiseStreamLoud(AudioManager.STREAM_RING)
+            val appliedAlarmVolume = raiseStreamLoud(AudioManager.STREAM_ALARM)
+            runCatching {
+                audioManager.adjustStreamVolume(
+                    AudioManager.STREAM_NOTIFICATION, AudioManager.ADJUST_UNMUTE, 0
+                )
+            }
+            // OEM linkage can re-mute/re-lower right after the mode flip;
+            // one immediate re-raise (no sleep) if it did.
+            if (isRingStreamMuted() ||
+                !EmergencyVolumePolicy.isLoud(
+                    appliedRingVolume,
+                    runCatching {
+                        audioManager.getStreamMaxVolume(AudioManager.STREAM_RING)
+                    }.getOrDefault(0)
+                )
+            ) {
+                appliedRingVolume = raiseStreamLoud(AudioManager.STREAM_RING)
+            }
             val verified = getCurrentRingerMode()
             if (verified == RingerModeState.NORMAL) {
                 RingerOperationResult.Success(
@@ -183,6 +266,10 @@ class AndroidRingerController(
                     appliedMode = RingerModeState.NORMAL,
                     previousInterruptionFilter = previousFilter,
                     appliedInterruptionFilter = getCurrentInterruptionFilter(),
+                    previousRingVolume = previousRingVolume,
+                    appliedRingVolume = appliedRingVolume,
+                    previousAlarmVolume = previousAlarmVolume,
+                    appliedAlarmVolume = appliedAlarmVolume,
                     diagnostic = diagnostic()
                 )
             } else {
@@ -204,7 +291,11 @@ class AndroidRingerController(
     override fun restoreRingerMode(
         targetMode: RingerModeState,
         targetInterruptionFilter: InterruptionFilterState,
-        expectedCurrentInterruptionFilter: InterruptionFilterState
+        expectedCurrentInterruptionFilter: InterruptionFilterState,
+        previousRingVolume: Int,
+        appliedRingVolume: Int,
+        previousAlarmVolume: Int,
+        appliedAlarmVolume: Int
     ): RingerOperationResult {
         if (!hasDndPolicyAccess()) {
             return RingerOperationResult.PermissionDenied(
@@ -236,6 +327,26 @@ class AndroidRingerController(
             expectedCurrentInterruptionFilter != InterruptionFilterState.UNKNOWN &&
             currentFilter != expectedCurrentInterruptionFilter &&
             currentFilter != targetInterruptionFilter
+        // Exact previous ring/alarm volumes back first (still Normal, so
+        // setting the index cannot un-silence anything; the Silent
+        // sequences below then apply mode/filter/mute on top). A volume
+        // the user changed manually during the emergency is respected.
+        var volumesRestored = false
+        var volumesSkippedManualChange = false
+        fun restoreStream(stream: Int, previous: Int, applied: Int) {
+            if (previous < 0 || applied < 0) return
+            val target = EmergencyVolumePolicy.restoreTarget(
+                streamVolume(stream), applied, previous
+            )
+            if (target == null) {
+                volumesSkippedManualChange = true
+            } else {
+                runCatching { audioManager.setStreamVolume(stream, target, 0) }
+                if (streamVolume(stream) == target) volumesRestored = true
+            }
+        }
+        restoreStream(AudioManager.STREAM_RING, previousRingVolume, appliedRingVolume)
+        restoreStream(AudioManager.STREAM_ALARM, previousAlarmVolume, appliedAlarmVolume)
         return try {
             // Research (Android CTS behaviour since N): public-API
             // RINGER_MODE_SILENT == zen/DND on; setInterruptionFilter(ALL)
@@ -265,6 +376,8 @@ class AndroidRingerController(
                         previousInterruptionFilter = currentFilter,
                         appliedInterruptionFilter = InterruptionFilterState.ALL,
                         interruptionFilterRestored = true,
+                        volumesRestored = volumesRestored,
+                        volumesSkippedManualChange = volumesSkippedManualChange,
                         diagnostic = "seqA " + diagnostic()
                     )
                 }
@@ -297,6 +410,8 @@ class AndroidRingerController(
                         previousInterruptionFilter = currentFilter,
                         appliedInterruptionFilter = InterruptionFilterState.ALL,
                         interruptionFilterRestored = true,
+                        volumesRestored = volumesRestored,
+                        volumesSkippedManualChange = volumesSkippedManualChange,
                         diagnostic = "seqB-stream-mute " + diagnostic()
                     )
                 }
@@ -335,6 +450,8 @@ class AndroidRingerController(
                             !manualFilterChange &&
                             verifiedFilter == targetInterruptionFilter,
                         interruptionFilterSkippedManualChange = manualFilterChange,
+                        volumesRestored = volumesRestored,
+                        volumesSkippedManualChange = volumesSkippedManualChange,
                         diagnostic = "attempt${attempt + 1} " + diagnostic()
                     )
                 }

@@ -32,5 +32,14 @@ data class EmergencySession(
     // User swiped/tapped/Stopped/Snoozed the urgent popup: it must never
     // come back for THIS session (timeout summary, recovery and watchdog
     // reposts included). Only a new emergency session may popup again.
-    val alertDismissed: Boolean = false
+    val alertDismissed: Boolean = false,
+    // Ring/alarm stream volumes before the emergency and the loud volumes
+    // applied for it (-1 = unknown, e.g. sessions from older versions).
+    // Ringer NORMAL alone does not ring loud when the ring volume index
+    // is low (user report 2026-12-28: 3rd call quiet, 4th loud), so the
+    // exact previous volumes are restored afterwards.
+    val previousRingVolume: Int = -1,
+    val appliedRingVolume: Int = -1,
+    val previousAlarmVolume: Int = -1,
+    val appliedAlarmVolume: Int = -1
 )

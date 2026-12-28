@@ -558,6 +558,68 @@ class EscalationEngineUnitTest {
     }
 
     @Test
+    fun `20e 3rd call must ring loud after 2 missed`() = runTest {
+        // HARD REQUIREMENT (user 2026-12-28): "in 3rd call must ring loud".
+        // Silent + DND priority + low ring/alarm volume: after 2 missed,
+        // ringer Normal + volume loud + DND lifted IMMEDIATELY, so the
+        // 3rd incoming call rings loud (not the 4th).
+        ringer.currentMode = RingerModeState.SILENT
+        ringer.currentFilter = InterruptionFilterState.PRIORITY
+        ringer.ringVolume = 1
+        ringer.alarmVolume = 1
+        engine.processNotification(missedCallSnapshot("k1"))
+        clock.advanceMinutes(1)
+        val res = engine.processNotification(missedCallSnapshot("k2"))
+        assertTrue(res is DetectionResult.EmergencyStarted)
+        assertEquals(RingerModeState.NORMAL, ringer.currentMode)
+        assertEquals(InterruptionFilterState.ALL, ringer.currentFilter)
+        assertTrue("ring volume loud for 3rd call", ringer.ringVolume >= 6)
+        assertTrue("alarm volume loud", ringer.alarmVolume >= 6)
+        assertTrue("3rd incoming call rings loud", ringer.isAudibleForEmergency())
+        val sessionId = prefs.getState().emergencySession?.sessionId
+        clock.advanceMinutes(10)
+        engine.onEmergencyTimerExpired(sessionId)
+        assertEquals(RingerModeState.SILENT, ringer.currentMode)
+        assertEquals(InterruptionFilterState.PRIORITY, ringer.currentFilter)
+        assertEquals(1, ringer.ringVolume)
+        assertEquals(1, ringer.alarmVolume)
+    }
+
+    @Test
+    fun `20f already Normal but low volume is raised loud and restored`() = runTest {
+        ringer.currentMode = RingerModeState.NORMAL
+        ringer.currentFilter = InterruptionFilterState.ALL
+        ringer.ringVolume = 1
+        ringer.alarmVolume = 2
+        engine.processNotification(missedCallSnapshot("k1"))
+        clock.advanceMinutes(1)
+        val res = engine.processNotification(missedCallSnapshot("k2"))
+        assertTrue(res is DetectionResult.EmergencyStarted)
+        assertTrue(ringer.isAudibleForEmergency())
+        val sessionId = prefs.getState().emergencySession?.sessionId
+        clock.advanceMinutes(10)
+        engine.onEmergencyTimerExpired(sessionId)
+        assertEquals(RingerModeState.NORMAL, ringer.currentMode)
+        assertEquals(1, ringer.ringVolume)
+        assertEquals(2, ringer.alarmVolume)
+    }
+
+    @Test
+    fun `20g manual volume change during emergency is respected on restore`() = runTest {
+        ringer.currentMode = RingerModeState.SILENT
+        ringer.ringVolume = 1
+        engine.processNotification(missedCallSnapshot("k1"))
+        clock.advanceMinutes(1)
+        engine.processNotification(missedCallSnapshot("k2"))
+        val sessionId = prefs.getState().emergencySession?.sessionId
+        ringer.ringVolume = 3 // user turns it down during emergency
+        clock.advanceMinutes(10)
+        engine.onEmergencyTimerExpired(sessionId)
+        assertEquals(RingerModeState.SILENT, ringer.currentMode)
+        assertEquals(3, ringer.ringVolume)
+    }
+
+    @Test
     fun `20e test protection keeps DND off when it was off`() = runTest {
         ringer.currentMode = RingerModeState.SILENT
         ringer.currentFilter = InterruptionFilterState.ALL
@@ -1448,6 +1510,9 @@ class EscalationEngineUnitTest {
         var currentFilter: InterruptionFilterState = InterruptionFilterState.ALL
         var dndGranted: Boolean = true
         var failNextChange: Boolean = false
+        var ringVolume: Int = 6
+        var alarmVolume: Int = 6
+        val maxVolume: Int = 7
 
         override fun getCurrentRingerMode(): RingerModeState = currentMode
         override fun getCurrentInterruptionFilter(): InterruptionFilterState = currentFilter
@@ -1459,24 +1524,41 @@ class EscalationEngineUnitTest {
             return true
         }
         override fun hasDndPolicyAccess(): Boolean = dndGranted
+        override fun isAudibleForEmergency(): Boolean =
+            currentMode == RingerModeState.NORMAL &&
+                com.example.domain.EmergencyVolumePolicy.isLoud(ringVolume, maxVolume) &&
+                (currentFilter == InterruptionFilterState.ALL ||
+                    currentFilter == InterruptionFilterState.UNKNOWN)
         override fun setRingerModeNormal(): RingerOperationResult {
             if (!dndGranted) return RingerOperationResult.PermissionDenied("DND denied")
             if (failNextChange) return RingerOperationResult.Failed("OEM refused")
             val prev = currentMode
             val prevFilter = currentFilter
+            val prevRing = ringVolume
+            val prevAlarm = alarmVolume
             currentMode = RingerModeState.NORMAL
             currentFilter = InterruptionFilterState.ALL
+            ringVolume = com.example.domain.EmergencyVolumePolicy.loudTarget(ringVolume, maxVolume)
+            alarmVolume = com.example.domain.EmergencyVolumePolicy.loudTarget(alarmVolume, maxVolume)
             return RingerOperationResult.Success(
                 prev, RingerModeState.NORMAL,
                 previousInterruptionFilter = prevFilter,
-                appliedInterruptionFilter = currentFilter
+                appliedInterruptionFilter = currentFilter,
+                previousRingVolume = prevRing,
+                appliedRingVolume = ringVolume,
+                previousAlarmVolume = prevAlarm,
+                appliedAlarmVolume = alarmVolume
             )
         }
 
         override fun restoreRingerMode(
             targetMode: RingerModeState,
             targetInterruptionFilter: InterruptionFilterState,
-            expectedCurrentInterruptionFilter: InterruptionFilterState
+            expectedCurrentInterruptionFilter: InterruptionFilterState,
+            previousRingVolume: Int,
+            appliedRingVolume: Int,
+            previousAlarmVolume: Int,
+            appliedAlarmVolume: Int
         ): RingerOperationResult {
             if (!dndGranted) return RingerOperationResult.PermissionDenied("DND denied")
             if (failNextChange) return RingerOperationResult.Failed("OEM refused")
@@ -1497,6 +1579,16 @@ class EscalationEngineUnitTest {
             if (!manual && targetInterruptionFilter != InterruptionFilterState.UNKNOWN) {
                 currentFilter = targetInterruptionFilter
             }
+            var volumesRestored = false
+            var volumesSkipped = false
+            com.example.domain.EmergencyVolumePolicy.restoreTarget(
+                ringVolume, appliedRingVolume, previousRingVolume
+            )?.let { ringVolume = it; volumesRestored = true }
+                ?: run { if (previousRingVolume >= 0) volumesSkipped = true }
+            com.example.domain.EmergencyVolumePolicy.restoreTarget(
+                alarmVolume, appliedAlarmVolume, previousAlarmVolume
+            )?.let { alarmVolume = it; volumesRestored = true }
+                ?: run { if (previousAlarmVolume >= 0) volumesSkipped = true }
             return RingerOperationResult.Success(
                 prev, targetMode,
                 previousInterruptionFilter = prevFilter,
@@ -1504,7 +1596,9 @@ class EscalationEngineUnitTest {
                 interruptionFilterRestored = !manual &&
                     targetInterruptionFilter != InterruptionFilterState.UNKNOWN &&
                     currentFilter == targetInterruptionFilter,
-                interruptionFilterSkippedManualChange = manual
+                interruptionFilterSkippedManualChange = manual,
+                volumesRestored = volumesRestored,
+                volumesSkippedManualChange = volumesSkipped
             )
         }
     }

@@ -16,7 +16,11 @@ sealed interface TestProtectionUiState {
         val originalMode: RingerModeState,
         val remainingSeconds: Int,
         val originalInterruptionFilter: InterruptionFilterState = InterruptionFilterState.UNKNOWN,
-        val appliedInterruptionFilter: InterruptionFilterState = InterruptionFilterState.UNKNOWN
+        val appliedInterruptionFilter: InterruptionFilterState = InterruptionFilterState.UNKNOWN,
+        val previousRingVolume: Int = -1,
+        val appliedRingVolume: Int = -1,
+        val previousAlarmVolume: Int = -1,
+        val appliedAlarmVolume: Int = -1
     ) : TestProtectionUiState
 
     data class Passed(
@@ -46,6 +50,10 @@ class TestProtectionRunner(
         val originalMode = escalationEngine.recordTestStarted()
         var originalFilter = ringerController.getCurrentInterruptionFilter()
         var appliedFilter = InterruptionFilterState.UNKNOWN
+        var previousRingVolume = -1
+        var appliedRingVolume = -1
+        var previousAlarmVolume = -1
+        var appliedAlarmVolume = -1
 
         if (!ringerController.hasDndPolicyAccess()) {
             val reason = "Do Not Disturb access is not granted."
@@ -95,6 +103,10 @@ class TestProtectionRunner(
             is RingerOperationResult.Success -> {
                 originalFilter = setNormalResult.previousInterruptionFilter
                 appliedFilter = setNormalResult.appliedInterruptionFilter
+                previousRingVolume = setNormalResult.previousRingVolume
+                appliedRingVolume = setNormalResult.appliedRingVolume
+                previousAlarmVolume = setNormalResult.previousAlarmVolume
+                appliedAlarmVolume = setNormalResult.appliedAlarmVolume
                 escalationEngine.recordTestStep(
                     eventType = "TEST_NORMAL_APPLIED",
                     message = "Test switched ${originalMode.displayName} → Normal (verified)",
@@ -112,17 +124,21 @@ class TestProtectionRunner(
                     originalMode = originalMode,
                     remainingSeconds = sec,
                     originalInterruptionFilter = originalFilter,
-                    appliedInterruptionFilter = appliedFilter
+                    appliedInterruptionFilter = appliedFilter,
+                    previousRingVolume = previousRingVolume,
+                    appliedRingVolume = appliedRingVolume,
+                    previousAlarmVolume = previousAlarmVolume,
+                    appliedAlarmVolume = appliedAlarmVolume
                 )
                 delay(tickDelayMillis)
             }
         } catch (ce: kotlinx.coroutines.CancellationException) {
-            safelyRestoreAfterCancel(originalMode, originalFilter, appliedFilter)
+            safelyRestoreAfterCancel(originalMode, originalFilter, appliedFilter, previousRingVolume, appliedRingVolume, previousAlarmVolume, appliedAlarmVolume)
             _state.value = TestProtectionUiState.Idle
             throw ce
         }
 
-        return completeRestoration(originalMode, originalFilter, appliedFilter)
+        return completeRestoration(originalMode, originalFilter, appliedFilter, previousRingVolume, appliedRingVolume, previousAlarmVolume, appliedAlarmVolume)
     }
 
     suspend fun cancelAndRestore() = withContext(Dispatchers.IO) { cancelAndRestoreInternal() }
@@ -133,7 +149,11 @@ class TestProtectionRunner(
             safelyRestoreAfterCancel(
                 current.originalMode,
                 current.originalInterruptionFilter,
-                current.appliedInterruptionFilter
+                current.appliedInterruptionFilter,
+                current.previousRingVolume,
+                current.appliedRingVolume,
+                current.previousAlarmVolume,
+                current.appliedAlarmVolume
             )
             _state.value = TestProtectionUiState.Idle
         }
@@ -146,7 +166,11 @@ class TestProtectionRunner(
     private suspend fun safelyRestoreAfterCancel(
         originalMode: RingerModeState,
         originalFilter: InterruptionFilterState,
-        appliedFilter: InterruptionFilterState
+        appliedFilter: InterruptionFilterState,
+        previousRingVolume: Int = -1,
+        appliedRingVolume: Int = -1,
+        previousAlarmVolume: Int = -1,
+        appliedAlarmVolume: Int = -1
     ) {
         val currentMode = ringerController.getCurrentRingerMode()
         if (currentMode == RingerModeState.NORMAL) {
@@ -155,7 +179,11 @@ class TestProtectionRunner(
             val r = ringerController.restoreRingerMode(
                 targetMode = originalMode,
                 targetInterruptionFilter = originalFilter,
-                expectedCurrentInterruptionFilter = appliedFilter
+                expectedCurrentInterruptionFilter = appliedFilter,
+                previousRingVolume = previousRingVolume,
+                appliedRingVolume = appliedRingVolume,
+                previousAlarmVolume = previousAlarmVolume,
+                appliedAlarmVolume = appliedAlarmVolume
             )
             escalationEngine.recordExpectedFilterAfterRestore(
                 originalFilter,
@@ -175,7 +203,11 @@ class TestProtectionRunner(
     private suspend fun completeRestoration(
         originalMode: RingerModeState,
         originalFilter: InterruptionFilterState,
-        appliedFilter: InterruptionFilterState
+        appliedFilter: InterruptionFilterState,
+        previousRingVolume: Int = -1,
+        appliedRingVolume: Int = -1,
+        previousAlarmVolume: Int = -1,
+        appliedAlarmVolume: Int = -1
     ): TestProtectionUiState {
         val modeBeforeRestore = ringerController.getCurrentRingerMode()
         if (modeBeforeRestore != RingerModeState.NORMAL) {
@@ -205,7 +237,11 @@ class TestProtectionRunner(
             val r = ringerController.restoreRingerMode(
                 targetMode = originalMode,
                 targetInterruptionFilter = originalFilter,
-                expectedCurrentInterruptionFilter = appliedFilter
+                expectedCurrentInterruptionFilter = appliedFilter,
+                previousRingVolume = previousRingVolume,
+                appliedRingVolume = appliedRingVolume,
+                previousAlarmVolume = previousAlarmVolume,
+                appliedAlarmVolume = appliedAlarmVolume
             )
             escalationEngine.recordExpectedFilterAfterRestore(
                 originalFilter,
