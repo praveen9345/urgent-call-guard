@@ -119,12 +119,9 @@ class MissedCallNotificationListener : NotificationListenerService() {
             notification.actions?.mapNotNull { it?.title?.toString() }.orEmpty()
         }.getOrDefault(emptyList())
 
-        val combinedPreviewText = listOfNotNull(title, text).joinToString(" ")
-        if (!looksLikeActiveCall && wasPreviouslyActive &&
-            (lowerChannel.contains("missed") || MissedCallTextRules.matchesMissedCall(combinedPreviewText))
-        ) {
-            activeCallKeys.remove(key)
-        }
+        // Missed transition clears the active key inside the IO launch
+        // below: text matching must not run on the main thread, where
+        // listener callbacks are delivered (ANR risk, Android docs).
 
         val shouldObserveSource = pkg != AndroidDialerCandidateDetector.TELECOM_FRAMEWORK_PACKAGE && (
             isCallCategory ||
@@ -156,6 +153,14 @@ class MissedCallNotificationListener : NotificationListenerService() {
 
         val app = application as? UrgentCallGuardApp ?: return
         serviceScope.launch {
+            if (!looksLikeActiveCall && wasPreviouslyActive &&
+                (lowerChannel.contains("missed") ||
+                    MissedCallTextRules.matchesMissedCall(
+                        listOfNotNull(title, text).joinToString(" ")
+                    ))
+            ) {
+                activeCallKeys.remove(key)
+            }
             if (shouldObserveSource) {
                 app.container.escalationEngine.observeCandidateCallPackage(pkg)
             }

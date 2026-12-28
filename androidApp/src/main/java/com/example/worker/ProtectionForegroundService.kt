@@ -32,9 +32,16 @@ object NoOpProtectionServiceControl : ProtectionServiceControl {
 class AndroidProtectionServiceControl(
     private val context: Context
 ) : ProtectionServiceControl {
+    @Volatile private var lastRebindAtMillis: Long = 0L
+
     override fun start() = ProtectionForegroundService.start(context)
     override fun stop() = ProtectionForegroundService.stop(context)
     override fun requestListenerRebind() {
+        // Throttle: rebind is a system binder round-trip; health
+        // refreshes must not spam it (perf, 2026-12-28).
+        val now = System.currentTimeMillis()
+        if (now - lastRebindAtMillis < REBIND_THROTTLE_MILLIS) return
+        lastRebindAtMillis = now
         runCatching {
             android.service.notification.NotificationListenerService.requestRebind(
                 android.content.ComponentName(
@@ -154,3 +161,5 @@ class ProtectionForegroundService : Service() {
         }
     }
 }
+
+private const val REBIND_THROTTLE_MILLIS = 5L * 60L * 1000L
