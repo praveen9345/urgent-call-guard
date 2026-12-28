@@ -67,6 +67,7 @@ class ProtectionForegroundService : Service() {
 
     private val scope = CoroutineScope(SupervisorJob() + Dispatchers.IO)
     @Volatile private var initialized = false
+    @Volatile private var lastStatusPostAtMillis = 0L
 
     override fun onBind(intent: Intent?): IBinder? = null
 
@@ -75,8 +76,26 @@ class ProtectionForegroundService : Service() {
         // Already running: re-starting must be a no-op. Re-running init
         // (notification repost, DataStore reads, recovery) on every
         // start() call was half of an infinite loop slowing the phone.
-        if (initialized) return START_STICKY
+        if (initialized) {
+            // Android 14+ lets the user swipe the FGS notification away
+            // while the service keeps running; a later start() (app
+            // open / watchdog) must bring the visible Protection note
+            // back. Throttled so this can never become the old loop.
+            val now = System.currentTimeMillis()
+            if (now - lastStatusPostAtMillis >= STATUS_REPOST_THROTTLE_MILLIS) {
+                lastStatusPostAtMillis = now
+                scope.launch {
+                    val app2 = application as? UrgentCallGuardApp ?: return@launch
+                    val settings = app2.container.preferencesRepository.getSettings()
+                    app2.container.emergencyNotifier.showProtectionStatusNotification(
+                        settings.missedCallsRequired, settings.detectionWindowMinutes
+                    )
+                }
+            }
+            return START_STICKY
+        }
         initialized = true
+        lastStatusPostAtMillis = System.currentTimeMillis()
         // Foreground immediately (system deadline), real numbers below.
         startForegroundWith(missedCallsRequired = 2, windowMinutes = 15)
         val app = application as? UrgentCallGuardApp
@@ -112,7 +131,7 @@ class ProtectionForegroundService : Service() {
             ?: AndroidEmergencyNotifier(this)
         val notification =
             notifier.buildProtectionStatusNotification(missedCallsRequired, windowMinutes)
-        runCatching {
+        val promoted = runCatching {
             if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.UPSIDE_DOWN_CAKE) {
                 startForeground(
                     AndroidEmergencyNotifier.NOTIF_ID_STATUS,
@@ -122,6 +141,17 @@ class ProtectionForegroundService : Service() {
             } else {
                 startForeground(AndroidEmergencyNotifier.NOTIF_ID_STATUS, notification)
             }
+        }.isSuccess
+        if (!promoted) {
+            // Never silent failure: keep a visible Protection note and
+            // warn; health job / next app open retries the service.
+            val app = application as? UrgentCallGuardApp
+            runCatching {
+                app?.container?.emergencyNotifier?.showProtectionStatusNotification(
+                    missedCallsRequired, windowMinutes
+                )
+            }
+            runCatching { app?.container?.emergencyNotifier?.showHealthAttentionNotification() }
         }
     }
 
@@ -163,3 +193,4 @@ class ProtectionForegroundService : Service() {
 }
 
 private const val REBIND_THROTTLE_MILLIS = 5L * 60L * 1000L
+private const val STATUS_REPOST_THROTTLE_MILLIS = 30_000L

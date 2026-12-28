@@ -21,7 +21,11 @@ data class CallNotificationSnapshot(
     // Notification.when: dialers UPDATE one missed-call notification per
     // repeat call (same key, same postTime) but advance `when` and number.
     val whenMillis: Long = 0L,
-    val notificationNumber: Int = 0
+    val notificationNumber: Int = 0,
+    // True when the listener saw a real incoming/active call end shortly
+    // before this missed-call update. Strongest repeat signal: a new call
+    // really happened even if the dialer reuses key/when/number/text.
+    val hadRecentActiveCall: Boolean = false
 )
 
 object MissedCallTextRules {
@@ -378,6 +382,29 @@ object MissedCallTextRules {
         }
     }
 
+    private val explicitCountRegex = Regex(
+        "(\d{1,2})\s+(?:missed|verpasste|entgangene|llamadas perdidas|" +
+            "appels manqu\u00e9s|chiamate perse|chamadas perdidas|gemiste|" +
+            "nieodebrane|cevaps\u0131z|\u043f\u0440\u043e\u043f\u0443\u0449\u0435\u043d\u043d\u044b\u0445|" +
+            "\u092e\u093f\u0938\u094d\u0921|\u0aae\u0abf\u0ab8\u094d\u0921)"
+    )
+
+    /**
+     * Explicit unread missed-call total carried by a group summary
+     * ("2 missed calls") or Notification.number. Null when absent.
+     */
+    fun parseExplicitMissedCount(
+        title: String?,
+        text: String?,
+        notificationNumber: Int
+    ): Int? {
+        if (notificationNumber in 2..20) return notificationNumber
+        val combined = listOfNotNull(title, text).joinToString(" ").lowercase()
+        if (!matchesMissedCall(combined)) return null
+        val n = explicitCountRegex.find(combined)?.groupValues?.get(1)?.toIntOrNull()
+        return n?.takeIf { it in 2..20 }
+    }
+
     fun hasMissedCallAction(actionTitles: List<String>): Boolean {
         if (actionTitles.isEmpty()) return false
         return actionTitles.any { title ->
@@ -435,7 +462,7 @@ class NotificationCallClassifier {
         // a null/other category. A non-call category is rejected below only
         // when there is also no missed-call signal.
 
-        if (snapshot.isOngoing) {
+        if (snapshot.isOngoing && snapshot.category != CATEGORY_MISSED_CALL) {
             return ClassificationOutcome.Rejected(
                 eventType = "ONGOING_CALL_REJECTED",
                 reason = "Notification has FLAG_ONGOING_EVENT set."
@@ -449,7 +476,16 @@ class NotificationCallClassifier {
             )
         }
 
-        if (snapshot.isGroupSummary) {
+        // Group summary is the ONLY update some dialers post for the 2nd
+        // missed call (children throttled/not reposted). Accept it when it
+        // carries an explicit total ("2 missed calls"); the engine counts
+        // only the increase and suppresses the matching child, so no
+        // double count. Summary without a count stays rejected.
+        if (snapshot.isGroupSummary &&
+            MissedCallTextRules.parseExplicitMissedCount(
+                snapshot.title, snapshot.text, snapshot.notificationNumber
+            ) == null
+        ) {
             return ClassificationOutcome.Rejected(
                 eventType = "GROUP_SUMMARY_REJECTED",
                 reason = "Notification is a group-summary notification."

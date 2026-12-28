@@ -113,7 +113,9 @@ class EscalationEngineUnitTest {
         title: String? = "Missed call",
         text: String? = "Caller",
         whenMillis: Long = 0L,
-        notificationNumber: Int = 0
+        notificationNumber: Int = 0,
+        isGroupSummary: Boolean = false,
+        hadRecentActiveCall: Boolean = false
     ) = CallNotificationSnapshot(
         notificationKey = key,
         packageName = pkg,
@@ -121,14 +123,15 @@ class EscalationEngineUnitTest {
         category = category,
         isOngoing = isOngoing,
         isForegroundService = false,
-        isGroupSummary = false,
+        isGroupSummary = isGroupSummary,
         hasFullScreenIntent = hasFullScreenIntent,
         callType = callType,
         channelId = channelId,
         title = title,
         text = text,
         whenMillis = whenMillis,
-        notificationNumber = notificationNumber
+        notificationNumber = notificationNumber,
+        hadRecentActiveCall = hadRecentActiveCall
     )
 
     @Test
@@ -196,6 +199,101 @@ class EscalationEngineUnitTest {
             missedCallSnapshot(
                 "dialer-key", postTime = t0,
                 whenMillis = clock.nowMillis(), notificationNumber = 2
+            )
+        )
+        assertTrue(r2 is DetectionResult.EmergencyStarted)
+    }
+
+    @Test
+    fun `5e same key when number text repeat counts when a new call ended`() = runTest {
+        // Exact user failure 2026-12-28: dialer updates ONE note, every
+        // field identical, stuck at 1 of 2, no alarm. The listener's
+        // active-call-ended signal must count the repeat.
+        val t0 = clock.nowMillis()
+        fun snap(active: Boolean) = missedCallSnapshot(
+            "dialer-key", postTime = t0, whenMillis = t0, notificationNumber = 0,
+            title = "+49 8442 9599275", text = "Missed call \u00b7 On silent mode",
+            hadRecentActiveCall = active
+        )
+        assertTrue(engine.processNotification(snap(true)) is DetectionResult.ProgressUpdated)
+        clock.advanceMinutes(1)
+        val r2 = engine.processNotification(snap(true))
+        assertTrue(r2 is DetectionResult.EmergencyStarted)
+        assertEquals(RingerModeState.NORMAL, ringer.currentMode)
+        assertEquals(1, notifier.escalationShown)
+        // 3rd repeat during emergency: observed, no second popup.
+        clock.advanceMinutes(1)
+        engine.processNotification(snap(true))
+        assertEquals(1, notifier.escalationShown)
+    }
+
+    @Test
+    fun `5f identical update without new call signal stays duplicate`() = runTest {
+        val t0 = clock.nowMillis()
+        fun snap() = missedCallSnapshot(
+            "dialer-key", postTime = t0, whenMillis = t0,
+            title = "Caller", text = "Missed call"
+        )
+        assertTrue(engine.processNotification(snap()) is DetectionResult.ProgressUpdated)
+        clock.advanceMinutes(1)
+        assertTrue(engine.processNotification(snap()) is DetectionResult.DuplicateIgnored)
+        assertEquals(1, prefs.getState().activeEvents.size)
+    }
+
+    @Test
+    fun `5g summary total two counts second call, child not double counted`() = runTest {
+        val t0 = clock.nowMillis()
+        // Call 1: child counts 1.
+        assertTrue(
+            engine.processNotification(
+                missedCallSnapshot("child-1", postTime = t0, whenMillis = t0)
+            ) is DetectionResult.ProgressUpdated
+        )
+        clock.advanceMinutes(1)
+        // Call 2: only the group summary updates, carrying the total.
+        val r2 = engine.processNotification(
+            missedCallSnapshot(
+                "summary", postTime = t0, whenMillis = t0,
+                title = "Missed calls", text = "2 missed calls",
+                isGroupSummary = true
+            )
+        )
+        assertTrue(r2 is DetectionResult.EmergencyStarted)
+        assertEquals(RingerModeState.NORMAL, ringer.currentMode)
+        assertEquals(1, notifier.escalationShown)
+    }
+
+    @Test
+    fun `5h summary then child burst counts once per call`() = runTest {
+        val t0 = clock.nowMillis()
+        // Summary (total 2, fresh) arrives first: counts to threshold.
+        val r = engine.processNotification(
+            missedCallSnapshot(
+                "summary", postTime = t0, whenMillis = t0,
+                title = "Missed calls", text = "2 missed calls",
+                isGroupSummary = true
+            )
+        )
+        assertTrue(r is DetectionResult.EmergencyStarted)
+        assertEquals(1, notifier.escalationShown)
+    }
+
+    @Test
+    fun `5i content change on same key counts repeat`() = runTest {
+        val t0 = clock.nowMillis()
+        assertTrue(
+            engine.processNotification(
+                missedCallSnapshot(
+                    "dialer-key", postTime = t0, whenMillis = t0,
+                    title = "Caller A", text = "Missed call"
+                )
+            ) is DetectionResult.ProgressUpdated
+        )
+        clock.advanceMinutes(1)
+        val r2 = engine.processNotification(
+            missedCallSnapshot(
+                "dialer-key", postTime = t0, whenMillis = t0,
+                title = "Caller B", text = "Missed call"
             )
         )
         assertTrue(r2 is DetectionResult.EmergencyStarted)

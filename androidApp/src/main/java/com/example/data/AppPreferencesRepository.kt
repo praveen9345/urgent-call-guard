@@ -392,8 +392,13 @@ class DataStorePreferencesRepository(
 
     private fun encodeProcessed(records: List<ProcessedNotificationRecord>): String =
         records.joinToString(separator = "\n") { record ->
-            val safeHash = record.dedupHash.replace("|", "_").replace("\n", "")
-            "$safeHash|${record.processedAtMillis}"
+            fun safe(v: String) = v.replace("|", "_").replace("\n", "")
+            listOf(
+                safe(record.dedupHash), record.processedAtMillis.toString(),
+                safe(record.keyHash), record.explicitMissedCount.toString(),
+                safe(record.fingerprintHash), safe(record.sourcePackage),
+                if (record.wasGroupSummary) "1" else "0"
+            ).joinToString("|")
         }
 
     private fun decodeProcessed(raw: String?): List<ProcessedNotificationRecord> {
@@ -404,7 +409,14 @@ class DataStorePreferencesRepository(
                 if (parts.size < 2) return@mapNotNull null
                 val hash = parts[0].takeIf { it.isNotBlank() } ?: return@mapNotNull null
                 val ts = parts[1].toLongOrNull()?.takeIf { it > 0L } ?: return@mapNotNull null
-                ProcessedNotificationRecord(dedupHash = hash, processedAtMillis = ts)
+                ProcessedNotificationRecord(
+                    dedupHash = hash, processedAtMillis = ts,
+                    keyHash = parts.getOrNull(2).orEmpty(),
+                    explicitMissedCount = parts.getOrNull(3)?.toIntOrNull() ?: 0,
+                    fingerprintHash = parts.getOrNull(4).orEmpty(),
+                    sourcePackage = parts.getOrNull(5).orEmpty(),
+                    wasGroupSummary = parts.getOrNull(6) == "1"
+                )
             }
             .toList()
     }

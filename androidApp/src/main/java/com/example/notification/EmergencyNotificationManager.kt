@@ -133,15 +133,21 @@ class AndroidEmergencyNotifier(
         notificationManager.createNotificationChannel(alertChannel)
         notificationManager.createNotificationChannel(escalationChannel)
         notificationManager.createNotificationChannel(gentleChannel)
+        // DEFAULT + silent: visible in the main shade section (LOW hid
+        // it in collapsed Silent, user saw no Protection notification
+        // 2026-12-28), still no sound and no heads-up popup.
         val statusChannel = NotificationChannel(
             CHANNEL_STATUS_ID,
             loc.getString(R.string.channel_status_name),
-            NotificationManager.IMPORTANCE_LOW
+            NotificationManager.IMPORTANCE_DEFAULT
         ).apply {
             description = loc.getString(R.string.channel_status_desc)
             setShowBadge(false)
+            setSound(null, null)
+            enableVibration(false)
         }
         notificationManager.createNotificationChannel(statusChannel)
+        runCatching { notificationManager.deleteNotificationChannel("protection_status") }
     }
 
     override fun showProtectionStatusNotification(missedCallsRequired: Int, windowMinutes: Int) {
@@ -172,11 +178,9 @@ class AndroidEmergencyNotifier(
             .setLargeIcon(largeIconBitmap)
             .setContentTitle(loc.getString(R.string.notif_protection_on_title))
             .setContentText(body)
-            // Quiet FGS status: LOW importance + silent + onlyAlertOnce
-            // = never heads-up/popup, including after the user swipes
-            // it away (Android 14+ allows dismissing FGS notifications;
-            // the service keeps running and does not repost it).
-            .setPriority(NotificationCompat.PRIORITY_LOW)
+            // Visible FGS status: DEFAULT channel + silent +
+            // onlyAlertOnce = seen in shade, never heads-up/popup.
+            .setPriority(NotificationCompat.PRIORITY_DEFAULT)
             .setCategory(NotificationCompat.CATEGORY_STATUS)
             .setOngoing(true)
             .setOnlyAlertOnce(true)
@@ -574,7 +578,7 @@ class AndroidEmergencyNotifier(
         const val CHANNEL_ALERTS_ID = "urgent_alerts"
         const val CHANNEL_ESCALATION_ID = "escalation_alert"
         const val CHANNEL_GENTLE_ID = "escalation_gentle"
-        const val CHANNEL_STATUS_ID = "protection_status"
+        const val CHANNEL_STATUS_ID = "protection_status_v2"
         private const val NOTIF_ID_EMERGENCY = 1001
         private const val NOTIF_ID_WARNING = 1002
         // Same ID as emergency-active: ONE urgent popup, never stacked.

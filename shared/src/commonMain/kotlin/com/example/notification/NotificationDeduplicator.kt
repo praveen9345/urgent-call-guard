@@ -16,7 +16,12 @@ class NotificationDeduplicator {
     fun checkAndRecord(
         existingRecords: List<ProcessedNotificationRecord>,
         rawKey: String,
-        nowMillis: Long
+        nowMillis: Long,
+        keyHash: String = "",
+        explicitMissedCount: Int = 0,
+        fingerprintHash: String = "",
+        sourcePackage: String = "",
+        wasGroupSummary: Boolean = false
     ): DeduplicationOutcome {
         val hash = hashNotificationKey(rawKey)
         val cutoffMillis = nowMillis - RETENTION_MILLIS
@@ -27,17 +32,33 @@ class NotificationDeduplicator {
 
         val alreadySeen = validRecords.any { it.dedupHash == hash }
         if (alreadySeen) {
+            val observed = if (keyHash.isNotBlank()) {
+                validRecords + ProcessedNotificationRecord(
+                    dedupHash = hash,
+                    processedAtMillis = nowMillis,
+                    keyHash = keyHash,
+                    explicitMissedCount = explicitMissedCount,
+                    fingerprintHash = fingerprintHash,
+                    sourcePackage = sourcePackage,
+                    wasGroupSummary = wasGroupSummary
+                )
+            } else validRecords
             return DeduplicationOutcome(
                 isDuplicate = true,
                 dedupHash = hash,
-                updatedRecords = validRecords.takeLast(MAX_ENTRIES),
+                updatedRecords = observed.takeLast(MAX_ENTRIES),
                 prunedExpiredCount = prunedCount
             )
         }
 
         val appended = (validRecords + ProcessedNotificationRecord(
             dedupHash = hash,
-            processedAtMillis = nowMillis
+            processedAtMillis = nowMillis,
+            keyHash = keyHash,
+            explicitMissedCount = explicitMissedCount,
+            fingerprintHash = fingerprintHash,
+            sourcePackage = sourcePackage,
+            wasGroupSummary = wasGroupSummary
         )).takeLast(MAX_ENTRIES)
 
         return DeduplicationOutcome(

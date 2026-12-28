@@ -175,28 +175,123 @@ class EscalationEngine(
                 }
             }
 
-            // 4. Deduplicate using SHA-256 of StatusBarNotification.key + 2s timestamp bucket
-            // so shade refreshes are ignored while repeated missed calls reusing a key still count.
+            // 4. Count genuine repeats, drop shade refreshes.
+            // Dialers update ONE missed-call notification per repeat call;
+            // on Motorola/Google Dialer the update can keep the same key,
+            // same `when`, number 0 and identical text, so key+time dedup
+            // alone stuck the user at "1 of 2" with no alarm (2026-12-28).
+            // Independent repeat signals, any one counts:
+            //  a) explicit total rose ("2 missed calls" summary / number)
+            //  b) listener saw a real call end just before this update
+            //  c) content fingerprint changed >=15s after last count
+            //  d) new key / new time bucket (original dedup)
             val eventTimeMillis = if (snapshot.whenMillis > 0L) snapshot.whenMillis else snapshot.postTimeMillis
+            val windowMillis = settings.detectionWindowMinutes * 60_000L
+            val windowCutoff = nowMillis - windowMillis
+            val (remainingEvents, expiredEvents) = state.activeEvents.partition { event ->
+                event.timestampMillis >= windowCutoff && event.timestampMillis <= nowMillis + MAX_FUTURE_SKEW_MILLIS
+            }
+            val keyHash = deduplicator.hashNotificationKey(snapshot.notificationKey)
+            val fingerprintHash = deduplicator.hashNotificationKey(
+                "${snapshot.title.orEmpty()}|${snapshot.text.orEmpty()}|" +
+                    "${snapshot.notificationNumber}|${snapshot.whenMillis}"
+            )
+            val explicitCount = MissedCallTextRules.parseExplicitMissedCount(
+                snapshot.title, snapshot.text, snapshot.notificationNumber
+            )
+            val priorForKey = state.processedNotifications.filter { it.keyHash == keyHash }
+            val lastCountedForKeyAt = priorForKey.maxOfOrNull { it.processedAtMillis }
+            val priorExplicitForKey = priorForKey.maxOfOrNull { it.explicitMissedCount } ?: 0
             val dedupRawKey = "${snapshot.notificationKey}|${eventTimeMillis / DEDUP_TIME_BUCKET_MILLIS}|${snapshot.notificationNumber}"
             val dedupOutcome = deduplicator.checkAndRecord(
                 existingRecords = state.processedNotifications,
                 rawKey = dedupRawKey,
-                nowMillis = nowMillis
+                nowMillis = nowMillis,
+                keyHash = keyHash,
+                explicitMissedCount = explicitCount ?: 0,
+                fingerprintHash = fingerprintHash,
+                sourcePackage = snapshot.packageName,
+                wasGroupSummary = snapshot.isGroupSummary
             )
             state = state.copy(processedNotifications = dedupOutcome.updatedRecords)
             appStateRepository.updateState {
                 it.copy(processedNotifications = dedupOutcome.updatedRecords)
             }
 
-            if (dedupOutcome.isDuplicate) {
+            val sinceLastCounted = if (lastCountedForKeyAt == null) Long.MAX_VALUE
+                else nowMillis - lastCountedForKeyAt
+            // Child already included in a summary counted moments ago:
+            // summary+child arrive in one burst; counting both would
+            // ring after a single missed call.
+            val recentSummary = state.processedNotifications.lastOrNull {
+                it.wasGroupSummary && it.sourcePackage == snapshot.packageName &&
+                    nowMillis - it.processedAtMillis in 0..SUMMARY_CHILD_SUPPRESS_MILLIS &&
+                    it.keyHash != keyHash
+            }
+            val countDelta: Int
+            val countReason: String
+            when {
+                explicitCount != null && snapshot.isGroupSummary -> {
+                    // Count only the rise above what is already counted.
+                    // First sighting of a large old unread total counts 1
+                    // (baseline), never an instant false emergency.
+                    val alreadyCounted = maxOf(priorExplicitForKey, remainingEvents.size)
+                    val rise = explicitCount - alreadyCounted
+                    countDelta = when {
+                        // Fresh summary already at/above threshold (both
+                        // children throttled): count it, capped. Stale
+                        // old unread total: baseline 1 only.
+                        priorForKey.isEmpty() && remainingEvents.isEmpty() &&
+                            nowMillis - eventTimeMillis <= windowMillis ->
+                            explicitCount.coerceAtMost(settings.missedCallsRequired)
+                        priorForKey.isEmpty() && remainingEvents.isEmpty() -> 1
+                        rise > 0 -> rise.coerceAtMost(settings.missedCallsRequired)
+                        else -> 0
+                    }
+                    countReason = "summary total $explicitCount"
+                }
+                explicitCount != null && explicitCount > priorExplicitForKey &&
+                    priorForKey.isNotEmpty() -> {
+                    countDelta = (explicitCount - maxOf(priorExplicitForKey, remainingEvents.size))
+                        .coerceIn(1, settings.missedCallsRequired)
+                    countReason = "missed-call total rose to $explicitCount"
+                }
+                !snapshot.isGroupSummary && recentSummary != null &&
+                    recentSummary.explicitMissedCount >= remainingEvents.size &&
+                    remainingEvents.isNotEmpty() && !snapshot.hadRecentActiveCall -> {
+                    countDelta = 0
+                    countReason = "already counted in missed-call summary"
+                }
+                snapshot.hadRecentActiveCall && priorForKey.isNotEmpty() &&
+                    sinceLastCounted >= MIN_REPEAT_INTERVAL_MILLIS -> {
+                    countDelta = 1
+                    countReason = "new call ended, same missed-call note updated"
+                }
+                priorForKey.isNotEmpty() &&
+                    priorForKey.none { it.fingerprintHash == fingerprintHash } &&
+                    sinceLastCounted >= FINGERPRINT_REPEAT_INTERVAL_MILLIS -> {
+                    countDelta = 1
+                    countReason = "missed-call note changed"
+                }
+                dedupOutcome.isDuplicate -> {
+                    countDelta = 0
+                    countReason = "same missed-call note seen again, no new call signal"
+                }
+                else -> {
+                    countDelta = 1
+                    countReason = "new missed-call note"
+                }
+            }
+
+            if (countDelta <= 0) {
                 logger.log(
                     category = HistoryCategory.IGNORED_EVENT,
                     eventType = "DUPLICATE_NOTIFICATION_IGNORED",
-                    message = "Duplicate notification update ignored",
+                    message = "Missed-call note not counted again: $countReason",
                     result = "Ignored",
-                    reason = "Notification key already processed (${dedupOutcome.dedupHash.take(8)})",
+                    reason = countReason,
                     sourcePackage = snapshot.packageName,
+                    activeProgressCount = remainingEvents.size,
                     severity = HistorySeverity.DIAGNOSTIC
                 )
                 return@withLock DetectionResult.DuplicateIgnored(
@@ -204,13 +299,15 @@ class EscalationEngine(
                     sourcePackage = snapshot.packageName
                 )
             }
-
-            // 5. Prune expired rolling-window events
-            val windowMillis = settings.detectionWindowMinutes * 60_000L
-            val windowCutoff = nowMillis - windowMillis
-            val (remainingEvents, expiredEvents) = state.activeEvents.partition { event ->
-                event.timestampMillis >= windowCutoff && event.timestampMillis <= nowMillis + MAX_FUTURE_SKEW_MILLIS
+            val newEvents = (0 until countDelta).map { i ->
+                MissedCallEvent(
+                    timestampMillis = nowMillis,
+                    dedupHash = "${dedupOutcome.dedupHash}-$i",
+                    sourcePackage = snapshot.packageName
+                )
             }
+
+            // 5. Log expired rolling-window events (pruned above)
             if (expiredEvents.isNotEmpty()) {
                 val shouldLogExpired = state.lastLoggedExpiredCleanupAtMillis == null ||
                     nowMillis - state.lastLoggedExpiredCleanupAtMillis!! > DIAGNOSTIC_THROTTLE_MILLIS
@@ -236,12 +333,7 @@ class EscalationEngine(
             if (state.protectionState == ProtectionState.Cooldown) {
                 val cooldownEnd = state.cooldownEndAtMillis
                 if (cooldownEnd != null && nowMillis < cooldownEnd) {
-                    val freshEvent = MissedCallEvent(
-                        timestampMillis = eventTimeMillis,
-                        dedupHash = dedupOutcome.dedupHash,
-                        sourcePackage = snapshot.packageName
-                    )
-                    val freshEvents = remainingEvents + freshEvent
+                    val freshEvents = remainingEvents + newEvents
                     if (freshEvents.size < settings.missedCallsRequired) {
                         appStateRepository.updateState {
                             it.copy(activeEvents = freshEvents)
@@ -303,20 +395,15 @@ class EscalationEngine(
                 )
             }
 
-            // 8. Register valid missed call in rolling window
-            val newEvent = MissedCallEvent(
-                timestampMillis = eventTimeMillis,
-                dedupHash = dedupOutcome.dedupHash,
-                sourcePackage = snapshot.packageName
-            )
-            val updatedEvents = cooldownOverrideEvents ?: (remainingEvents + newEvent)
+            // 8. Register valid missed call(s) in rolling window
+            val updatedEvents = cooldownOverrideEvents ?: (remainingEvents + newEvents)
             val progressCount = updatedEvents.size
             val requiredCount = settings.missedCallsRequired
 
             logger.log(
                 category = HistoryCategory.CALL_DETECTION,
                 eventType = "MISSED_CALL_ACCEPTED",
-                message = "Missed call registered ($progressCount of $requiredCount)",
+                message = "Missed call counted: $progressCount of $requiredCount ($countReason)",
                 result = "Accepted",
                 sourcePackage = snapshot.packageName,
                 activeProgressCount = progressCount,
@@ -457,6 +544,28 @@ class EscalationEngine(
                         emergencyNotifier.showEscalationAlert(
                             progressCount, AlertPolicy.escalationIsGentle(settings),
                             sessionId = sessionId
+                        )
+                        logger.log(
+                            category = HistoryCategory.EMERGENCY_MODE,
+                            eventType = if (health.postNotificationsGranted) {
+                                "URGENT_ALERT_SHOWN"
+                            } else {
+                                "URGENT_ALERT_BLOCKED_NOTIFICATIONS_OFF"
+                            },
+                            message = if (health.postNotificationsGranted) {
+                                "Urgent alert shown, phone ringing loud"
+                            } else {
+                                "Phone ringing loud, but urgent alert cannot " +
+                                    "show: notifications are off for UrgentCall"
+                            },
+                            result = if (health.postNotificationsGranted) "Shown" else "Blocked",
+                            sourcePackage = snapshot.packageName,
+                            emergencySessionId = sessionId,
+                            severity = if (health.postNotificationsGranted) {
+                                HistorySeverity.INFO
+                            } else {
+                                HistorySeverity.WARNING
+                            }
                         )
                     }
 
@@ -1741,5 +1850,8 @@ class EscalationEngine(
         private const val DIAGNOSTIC_THROTTLE_MILLIS = 60_000L
         private const val MAX_FUTURE_SKEW_MILLIS = 5 * 60_000L
         private const val DEDUP_TIME_BUCKET_MILLIS = 2_000L
+        private const val MIN_REPEAT_INTERVAL_MILLIS = 5_000L
+        private const val FINGERPRINT_REPEAT_INTERVAL_MILLIS = 15_000L
+        private const val SUMMARY_CHILD_SUPPRESS_MILLIS = 15_000L
     }
 }

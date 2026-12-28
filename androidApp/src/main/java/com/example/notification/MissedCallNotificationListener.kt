@@ -17,6 +17,11 @@ class MissedCallNotificationListener : NotificationListenerService() {
 
     private val serviceScope = CoroutineScope(SupervisorJob() + Dispatchers.IO)
     private val activeCallKeys = ConcurrentHashMap.newKeySet<String>()
+    private val activeCallFirstSeenAt = ConcurrentHashMap<String, Long>()
+    // Package -> when a real incoming/active call ended. Consumed by the
+    // next missed-call update: proof a NEW call happened even when the
+    // dialer reuses key/when/number/text for the repeat (2026-12-28).
+    private val activeCallEndedAtByPackage = ConcurrentHashMap<String, Long>()
 
     override fun onListenerConnected() {
         super.onListenerConnected()
@@ -95,9 +100,19 @@ class MissedCallNotificationListener : NotificationListenerService() {
             // ~1/s on WhatsApp) carry no new information: drop before
             // reading text / running the engine pipeline. The missed
             // transition (not ongoing / missed category) still passes.
-            if (wasPreviouslyActive) return
-            if (activeCallKeys.size > 200) activeCallKeys.clear()
+            // BUT a key still marked active long after the first call
+            // (missed note had a different key, removal never seen) must
+            // not swallow the NEXT incoming call.
+            val firstSeen = activeCallFirstSeenAt[key]
+            val nowMs = System.currentTimeMillis()
+            if (wasPreviouslyActive && firstSeen != null &&
+                nowMs - firstSeen < ACTIVE_CALL_SUPPRESS_MILLIS
+            ) return
+            if (activeCallKeys.size > 200) {
+                activeCallKeys.clear(); activeCallFirstSeenAt.clear()
+            }
             activeCallKeys.add(key)
+            activeCallFirstSeenAt[key] = nowMs
         }
 
         val title = runCatching {
@@ -131,6 +146,21 @@ class MissedCallNotificationListener : NotificationListenerService() {
                     (isCallCategory || lowerChannel.contains("missed") || lowerChannel.contains("voip")))
             )
 
+        val nowMs = System.currentTimeMillis()
+        val endedAt = activeCallEndedAtByPackage[pkg]
+            ?: activeCallEndedAtByPackage.values.maxOrNull()
+        val looksMissed = lowerChannel.contains("missed") ||
+            notification.category == NotificationCallClassifier.CATEGORY_MISSED_CALL ||
+            MissedCallTextRules.matchesMissedCall(
+                listOfNotNull(title, text).joinToString(" ")
+            )
+        val hadRecentActiveCall = !looksLikeActiveCall && looksMissed &&
+            endedAt != null &&
+            nowMs - endedAt in 0..ACTIVE_CALL_ENDED_WINDOW_MILLIS
+        if (hadRecentActiveCall) {
+            activeCallEndedAtByPackage.entries.removeIf { it.value == endedAt }
+        }
+
         val snapshot = CallNotificationSnapshot(
             notificationKey = key,
             packageName = pkg,
@@ -148,7 +178,9 @@ class MissedCallNotificationListener : NotificationListenerService() {
             actionTitles = actionTitles,
             wasPreviouslyActiveCallKey = wasPreviouslyActive && !looksLikeActiveCall,
             whenMillis = notification.`when`,
-            notificationNumber = notification.number
+            notificationNumber = notification.number,
+            hadRecentActiveCall = hadRecentActiveCall ||
+                (wasPreviouslyActive && !looksLikeActiveCall)
         )
 
         val app = application as? UrgentCallGuardApp ?: return
@@ -160,6 +192,7 @@ class MissedCallNotificationListener : NotificationListenerService() {
                     ))
             ) {
                 activeCallKeys.remove(key)
+                activeCallFirstSeenAt.remove(key)
             }
             if (shouldObserveSource) {
                 app.container.escalationEngine.observeCandidateCallPackage(pkg)
@@ -171,7 +204,19 @@ class MissedCallNotificationListener : NotificationListenerService() {
 
     override fun onNotificationRemoved(sbn: StatusBarNotification?) {
         val key = sbn?.key ?: return
-        activeCallKeys.remove(key)
+        if (activeCallKeys.remove(key)) {
+            activeCallFirstSeenAt.remove(key)
+            // A real call just ended; the missed-call note that follows
+            // is a genuine new missed call, whatever key it reuses.
+            sbn.packageName?.let {
+                activeCallEndedAtByPackage[it] = System.currentTimeMillis()
+            }
+        }
+    }
+
+    private companion object {
+        const val ACTIVE_CALL_SUPPRESS_MILLIS = 90_000L
+        const val ACTIVE_CALL_ENDED_WINDOW_MILLIS = 180_000L
     }
 
     override fun onDestroy() {
