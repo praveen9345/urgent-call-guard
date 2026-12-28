@@ -115,10 +115,10 @@ class MainViewModel(
         val remainingEmergency = if (core.appState.protectionState == ProtectionState.EmergencyRinging) {
             core.appState.emergencySession?.plannedEndAtMillis?.let { endAt ->
                 val rem = (endAt - nowMillis).coerceAtLeast(0L)
-                if (rem == 0L && lastAutoTriggeredEmergencySessionId != core.appState.emergencySession.sessionId) {
-                    lastAutoTriggeredEmergencySessionId = core.appState.emergencySession.sessionId
+                if (rem == 0L && lastAutoTriggeredEmergencySessionId != core.appState.emergencySession!!.sessionId) {
+                    lastAutoTriggeredEmergencySessionId = core.appState.emergencySession!!.sessionId
                     viewModelScope.launch {
-                        container.escalationEngine.onEmergencyTimerExpired(core.appState.emergencySession.sessionId)
+                        container.escalationEngine.onEmergencyTimerExpired(core.appState.emergencySession!!.sessionId)
                     }
                 }
                 rem
