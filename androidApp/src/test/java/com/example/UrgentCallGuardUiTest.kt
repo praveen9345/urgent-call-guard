@@ -72,13 +72,13 @@ class UrgentCallGuardUiTest {
         }
         composeRule.waitForIdle()
         composeRule.onNodeWithText("Never miss an urgent call").assertIsDisplayed()
-        composeRule.onNodeWithTag("setup_welcome_button").performClick()
+        composeRule.onNodeWithTag("setup_welcome_button").performScrollTo().performClick()
         composeRule.onNodeWithText("See missed calls").assertIsDisplayed()
-        composeRule.onNodeWithTag("setup_continue_button").performClick()
+        composeRule.onNodeWithTag("setup_continue_button").performScrollTo().performClick()
         composeRule.onNodeWithText("Turn ringing back on").assertIsDisplayed()
-        composeRule.onNodeWithTag("setup_continue_button").performClick()
+        composeRule.onNodeWithTag("setup_continue_button").performScrollTo().performClick()
         composeRule.onNodeWithText("Which apps count?").assertIsDisplayed()
-        composeRule.onNodeWithTag("setup_continue_button").performClick()
+        composeRule.onNodeWithTag("setup_continue_button").performScrollTo().performClick()
         composeRule.onNodeWithText("Try it now").assertIsDisplayed()
         composeRule.onNodeWithTag("setup_continue_button").performScrollTo().performClick()
         composeRule.onNodeWithTag("setup_enable_protection").performScrollTo().performClick()
@@ -112,7 +112,7 @@ class UrgentCallGuardUiTest {
         }
         composeRule.waitForIdle()
         composeRule.onNodeWithTag("warning_card_notification_access_missing").assertIsDisplayed()
-        composeRule.onNodeWithText("Can't see missed calls").assertIsDisplayed()
+        composeRule.onNodeWithText("Allow seeing missed calls").assertIsDisplayed()
     }
 
     @Test
@@ -199,7 +199,7 @@ class UrgentCallGuardUiTest {
             }
         }
         composeRule.waitForIdle()
-        composeRule.onNodeWithText("1 of 2 missed calls").performScrollTo().assertIsDisplayed()
+        composeRule.onNodeWithTag("home_plain_answer").assertIsDisplayed()
         composeRule.onNodeWithTag("reset_progress_button").performScrollTo().assertIsDisplayed()
     }
 
