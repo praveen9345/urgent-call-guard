@@ -1,5 +1,5 @@
 <resources>
-    <string name="app_name">Urgent Call</string>
+    <string name="app_name">UrgentCall</string>
     <string name="app_tagline">জরুরি বারবার আসা কল কখনো মিস করবেন না।</string>
     <string name="notification_listener_label">Urgent Call ডিটেক্টর</string>
 

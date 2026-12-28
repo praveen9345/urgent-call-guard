@@ -1,5 +1,5 @@
 <resources>
-    <string name="app_name">Urgent Call</string>
+    <string name="app_name">UrgentCall</string>
     <string name="app_tagline">Không bao giờ bỏ lỡ cuộc gọi lặp lại khẩn cấp.</string>
     <string name="notification_listener_label">Trình phát hiện Urgent Call</string>
 

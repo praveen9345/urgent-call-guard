@@ -1,6 +1,7 @@
 package com.example.domain
 
 import com.example.model.HistorySeverity
+import com.example.model.InterruptionFilterState
 import com.example.model.RingerModeState
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -11,7 +12,9 @@ sealed interface TestProtectionUiState {
     data object Idle : TestProtectionUiState
     data class Running(
         val originalMode: RingerModeState,
-        val remainingSeconds: Int
+        val remainingSeconds: Int,
+        val originalInterruptionFilter: InterruptionFilterState = InterruptionFilterState.UNKNOWN,
+        val appliedInterruptionFilter: InterruptionFilterState = InterruptionFilterState.UNKNOWN
     ) : TestProtectionUiState
 
     data class Passed(
@@ -35,6 +38,8 @@ class TestProtectionRunner(
 
     suspend fun runTest(): TestProtectionUiState {
         val originalMode = escalationEngine.recordTestStarted()
+        var originalFilter = ringerController.getCurrentInterruptionFilter()
+        var appliedFilter = InterruptionFilterState.UNKNOWN
 
         if (!ringerController.hasDndPolicyAccess()) {
             val reason = "Do Not Disturb access is not granted."
@@ -82,6 +87,8 @@ class TestProtectionRunner(
                 return failed
             }
             is RingerOperationResult.Success -> {
+                originalFilter = setNormalResult.previousInterruptionFilter
+                appliedFilter = setNormalResult.appliedInterruptionFilter
                 escalationEngine.recordTestStep(
                     eventType = "TEST_NORMAL_APPLIED",
                     message = "Test switched ${originalMode.displayName} → Normal (verified)",
@@ -97,23 +104,29 @@ class TestProtectionRunner(
             for (sec in durationSeconds downTo 1) {
                 _state.value = TestProtectionUiState.Running(
                     originalMode = originalMode,
-                    remainingSeconds = sec
+                    remainingSeconds = sec,
+                    originalInterruptionFilter = originalFilter,
+                    appliedInterruptionFilter = appliedFilter
                 )
                 delay(tickDelayMillis)
             }
         } catch (ce: kotlinx.coroutines.CancellationException) {
-            safelyRestoreAfterCancel(originalMode)
+            safelyRestoreAfterCancel(originalMode, originalFilter, appliedFilter)
             _state.value = TestProtectionUiState.Idle
             throw ce
         }
 
-        return completeRestoration(originalMode)
+        return completeRestoration(originalMode, originalFilter, appliedFilter)
     }
 
     suspend fun cancelAndRestore() {
         val current = _state.value
         if (current is TestProtectionUiState.Running) {
-            safelyRestoreAfterCancel(current.originalMode)
+            safelyRestoreAfterCancel(
+                current.originalMode,
+                current.originalInterruptionFilter,
+                current.appliedInterruptionFilter
+            )
             _state.value = TestProtectionUiState.Idle
         }
     }
@@ -122,10 +135,20 @@ class TestProtectionRunner(
         _state.value = TestProtectionUiState.Idle
     }
 
-    private suspend fun safelyRestoreAfterCancel(originalMode: RingerModeState) {
+    private suspend fun safelyRestoreAfterCancel(
+        originalMode: RingerModeState,
+        originalFilter: InterruptionFilterState,
+        appliedFilter: InterruptionFilterState
+    ) {
         val currentMode = ringerController.getCurrentRingerMode()
-        if (currentMode == RingerModeState.NORMAL && originalMode.isQuietMode) {
-            ringerController.restoreRingerMode(originalMode)
+        if (currentMode == RingerModeState.NORMAL) {
+            // Restore ringer + exact previous DND state (also when the phone
+            // was already Normal but DND was on before the test).
+            ringerController.restoreRingerMode(
+                targetMode = originalMode,
+                targetInterruptionFilter = originalFilter,
+                expectedCurrentInterruptionFilter = appliedFilter
+            )
         }
         escalationEngine.recordTestStep(
             eventType = "TEST_CANCELLED",
@@ -137,7 +160,11 @@ class TestProtectionRunner(
         )
     }
 
-    private suspend fun completeRestoration(originalMode: RingerModeState): TestProtectionUiState {
+    private suspend fun completeRestoration(
+        originalMode: RingerModeState,
+        originalFilter: InterruptionFilterState,
+        appliedFilter: InterruptionFilterState
+    ): TestProtectionUiState {
         val modeBeforeRestore = ringerController.getCurrentRingerMode()
         if (modeBeforeRestore != RingerModeState.NORMAL) {
             val detail = "Original mode was ${originalMode.displayName}. Restoration was skipped because you changed the ringer mode manually during the test."
@@ -161,6 +188,13 @@ class TestProtectionRunner(
         }
 
         if (!originalMode.isQuietMode) {
+            // Phone was already Normal, but switching may have turned DND
+            // off; put the exact previous DND state back.
+            ringerController.restoreRingerMode(
+                targetMode = originalMode,
+                targetInterruptionFilter = originalFilter,
+                expectedCurrentInterruptionFilter = appliedFilter
+            )
             val detail = "Phone was already in ${originalMode.displayName} mode. DND access and Normal mode verification succeeded."
             escalationEngine.recordTestStep(
                 eventType = "TEST_PASSED",
@@ -175,11 +209,21 @@ class TestProtectionRunner(
             return passed
         }
 
-        return when (val restoreResult = ringerController.restoreRingerMode(originalMode)) {
+        return when (val restoreResult = ringerController.restoreRingerMode(
+            targetMode = originalMode,
+            targetInterruptionFilter = originalFilter,
+            expectedCurrentInterruptionFilter = appliedFilter
+        )) {
             is RingerOperationResult.Success -> {
                 escalationEngine.recordTestStep(
                     eventType = "TEST_RESTORED",
-                    message = "Test restored Normal → ${originalMode.displayName} (verified)",
+                    message = "Test restored Normal → ${originalMode.displayName} (verified)" + when {
+                        restoreResult.interruptionFilterRestored ->
+                            " (${originalFilter.displayName} restored)"
+                        restoreResult.interruptionFilterSkippedManualChange ->
+                            " (Do Not Disturb left as you set it)"
+                        else -> ""
+                    },
                     result = "Restored",
                     previousMode = RingerModeState.NORMAL,
                     resultingMode = originalMode,

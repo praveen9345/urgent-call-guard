@@ -8,6 +8,7 @@ import com.example.model.DetectionResult
 import com.example.model.EmergencySession
 import com.example.model.HistoryCategory
 import com.example.model.HistorySeverity
+import com.example.model.InterruptionFilterState
 import com.example.model.MissedCallEvent
 import com.example.model.PermissionHealth
 import com.example.model.PersistedAppState
@@ -405,7 +406,8 @@ class EscalationEngine(
                 previousRingerMode = currentMode,
                 startedAtMillis = nowMillis,
                 plannedEndAtMillis = plannedEnd,
-                appChangedModeSuccessfully = false
+                appChangedModeSuccessfully = false,
+                previousInterruptionFilter = ringerController.getCurrentInterruptionFilter()
             )
 
             appStateRepository.updateState {
@@ -417,7 +419,11 @@ class EscalationEngine(
 
             return@withLock when (val opResult = ringerController.setRingerModeNormal()) {
                 is RingerOperationResult.Success -> {
-                    val confirmedSession = pendingSession.copy(appChangedModeSuccessfully = true)
+                    val confirmedSession = pendingSession.copy(
+                        appChangedModeSuccessfully = true,
+                        previousInterruptionFilter = opResult.previousInterruptionFilter,
+                        appliedInterruptionFilter = opResult.appliedInterruptionFilter
+                    )
                     appStateRepository.updateState {
                         it.copy(
                             protectionState = ProtectionState.EmergencyRinging,
@@ -609,12 +615,22 @@ class EscalationEngine(
 
         appStateRepository.updateState { it.copy(protectionState = ProtectionState.Restoring) }
 
-        when (val result = ringerController.restoreRingerMode(session.previousRingerMode)) {
+        when (val result = ringerController.restoreRingerMode(
+            targetMode = session.previousRingerMode,
+            targetInterruptionFilter = session.previousInterruptionFilter,
+            expectedCurrentInterruptionFilter = session.appliedInterruptionFilter
+        )) {
             is RingerOperationResult.Success -> {
                 logger.log(
                     category = HistoryCategory.RESTORATION,
                     eventType = "PREVIOUS_MODE_RESTORED",
-                    message = "Normal → ${session.previousRingerMode.displayName}",
+                    message = "Normal → ${session.previousRingerMode.displayName}" + when {
+                        result.interruptionFilterRestored ->
+                            " (${session.previousInterruptionFilter.displayName} restored)"
+                        result.interruptionFilterSkippedManualChange ->
+                            " (Do Not Disturb left as you set it)"
+                        else -> ""
+                    },
                     result = "Restored",
                     previousMode = RingerModeState.NORMAL,
                     resultingMode = session.previousRingerMode,

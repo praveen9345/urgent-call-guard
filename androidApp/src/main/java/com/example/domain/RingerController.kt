@@ -3,12 +3,21 @@ package com.example.domain
 import android.app.NotificationManager
 import android.content.Context
 import android.media.AudioManager
+import com.example.model.InterruptionFilterState
 import com.example.model.RingerModeState
 
 sealed interface RingerOperationResult {
     data class Success(
         val previousMode: RingerModeState,
-        val appliedMode: RingerModeState
+        val appliedMode: RingerModeState,
+        // DND (interruption filter) before / after this operation.
+        val previousInterruptionFilter: InterruptionFilterState = InterruptionFilterState.UNKNOWN,
+        val appliedInterruptionFilter: InterruptionFilterState = InterruptionFilterState.UNKNOWN,
+        // Restore only: true when the exact previous DND state is back in place.
+        val interruptionFilterRestored: Boolean = false,
+        // Restore only: true when DND was left alone because the user changed
+        // it manually while the app had switched the ringer to Normal.
+        val interruptionFilterSkippedManualChange: Boolean = false
     ) : RingerOperationResult
 
     data class PermissionDenied(val reason: String) : RingerOperationResult
@@ -18,9 +27,24 @@ sealed interface RingerOperationResult {
 
 interface RingerController {
     fun getCurrentRingerMode(): RingerModeState
+    fun getCurrentInterruptionFilter(): InterruptionFilterState
     fun hasDndPolicyAccess(): Boolean
     fun setRingerModeNormal(): RingerOperationResult
-    fun restoreRingerMode(targetMode: RingerModeState): RingerOperationResult
+
+    /**
+     * Restore [targetMode] and, when known, the exact previous DND state
+     * [targetInterruptionFilter]. Setting RINGER_MODE_SILENT switches DND on
+     * on many devices (Motorola included), so the filter is re-applied after
+     * the ringer change. If the current filter differs from
+     * [expectedCurrentInterruptionFilter] (the state right after the app
+     * switched to Normal) and is not already the target, the user changed
+     * DND manually and it is left untouched.
+     */
+    fun restoreRingerMode(
+        targetMode: RingerModeState,
+        targetInterruptionFilter: InterruptionFilterState = InterruptionFilterState.UNKNOWN,
+        expectedCurrentInterruptionFilter: InterruptionFilterState = InterruptionFilterState.UNKNOWN
+    ): RingerOperationResult
 }
 
 class AndroidRingerController(
@@ -42,6 +66,18 @@ class AndroidRingerController(
         }.getOrDefault(RingerModeState.UNKNOWN)
     }
 
+    override fun getCurrentInterruptionFilter(): InterruptionFilterState {
+        return runCatching {
+            when (notificationManager.currentInterruptionFilter) {
+                NotificationManager.INTERRUPTION_FILTER_ALL -> InterruptionFilterState.ALL
+                NotificationManager.INTERRUPTION_FILTER_PRIORITY -> InterruptionFilterState.PRIORITY
+                NotificationManager.INTERRUPTION_FILTER_NONE -> InterruptionFilterState.NONE
+                NotificationManager.INTERRUPTION_FILTER_ALARMS -> InterruptionFilterState.ALARMS
+                else -> InterruptionFilterState.UNKNOWN
+            }
+        }.getOrDefault(InterruptionFilterState.UNKNOWN)
+    }
+
     override fun hasDndPolicyAccess(): Boolean {
         return runCatching { notificationManager.isNotificationPolicyAccessGranted }
             .getOrDefault(false)
@@ -54,14 +90,16 @@ class AndroidRingerController(
             )
         }
         val previous = getCurrentRingerMode()
+        val previousFilter = getCurrentInterruptionFilter()
         return try {
-            // Only perform the minimal ringerMode change; never overwrite full DND rules.
             audioManager.ringerMode = AudioManager.RINGER_MODE_NORMAL
             val verified = getCurrentRingerMode()
             if (verified == RingerModeState.NORMAL) {
                 RingerOperationResult.Success(
                     previousMode = previous,
-                    appliedMode = RingerModeState.NORMAL
+                    appliedMode = RingerModeState.NORMAL,
+                    previousInterruptionFilter = previousFilter,
+                    appliedInterruptionFilter = getCurrentInterruptionFilter()
                 )
             } else {
                 RingerOperationResult.Failed(
@@ -79,7 +117,11 @@ class AndroidRingerController(
         }
     }
 
-    override fun restoreRingerMode(targetMode: RingerModeState): RingerOperationResult {
+    override fun restoreRingerMode(
+        targetMode: RingerModeState,
+        targetInterruptionFilter: InterruptionFilterState,
+        expectedCurrentInterruptionFilter: InterruptionFilterState
+    ): RingerOperationResult {
         if (!hasDndPolicyAccess()) {
             return RingerOperationResult.PermissionDenied(
                 "Notification Policy (DND) access was revoked before restoration."
@@ -93,14 +135,51 @@ class AndroidRingerController(
                 return RingerOperationResult.Failed("Cannot restore unknown previous ringer mode.")
             }
         }
+        val targetAndroidFilter = when (targetInterruptionFilter) {
+            InterruptionFilterState.ALL -> NotificationManager.INTERRUPTION_FILTER_ALL
+            InterruptionFilterState.PRIORITY -> NotificationManager.INTERRUPTION_FILTER_PRIORITY
+            InterruptionFilterState.NONE -> NotificationManager.INTERRUPTION_FILTER_NONE
+            InterruptionFilterState.ALARMS -> NotificationManager.INTERRUPTION_FILTER_ALARMS
+            InterruptionFilterState.UNKNOWN -> null
+        }
         val current = getCurrentRingerMode()
+        val currentFilter = getCurrentInterruptionFilter()
+        // Manual DND change while we held the ringer at Normal: respect it.
+        val manualFilterChange = targetAndroidFilter != null &&
+            expectedCurrentInterruptionFilter != InterruptionFilterState.UNKNOWN &&
+            currentFilter != expectedCurrentInterruptionFilter &&
+            currentFilter != targetInterruptionFilter
         return try {
-            audioManager.ringerMode = targetAndroidMode
+            // Ringer and DND are linked on Android: setting Silent can switch
+            // DND on, setting filter ALL can flip the ringer back. Converge
+            // with a bounded loop, filter applied after the ringer change.
+            repeat(3) {
+                if (getCurrentRingerMode() != targetMode) {
+                    audioManager.ringerMode = targetAndroidMode
+                }
+                if (targetAndroidFilter != null && !manualFilterChange &&
+                    getCurrentInterruptionFilter() != targetInterruptionFilter
+                ) {
+                    notificationManager.setInterruptionFilter(targetAndroidFilter)
+                }
+                if (getCurrentRingerMode() == targetMode &&
+                    (targetAndroidFilter == null || manualFilterChange ||
+                        getCurrentInterruptionFilter() == targetInterruptionFilter)
+                ) {
+                    return@repeat
+                }
+            }
             val verified = getCurrentRingerMode()
             if (verified == targetMode) {
+                val finalFilter = getCurrentInterruptionFilter()
                 RingerOperationResult.Success(
                     previousMode = current,
-                    appliedMode = targetMode
+                    appliedMode = targetMode,
+                    previousInterruptionFilter = currentFilter,
+                    appliedInterruptionFilter = finalFilter,
+                    interruptionFilterRestored = targetAndroidFilter != null &&
+                        !manualFilterChange && finalFilter == targetInterruptionFilter,
+                    interruptionFilterSkippedManualChange = manualFilterChange
                 )
             } else {
                 RingerOperationResult.Failed(

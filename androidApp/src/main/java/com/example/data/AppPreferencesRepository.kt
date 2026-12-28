@@ -12,6 +12,7 @@ import androidx.datastore.preferences.core.stringSetPreferencesKey
 import com.example.i18n.LocaleHelper
 import com.example.model.AppSettings
 import com.example.model.EmergencySession
+import com.example.model.InterruptionFilterState
 import com.example.model.MissedCallEvent
 import com.example.model.PersistedAppState
 import com.example.model.ProcessedNotificationRecord
@@ -73,6 +74,8 @@ class DataStorePreferencesRepository(
         val EMERGENCY_STARTED_AT = longPreferencesKey("emergency_started_at")
         val EMERGENCY_PLANNED_END_AT = longPreferencesKey("emergency_planned_end_at")
         val EMERGENCY_APP_CHANGED_MODE = booleanPreferencesKey("emergency_app_changed_mode")
+        val EMERGENCY_PREV_FILTER = stringPreferencesKey("emergency_prev_interruption_filter")
+        val EMERGENCY_APPLIED_FILTER = stringPreferencesKey("emergency_applied_interruption_filter")
 
         val COOLDOWN_END_AT = longPreferencesKey("cooldown_end_at")
         val LAST_ERROR_MESSAGE = stringPreferencesKey("last_error_message")
@@ -252,7 +255,13 @@ class DataStorePreferencesRepository(
                 previousRingerMode = prevMode,
                 startedAtMillis = startedAt,
                 plannedEndAtMillis = plannedEndAt?.takeIf { it > 0L },
-                appChangedModeSuccessfully = appChanged
+                appChangedModeSuccessfully = appChanged,
+                previousInterruptionFilter = InterruptionFilterState.fromNameOrNull(
+                    prefs[Keys.EMERGENCY_PREV_FILTER]
+                ) ?: InterruptionFilterState.UNKNOWN,
+                appliedInterruptionFilter = InterruptionFilterState.fromNameOrNull(
+                    prefs[Keys.EMERGENCY_APPLIED_FILTER]
+                ) ?: InterruptionFilterState.UNKNOWN
             )
         } else null
 
@@ -292,12 +301,16 @@ class DataStorePreferencesRepository(
                 prefs.remove(Keys.EMERGENCY_PLANNED_END_AT)
             }
             prefs[Keys.EMERGENCY_APP_CHANGED_MODE] = session.appChangedModeSuccessfully
+            prefs[Keys.EMERGENCY_PREV_FILTER] = session.previousInterruptionFilter.name
+            prefs[Keys.EMERGENCY_APPLIED_FILTER] = session.appliedInterruptionFilter.name
         } else {
             prefs.remove(Keys.EMERGENCY_SESSION_ID)
             prefs.remove(Keys.EMERGENCY_PREV_MODE)
             prefs.remove(Keys.EMERGENCY_STARTED_AT)
             prefs.remove(Keys.EMERGENCY_PLANNED_END_AT)
             prefs.remove(Keys.EMERGENCY_APP_CHANGED_MODE)
+            prefs.remove(Keys.EMERGENCY_PREV_FILTER)
+            prefs.remove(Keys.EMERGENCY_APPLIED_FILTER)
         }
 
         if (state.cooldownEndAtMillis != null) {

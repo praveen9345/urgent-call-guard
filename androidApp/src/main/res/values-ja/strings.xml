@@ -1,5 +1,5 @@
 <resources>
-    <string name="app_name">Urgent Call</string>
+    <string name="app_name">UrgentCall</string>
     <string name="app_tagline">緊急の連続着信を二度と逃しません。</string>
     <string name="notification_listener_label">Urgent Call 検出サービス</string>
 

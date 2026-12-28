@@ -17,6 +17,7 @@ import com.example.model.DialerCandidate
 import com.example.model.EmergencySession
 import com.example.model.HistoryCategory
 import com.example.model.HistoryEntry
+import com.example.model.InterruptionFilterState
 import com.example.model.PermissionHealth
 import com.example.model.PersistedAppState
 import com.example.model.ProtectionState
@@ -361,6 +362,63 @@ class EscalationEngineUnitTest {
         assertTrue(history.entries.any {
             it.message.contains("Automatic restoration skipped because the ringer mode was changed manually")
         })
+    }
+
+    @Test
+    fun `20b DND off plus Silent stays DND off after emergency restore`() = runTest {
+        ringer.currentMode = RingerModeState.SILENT
+        ringer.currentFilter = InterruptionFilterState.ALL // DND off
+        engine.processNotification(missedCallSnapshot("k1"))
+        clock.advanceMinutes(1)
+        engine.processNotification(missedCallSnapshot("k2"))
+        val sessionId = prefs.getState().emergencySession?.sessionId
+        clock.advanceMinutes(10)
+        engine.onEmergencyTimerExpired(sessionId)
+        assertEquals(RingerModeState.SILENT, ringer.currentMode)
+        assertEquals(InterruptionFilterState.ALL, ringer.currentFilter)
+        assertTrue(history.entries.any { it.message.contains("Do Not Disturb off restored") })
+    }
+
+    @Test
+    fun `20c DND priority before emergency is restored exactly`() = runTest {
+        ringer.currentMode = RingerModeState.SILENT
+        ringer.currentFilter = InterruptionFilterState.PRIORITY
+        engine.processNotification(missedCallSnapshot("k1"))
+        clock.advanceMinutes(1)
+        engine.processNotification(missedCallSnapshot("k2"))
+        val sessionId = prefs.getState().emergencySession?.sessionId
+        assertEquals(InterruptionFilterState.ALL, ringer.currentFilter)
+        clock.advanceMinutes(10)
+        engine.onEmergencyTimerExpired(sessionId)
+        assertEquals(RingerModeState.SILENT, ringer.currentMode)
+        assertEquals(InterruptionFilterState.PRIORITY, ringer.currentFilter)
+    }
+
+    @Test
+    fun `20d manual DND change during emergency is not overridden`() = runTest {
+        ringer.currentMode = RingerModeState.SILENT
+        ringer.currentFilter = InterruptionFilterState.ALL
+        engine.processNotification(missedCallSnapshot("k1"))
+        clock.advanceMinutes(1)
+        engine.processNotification(missedCallSnapshot("k2"))
+        val sessionId = prefs.getState().emergencySession?.sessionId
+        // User turns DND on manually while emergency ringing is active
+        ringer.currentFilter = InterruptionFilterState.NONE
+        clock.advanceMinutes(10)
+        engine.onEmergencyTimerExpired(sessionId)
+        assertEquals(RingerModeState.SILENT, ringer.currentMode)
+        assertEquals(InterruptionFilterState.NONE, ringer.currentFilter)
+    }
+
+    @Test
+    fun `20e test protection keeps DND off when it was off`() = runTest {
+        ringer.currentMode = RingerModeState.SILENT
+        ringer.currentFilter = InterruptionFilterState.ALL
+        val result = testRunner.runTest()
+        assertTrue(result is TestProtectionUiState.Passed)
+        assertEquals(RingerModeState.SILENT, ringer.currentMode)
+        assertEquals(InterruptionFilterState.ALL, ringer.currentFilter)
+        assertTrue(history.entries.any { it.message.contains("Do Not Disturb off restored") })
     }
 
     @Test
@@ -926,25 +984,58 @@ class EscalationEngineUnitTest {
 
     private class FakeRingerController(initialMode: RingerModeState) : RingerController {
         var currentMode: RingerModeState = initialMode
+        // Simulates Motorola/Android linkage: Silent switches DND on,
+        // Normal switches DND off, unless the exact filter is re-applied.
+        var currentFilter: InterruptionFilterState = InterruptionFilterState.ALL
         var dndGranted: Boolean = true
         var failNextChange: Boolean = false
 
         override fun getCurrentRingerMode(): RingerModeState = currentMode
+        override fun getCurrentInterruptionFilter(): InterruptionFilterState = currentFilter
         override fun hasDndPolicyAccess(): Boolean = dndGranted
         override fun setRingerModeNormal(): RingerOperationResult {
             if (!dndGranted) return RingerOperationResult.PermissionDenied("DND denied")
             if (failNextChange) return RingerOperationResult.Failed("OEM refused")
             val prev = currentMode
+            val prevFilter = currentFilter
             currentMode = RingerModeState.NORMAL
-            return RingerOperationResult.Success(prev, RingerModeState.NORMAL)
+            currentFilter = InterruptionFilterState.ALL
+            return RingerOperationResult.Success(
+                prev, RingerModeState.NORMAL,
+                previousInterruptionFilter = prevFilter,
+                appliedInterruptionFilter = currentFilter
+            )
         }
 
-        override fun restoreRingerMode(targetMode: RingerModeState): RingerOperationResult {
+        override fun restoreRingerMode(
+            targetMode: RingerModeState,
+            targetInterruptionFilter: InterruptionFilterState,
+            expectedCurrentInterruptionFilter: InterruptionFilterState
+        ): RingerOperationResult {
             if (!dndGranted) return RingerOperationResult.PermissionDenied("DND denied")
             if (failNextChange) return RingerOperationResult.Failed("OEM refused")
             val prev = currentMode
+            val prevFilter = currentFilter
+            val manual = targetInterruptionFilter != InterruptionFilterState.UNKNOWN &&
+                expectedCurrentInterruptionFilter != InterruptionFilterState.UNKNOWN &&
+                currentFilter != expectedCurrentInterruptionFilter &&
+                currentFilter != targetInterruptionFilter
             currentMode = targetMode
-            return RingerOperationResult.Success(prev, targetMode)
+            if (targetMode == RingerModeState.SILENT) {
+                currentFilter = InterruptionFilterState.PRIORITY // system side effect
+            }
+            if (!manual && targetInterruptionFilter != InterruptionFilterState.UNKNOWN) {
+                currentFilter = targetInterruptionFilter
+            }
+            return RingerOperationResult.Success(
+                prev, targetMode,
+                previousInterruptionFilter = prevFilter,
+                appliedInterruptionFilter = currentFilter,
+                interruptionFilterRestored = !manual &&
+                    targetInterruptionFilter != InterruptionFilterState.UNKNOWN &&
+                    currentFilter == targetInterruptionFilter,
+                interruptionFilterSkippedManualChange = manual
+            )
         }
     }
 

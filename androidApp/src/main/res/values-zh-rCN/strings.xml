@@ -1,5 +1,5 @@
 <resources>
-    <string name="app_name">Urgent Call</string>
+    <string name="app_name">UrgentCall</string>
     <string name="app_tagline">绝不错过任何紧急重复来电。</string>
     <string name="notification_listener_label">Urgent Call 检测器</string>
 

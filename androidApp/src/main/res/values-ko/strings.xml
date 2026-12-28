@@ -1,5 +1,5 @@
 <resources>
-    <string name="app_name">Urgent Call</string>
+    <string name="app_name">UrgentCall</string>
     <string name="app_tagline">긴급한 반복 전화를 절대 놓치지 마세요.</string>
     <string name="notification_listener_label">Urgent Call 감지기</string>
 

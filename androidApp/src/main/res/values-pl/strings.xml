@@ -1,5 +1,5 @@
 <resources>
-    <string name="app_name">Urgent Call</string>
+    <string name="app_name">UrgentCall</string>
     <string name="app_tagline">Nie przegap pilnego powtarzanego połączenia.</string>
     <string name="notification_listener_label">Detektor pilnych połączeń</string>
 
