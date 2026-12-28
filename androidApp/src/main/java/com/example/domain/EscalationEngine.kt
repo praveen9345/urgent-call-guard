@@ -173,7 +173,8 @@ class EscalationEngine(
 
             // 4. Deduplicate using SHA-256 of StatusBarNotification.key + 2s timestamp bucket
             // so shade refreshes are ignored while repeated missed calls reusing a key still count.
-            val dedupRawKey = "${snapshot.notificationKey}|${snapshot.postTimeMillis / DEDUP_TIME_BUCKET_MILLIS}"
+            val eventTimeMillis = if (snapshot.whenMillis > 0L) snapshot.whenMillis else snapshot.postTimeMillis
+            val dedupRawKey = "${snapshot.notificationKey}|${eventTimeMillis / DEDUP_TIME_BUCKET_MILLIS}|${snapshot.notificationNumber}"
             val dedupOutcome = deduplicator.checkAndRecord(
                 existingRecords = state.processedNotifications,
                 rawKey = dedupRawKey,
@@ -288,7 +289,7 @@ class EscalationEngine(
 
             // 8. Register valid missed call in rolling window
             val newEvent = MissedCallEvent(
-                timestampMillis = snapshot.postTimeMillis,
+                timestampMillis = eventTimeMillis,
                 dedupHash = dedupOutcome.dedupHash,
                 sourcePackage = snapshot.packageName
             )
@@ -870,6 +871,7 @@ class EscalationEngine(
                         cooldownEndAtMillis = null
                     )
                 }
+                emergencyNotifier.dismissProtectionStatusNotification()
                 logger.log(
                     category = HistoryCategory.USER_ACTION,
                     eventType = "PROTECTION_DISABLED",
@@ -901,6 +903,9 @@ class EscalationEngine(
                         lastErrorMessage = null
                     )
                 }
+                emergencyNotifier.showProtectionStatusNotification(
+                    settings.missedCallsRequired, settings.detectionWindowMinutes
+                )
                 logger.log(
                     category = HistoryCategory.USER_ACTION,
                     eventType = "PROTECTION_ENABLED",
@@ -1039,6 +1044,11 @@ class EscalationEngine(
                     monitoringEnabled = enableMonitoring,
                     protectionState = targetState,
                     lastErrorMessage = null
+                )
+            }
+            if (enableMonitoring) {
+                emergencyNotifier.showProtectionStatusNotification(
+                    settings.missedCallsRequired, settings.detectionWindowMinutes
                 )
             }
             logger.log(
@@ -1286,6 +1296,11 @@ class EscalationEngine(
                 settings.additionalTrustedPackages
             )
 
+            if (state.monitoringEnabled) {
+                emergencyNotifier.showProtectionStatusNotification(
+                    settings.missedCallsRequired, settings.detectionWindowMinutes
+                )
+            }
             // 1. Clean expired deduplication records & expired rolling-window events
             val prunedDedup = deduplicator.pruneOnly(state.processedNotifications, nowMillis)
             val windowCutoff = nowMillis - settings.detectionWindowMinutes * 60_000L

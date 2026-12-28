@@ -187,7 +187,10 @@ class AndroidDialerCandidateDetector(
             "com.oneplus.dialer",
             "com.miui.contacts",
             "com.asus.contacts",
-            "com.oppo.dialer"
+            "com.oppo.dialer",
+            "com.motorola.dialer",
+            "com.motorola.contacts",
+            "com.motorola.incallui"
         )
     }
 }

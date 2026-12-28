@@ -319,6 +319,10 @@
     <string name="channel_escalation_name">Urgent missed calls</string>
     <string name="channel_escalation_desc">Loud alarm when repeated missed calls make your phone ring.</string>
     <string name="channel_gentle_name">Urgent missed calls (gentle)</string>
+    <string name="channel_status_name">Protection is on</string>
+    <string name="channel_status_desc">Quiet note showing UrgentCall protection is on.</string>
+    <string name="notif_protection_on_title">Protection is ON</string>
+    <string name="notif_protection_on_body">%1$d missed calls in %2$d minutes will ring loud, even on Silent.</string>
     <string name="channel_gentle_desc">Gentle alert when repeated missed calls make your phone ring.</string>
     <string name="notif_escalation_title">Urgent: %1$d missed calls</string>
     <string name="notif_escalation_body">Someone is trying hard to reach you. Your phone is ringing loud now.</string>

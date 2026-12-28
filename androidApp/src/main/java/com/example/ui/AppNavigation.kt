@@ -106,6 +106,9 @@ fun UrgentCallGuardAppNav(
                     viewModel.completeSetup(enable)
                     navController.popBackStack(AppRoutes.ROUTE_MAIN, inclusive = false)
                 },
+                onUpdateLanguageTag = {
+                    viewModel.updateSettings(appLanguageTag = it, updateAppLanguage = true)
+                },
                 onBack = { navController.popBackStack() },
                 initialStep = requestedStep
             )

@@ -5,6 +5,7 @@ import android.content.Context
 import android.media.AudioManager
 import com.example.model.InterruptionFilterState
 import com.example.model.RingerModeState
+import android.os.SystemClock
 
 sealed interface RingerOperationResult {
     data class Success(
@@ -78,6 +79,10 @@ class AndroidRingerController(
         }.getOrDefault(InterruptionFilterState.UNKNOWN)
     }
 
+    private fun settle() {
+        runCatching { SystemClock.sleep(SETTLE_MILLIS) }
+    }
+
     override fun hasDndPolicyAccess(): Boolean {
         return runCatching { notificationManager.isNotificationPolicyAccessGranted }
             .getOrDefault(false)
@@ -93,6 +98,18 @@ class AndroidRingerController(
         val previousFilter = getCurrentInterruptionFilter()
         return try {
             audioManager.ringerMode = AudioManager.RINGER_MODE_NORMAL
+            // DND left on would still silence the next call: lift it too.
+            // Previous filter is captured above and restored afterwards.
+            if (previousFilter != InterruptionFilterState.ALL &&
+                previousFilter != InterruptionFilterState.UNKNOWN
+            ) {
+                runCatching {
+                    notificationManager.setInterruptionFilter(
+                        NotificationManager.INTERRUPTION_FILTER_ALL
+                    )
+                }
+            }
+            settle()
             val verified = getCurrentRingerMode()
             if (verified == RingerModeState.NORMAL) {
                 RingerOperationResult.Success(
@@ -146,6 +163,7 @@ class AndroidRingerController(
         val currentFilter = getCurrentInterruptionFilter()
         // Manual DND change while we held the ringer at Normal: respect it.
         val manualFilterChange = targetAndroidFilter != null &&
+            targetInterruptionFilter != InterruptionFilterState.ALL &&
             expectedCurrentInterruptionFilter != InterruptionFilterState.UNKNOWN &&
             currentFilter != expectedCurrentInterruptionFilter &&
             currentFilter != targetInterruptionFilter
@@ -153,20 +171,42 @@ class AndroidRingerController(
             // Ringer and DND are linked on Android: setting Silent can switch
             // DND on, setting filter ALL can flip the ringer back. Converge
             // with a bounded loop, filter applied after the ringer change.
-            repeat(3) {
+            // Zen/ringer linkage applies ASYNCHRONOUSLY on Motorola: an
+            // immediate read-back shows the old filter, the loop exited,
+            // then DND switched itself on. Settle between attempts and
+            // verify both values after the system has applied them.
+            var converged = false
+            repeat(6) {
+                if (converged) return@repeat
                 if (getCurrentRingerMode() != targetMode) {
                     audioManager.ringerMode = targetAndroidMode
                 }
+                settle()
                 if (targetAndroidFilter != null && !manualFilterChange &&
                     getCurrentInterruptionFilter() != targetInterruptionFilter
                 ) {
                     notificationManager.setInterruptionFilter(targetAndroidFilter)
+                    settle()
                 }
-                if (getCurrentRingerMode() == targetMode &&
+                converged = getCurrentRingerMode() == targetMode &&
                     (targetAndroidFilter == null || manualFilterChange ||
                         getCurrentInterruptionFilter() == targetInterruptionFilter)
-                ) {
-                    return@repeat
+            }
+            if (!converged && targetMode == RingerModeState.SILENT &&
+                targetInterruptionFilter == InterruptionFilterState.ALL && !manualFilterChange
+            ) {
+                // Last resort for Silent-without-DND: mute the ring stream
+                // (volume-key path) instead of ringerMode, which is what
+                // triggers zen mode on some OEMs.
+                runCatching {
+                    notificationManager.setInterruptionFilter(
+                        NotificationManager.INTERRUPTION_FILTER_ALL
+                    )
+                    settle()
+                    audioManager.adjustStreamVolume(
+                        AudioManager.STREAM_RING, AudioManager.ADJUST_MUTE, 0
+                    )
+                    settle()
                 }
             }
             val verified = getCurrentRingerMode()
@@ -197,3 +237,5 @@ class AndroidRingerController(
         }
     }
 }
+
+private const val SETTLE_MILLIS = 250L

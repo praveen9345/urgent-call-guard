@@ -1,6 +1,7 @@
 package com.example.notification
 
 import android.app.Notification
+import android.content.ComponentName
 import android.os.Build
 import android.service.notification.NotificationListenerService
 import android.service.notification.StatusBarNotification
@@ -32,6 +33,11 @@ class MissedCallNotificationListener : NotificationListenerService() {
         super.onListenerDisconnected()
         val app = application as? UrgentCallGuardApp ?: return
         app.container.setListenerConnected(false)
+        // Motorola/battery savers can unbind the listener when the app is
+        // swiped away; ask the system to rebind so protection survives.
+        runCatching {
+            requestRebind(ComponentName(this, MissedCallNotificationListener::class.java))
+        }
         app.container.notifyEnvironmentChanged()
         serviceScope.launch {
             app.container.escalationEngine.onListenerDisconnected()
@@ -137,7 +143,9 @@ class MissedCallNotificationListener : NotificationListenerService() {
             title = title,
             text = text,
             actionTitles = actionTitles,
-            wasPreviouslyActiveCallKey = wasPreviouslyActive && !looksLikeActiveCall
+            wasPreviouslyActiveCallKey = wasPreviouslyActive && !looksLikeActiveCall,
+            whenMillis = notification.`when`,
+            notificationNumber = notification.number
         )
 
         val app = application as? UrgentCallGuardApp ?: return

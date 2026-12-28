@@ -40,6 +40,9 @@ interface EmergencyNotifier {
     fun showEscalationAlert(missedCallCount: Int, gentle: Boolean)
     fun dismissEscalationAlert()
     fun showHealthAttentionNotification()
+    // Visible proof protection is ON (user: "no notification of app").
+    fun showProtectionStatusNotification(missedCallsRequired: Int, windowMinutes: Int) {}
+    fun dismissProtectionStatusNotification() {}
 }
 
 class AndroidEmergencyNotifier(
@@ -98,6 +101,47 @@ class AndroidEmergencyNotifier(
         notificationManager.createNotificationChannel(alertChannel)
         notificationManager.createNotificationChannel(escalationChannel)
         notificationManager.createNotificationChannel(gentleChannel)
+        val statusChannel = NotificationChannel(
+            CHANNEL_STATUS_ID,
+            loc.getString(R.string.channel_status_name),
+            NotificationManager.IMPORTANCE_LOW
+        ).apply {
+            description = loc.getString(R.string.channel_status_desc)
+            setShowBadge(false)
+        }
+        notificationManager.createNotificationChannel(statusChannel)
+    }
+
+    override fun showProtectionStatusNotification(missedCallsRequired: Int, windowMinutes: Int) {
+        if (!canPostNotifications()) return
+        ensureChannels()
+        val loc = LocaleHelper.localizedContext(context)
+        val openIntent = Intent(context, MainActivity::class.java).apply {
+            flags = Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TOP
+        }
+        val pending = PendingIntent.getActivity(
+            context, REQ_OPEN_MAIN, openIntent,
+            PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE
+        )
+        val body = loc.getString(R.string.notif_protection_on_body, missedCallsRequired, windowMinutes)
+        val notification = NotificationCompat.Builder(context, CHANNEL_STATUS_ID)
+            .setSmallIcon(R.drawable.ic_launcher_foreground)
+            .setContentTitle(loc.getString(R.string.notif_protection_on_title))
+            .setContentText(body)
+            .setPriority(NotificationCompat.PRIORITY_LOW)
+            .setCategory(NotificationCompat.CATEGORY_STATUS)
+            .setOngoing(true)
+            .setOnlyAlertOnce(true)
+            .setSilent(true)
+            .setContentIntent(pending)
+            .build()
+        runCatching {
+            NotificationManagerCompat.from(context).notify(NOTIF_ID_STATUS, notification)
+        }
+    }
+
+    override fun dismissProtectionStatusNotification() {
+        runCatching { NotificationManagerCompat.from(context).cancel(NOTIF_ID_STATUS) }
     }
 
     override fun showEmergencyActiveNotification(session: EmergencySession, missedCallCount: Int) {
@@ -391,9 +435,11 @@ class AndroidEmergencyNotifier(
         const val CHANNEL_ALERTS_ID = "urgent_alerts"
         const val CHANNEL_ESCALATION_ID = "escalation_alert"
         const val CHANNEL_GENTLE_ID = "escalation_gentle"
+        const val CHANNEL_STATUS_ID = "protection_status"
         private const val NOTIF_ID_EMERGENCY = 1001
         private const val NOTIF_ID_WARNING = 1002
         private const val NOTIF_ID_ESCALATION = 1003
+        private const val NOTIF_ID_STATUS = 1004
         private const val REQ_OPEN_MAIN = 2001
         private const val REQ_END_EMERGENCY = 2002
         private const val REQ_OPEN_ALERTS = 2003

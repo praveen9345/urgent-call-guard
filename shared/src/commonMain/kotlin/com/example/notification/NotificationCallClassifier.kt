@@ -17,7 +17,11 @@ data class CallNotificationSnapshot(
     val title: String? = null,
     val text: String? = null,
     val actionTitles: List<String> = emptyList(),
-    val wasPreviouslyActiveCallKey: Boolean = false
+    val wasPreviouslyActiveCallKey: Boolean = false,
+    // Notification.when: dialers UPDATE one missed-call notification per
+    // repeat call (same key, same postTime) but advance `when` and number.
+    val whenMillis: Long = 0L,
+    val notificationNumber: Int = 0
 )
 
 object MissedCallTextRules {
@@ -419,12 +423,9 @@ class NotificationCallClassifier {
             )
         }
 
-        if (snapshot.category != null && snapshot.category !in ALLOWED_CATEGORIES) {
-            return ClassificationOutcome.Rejected(
-                eventType = "NON_CALL_CATEGORY_REJECTED",
-                reason = "Notification category is not a call category (${snapshot.category})."
-            )
-        }
+        // Category alone never rejects: some dialers post missed calls with
+        // a null/other category. A non-call category is rejected below only
+        // when there is also no missed-call signal.
 
         if (snapshot.isOngoing) {
             return ClassificationOutcome.Rejected(
@@ -534,6 +535,11 @@ class NotificationCallClassifier {
                 reason = "Trusted call source matched missed-call text indicator.",
                 matchedViaChannelOrStructure = false
             )
+            snapshot.category != null && snapshot.category !in ALLOWED_CATEGORIES ->
+                ClassificationOutcome.Rejected(
+                    eventType = "NON_CALL_CATEGORY_REJECTED",
+                    reason = "Notification category is not a call category (${snapshot.category}) and no missed-call signal was present."
+                )
             else -> ClassificationOutcome.Rejected(
                 eventType = "UNCONFIRMED_CALL_EVENT_REJECTED",
                 reason = "Trusted call source notification lacked missed-call confirmation signals."

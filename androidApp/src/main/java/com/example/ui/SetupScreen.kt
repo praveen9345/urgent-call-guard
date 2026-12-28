@@ -1,5 +1,6 @@
 package com.example.ui
 
+import android.app.Activity
 import android.graphics.drawable.Drawable
 import android.os.Build
 import androidx.activity.compose.BackHandler
@@ -59,6 +60,7 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import com.example.R
 import com.example.domain.TestProtectionUiState
+import com.example.i18n.LocaleHelper
 import com.example.model.DialerCandidate
 import com.example.ui.components.DialerRow
 import com.example.ui.components.RestrictedSettingsHelperBox
@@ -76,6 +78,7 @@ fun SetupScreen(
     onStartTest: () -> Unit = {},
     onCancelTest: () -> Unit = {},
     onToggleDialerSource: (DialerCandidate) -> Unit = onSelectDialer,
+    onUpdateLanguageTag: (String?) -> Unit = {},
     initialStep: Int? = null
 ) {
     val context = LocalContext.current
@@ -95,6 +98,7 @@ fun SetupScreen(
     var showChangeApps by rememberSaveable { mutableStateOf(false) }
     var autoTickedApps by rememberSaveable { mutableStateOf(false) }
     var autoEnabled by rememberSaveable { mutableStateOf(false) }
+    var showLanguagePicker by rememberSaveable { mutableStateOf(false) }
     // Reaching Ready with essentials granted turns protection ON automatically:
     // abandoning the final screen must not leave a set-up app switched off.
     LaunchedEffect(step, uiState.permissionHealth.notificationAccessGranted,
@@ -234,6 +238,19 @@ fun SetupScreen(
                                 ),
                                 style = MaterialTheme.typography.titleMedium
                             )
+                            OutlinedButton(
+                                onClick = { showLanguagePicker = true },
+                                modifier = Modifier.fillMaxWidth()
+                                    .heightIn(min = 56.dp)
+                                    .testTag("setup_language_button")
+                            ) {
+                                Text(
+                                    text = stringResource(R.string.settings_language_title) + ": " +
+                                        (LocaleHelper.nativeNameFor(uiState.settings.appLanguageTag)
+                                            ?: stringResource(R.string.settings_language_system)),
+                                    style = MaterialTheme.typography.titleMedium
+                                )
+                            }
                             Button(
                                 onClick = { step = 1 },
                                 modifier = Modifier.fillMaxWidth()
@@ -615,6 +632,24 @@ fun SetupScreen(
                 }
             }
         }
+    }
+
+    if (showLanguagePicker) {
+        SingleChoiceSettingDialog(
+            title = stringResource(R.string.settings_language_title),
+            options = LocaleHelper.SUPPORTED_LANGUAGES.map { it.tag },
+            selected = LocaleHelper.sanitizeTag(uiState.settings.appLanguageTag),
+            labelFor = { tag ->
+                LocaleHelper.nativeNameFor(tag) ?: stringResource(R.string.settings_language_system)
+            },
+            onSelect = { tag ->
+                LocaleHelper.saveLanguageTag(context, tag)
+                onUpdateLanguageTag(tag)
+                showLanguagePicker = false
+                (context as? Activity)?.recreate()
+            },
+            onDismiss = { showLanguagePicker = false }
+        )
     }
 }
 

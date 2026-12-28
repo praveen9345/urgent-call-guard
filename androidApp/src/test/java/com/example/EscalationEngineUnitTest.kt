@@ -111,7 +111,9 @@ class EscalationEngineUnitTest {
         callType: Int? = null,
         channelId: String? = "phone_missed_call",
         title: String? = "Missed call",
-        text: String? = "Caller"
+        text: String? = "Caller",
+        whenMillis: Long = 0L,
+        notificationNumber: Int = 0
     ) = CallNotificationSnapshot(
         notificationKey = key,
         packageName = pkg,
@@ -124,7 +126,9 @@ class EscalationEngineUnitTest {
         callType = callType,
         channelId = channelId,
         title = title,
-        text = text
+        text = text,
+        whenMillis = whenMillis,
+        notificationNumber = notificationNumber
     )
 
     @Test
@@ -176,6 +180,51 @@ class EscalationEngineUnitTest {
         assertTrue(r1 is DetectionResult.ProgressUpdated)
         assertTrue(r2 is DetectionResult.DuplicateIgnored)
         assertEquals(1, prefs.getState().activeEvents.size)
+    }
+
+    @Test
+    fun `5b repeat missed calls updating same notification still count`() = runTest {
+        // Motorola/Google dialer updates ONE missed-call notification per
+        // repeat call: same key + postTime, newer `when`, higher number.
+        val t0 = clock.nowMillis()
+        val r1 = engine.processNotification(
+            missedCallSnapshot("dialer-key", postTime = t0, whenMillis = t0, notificationNumber = 1)
+        )
+        assertTrue(r1 is DetectionResult.ProgressUpdated)
+        clock.advanceMinutes(2)
+        val r2 = engine.processNotification(
+            missedCallSnapshot(
+                "dialer-key", postTime = t0,
+                whenMillis = clock.nowMillis(), notificationNumber = 2
+            )
+        )
+        assertTrue(r2 is DetectionResult.EmergencyStarted)
+    }
+
+    @Test
+    fun `5c missed call on do not disturb text is accepted`() = runTest {
+        val r1 = engine.processNotification(
+            missedCallSnapshot(
+                "dnd-1", category = null, channelId = null,
+                title = "+49 8442 9599275", text = "Missed call \u00b7 On Do Not Disturb"
+            )
+        )
+        assertTrue(r1 is DetectionResult.ProgressUpdated)
+    }
+
+    @Test
+    fun `5d non-call category with missed signal is accepted, without is rejected`() = runTest {
+        val accepted = engine.processNotification(
+            missedCallSnapshot("cat-1", category = "status", channelId = null)
+        )
+        assertTrue(accepted is DetectionResult.ProgressUpdated)
+        val rejected = engine.processNotification(
+            missedCallSnapshot(
+                "cat-2", category = "status", channelId = null,
+                title = "Hello", text = "General update"
+            )
+        )
+        assertTrue(rejected is DetectionResult.Ignored)
     }
 
     @Test

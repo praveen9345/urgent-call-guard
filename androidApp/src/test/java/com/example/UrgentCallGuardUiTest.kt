@@ -552,7 +552,6 @@ class UrgentCallGuardUiTest {
             }
         }
         composeRule.waitForIdle()
-        composeRule.onNodeWithTag("settings_more_toggle").performScrollTo().performClick()
         composeRule.onNodeWithTag("setting_language").performScrollTo().performClick()
         composeRule.onNodeWithTag("setting_option_Deutsch").performScrollTo().performClick()
         assertEquals("de", selectedLanguageTag)
@@ -582,7 +581,6 @@ class UrgentCallGuardUiTest {
             }
         }
         composeRule.waitForIdle()
-        composeRule.onNodeWithTag("settings_more_toggle").performScrollTo().performClick()
         composeRule.onNodeWithTag("setting_language").performScrollTo().performClick()
         composeRule.onNodeWithTag("setting_option_नेपाली").performScrollTo().performClick()
         assertEquals("ne", selectedLanguageTag)

@@ -160,6 +160,14 @@ fun SettingsScreen(
                             onClick = { activeDialog = ActiveSettingsDialog.WINDOW },
                             modifier = Modifier.testTag("setting_detection_window")
                         )
+                        HorizontalDivider()
+                        SettingItemRow(
+                            title = stringResource(R.string.settings_language_title),
+                            value = LocaleHelper.nativeNameFor(uiState.settings.appLanguageTag)
+                                ?: stringResource(R.string.settings_language_system),
+                            onClick = { activeDialog = ActiveSettingsDialog.LANGUAGE },
+                            modifier = Modifier.testTag("setting_language")
+                        )
                     }
                 }
 
@@ -347,14 +355,6 @@ fun SettingsScreen(
                                 value = retentionLabel(uiState.settings.historyRetentionDays),
                                 onClick = { activeDialog = ActiveSettingsDialog.RETENTION },
                                 modifier = Modifier.testTag("setting_retention")
-                            )
-                            HorizontalDivider()
-                            SettingItemRow(
-                                title = stringResource(R.string.settings_language_title),
-                                value = LocaleHelper.nativeNameFor(uiState.settings.appLanguageTag)
-                                    ?: stringResource(R.string.settings_language_system),
-                                onClick = { activeDialog = ActiveSettingsDialog.LANGUAGE },
-                                modifier = Modifier.testTag("setting_language")
                             )
                             HorizontalDivider()
                             SettingItemRow(
@@ -619,7 +619,7 @@ private fun SettingItemRow(
 }
 
 @Composable
-private fun <T> SingleChoiceSettingDialog(
+internal fun <T> SingleChoiceSettingDialog(
     title: String,
     options: List<T>,
     selected: T,
