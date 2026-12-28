@@ -383,7 +383,7 @@ object MissedCallTextRules {
     }
 
     private val explicitCountRegex = Regex(
-        "(\d{1,2})\s+(?:missed|verpasste|entgangene|llamadas perdidas|" +
+        "(\\d{1,2})\\s+(?:missed|verpasste|entgangene|llamadas perdidas|" +
             "appels manqu\u00e9s|chiamate perse|chamadas perdidas|gemiste|" +
             "nieodebrane|cevaps\u0131z|\u043f\u0440\u043e\u043f\u0443\u0449\u0435\u043d\u043d\u044b\u0445|" +
             "\u092e\u093f\u0938\u094d\u0921|\u0aae\u0abf\u0ab8\u094d\u0921)"

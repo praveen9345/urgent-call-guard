@@ -8,6 +8,7 @@ import com.example.domain.ProtectionServicePolicy
 import com.example.model.DialerCandidate
 import com.example.model.PermissionHealth
 import com.example.notification.AndroidDialerCandidateDetector
+import com.example.notification.MissedCallTextRules
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
@@ -192,5 +193,17 @@ class HardRequirementSuretyTest {
         assertTrue(AndroidDialerCandidateDetector.isKnownVoipPackage("com.whatsapp"))
         assertFalse(AndroidDialerCandidateDetector.isKnownVoipPackage("com.example.chat"))
         assertFalse(AndroidDialerCandidateDetector.isKnownVoipPackage(null))
+    }
+
+    // ---- Counting: explicit missed-call total regex ----
+
+    @Test
+    fun `counting explicit missed total parsed from summary text`() {
+        assertEquals(2, MissedCallTextRules.parseExplicitMissedCount("2 missed calls", null, 0))
+        assertEquals(3, MissedCallTextRules.parseExplicitMissedCount(null, "3 missed calls", 0))
+        assertEquals(2, MissedCallTextRules.parseExplicitMissedCount("2 verpasste Anrufe", null, 0))
+        assertEquals(null, MissedCallTextRules.parseExplicitMissedCount("Missed call", null, 0))
+        assertEquals(null, MissedCallTextRules.parseExplicitMissedCount("1 missed call", null, 0))
+        assertEquals(4, MissedCallTextRules.parseExplicitMissedCount("Missed calls", null, 4))
     }
 }
