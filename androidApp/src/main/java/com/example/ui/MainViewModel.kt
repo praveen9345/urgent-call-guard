@@ -440,10 +440,10 @@ class MainViewModel(
             )
         }
         if (!appState.lastTestFailedReason.isNullOrBlank()) {
-            add(WarningBanner(WarningType.TEST_FAILED, appState.lastTestFailedReason))
+            add(WarningBanner(WarningType.TEST_FAILED, appState.lastTestFailedReason!!))
         }
         if (appState.protectionState == ProtectionState.Error && !appState.lastErrorMessage.isNullOrBlank()) {
-            add(WarningBanner(WarningType.RINGER_CONTROL_FAILED, appState.lastErrorMessage))
+            add(WarningBanner(WarningType.RINGER_CONTROL_FAILED, appState.lastErrorMessage!!))
         }
     }
 

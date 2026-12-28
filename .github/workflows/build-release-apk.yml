@@ -44,7 +44,7 @@ jobs:
         run: |
           set -o pipefail
           gradle :androidApp:testDebugUnitTest --no-daemon 2>&1 | tee /tmp/test.log || {
-            tail -40 /tmp/test.log | while IFS= read -r line; do echo "::error::$line"; done
+            grep -E "^e: |FAILED" /tmp/test.log | head -10 | while IFS= read -r line; do echo "::error::$line"; done
             exit 1
           }
 

@@ -455,7 +455,7 @@ private fun HistoryEntryCard(entry: HistoryEntry) {
                         MetaRow(stringResource(R.string.history_meta_progress), entry.activeProgressCount.toString())
                     }
                     if (!entry.emergencySessionId.isNullOrBlank()) {
-                        MetaRow(stringResource(R.string.history_meta_session), entry.emergencySessionId)
+                        MetaRow(stringResource(R.string.history_meta_session), entry.emergencySessionId!!)
                     }
                 }
             }
