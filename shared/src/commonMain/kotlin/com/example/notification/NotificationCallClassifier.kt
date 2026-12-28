@@ -35,6 +35,14 @@ object MissedCallTextRules {
         "missed video calls",
         "missed group voice call",
         "missed group video call",
+        // VoIP apps (Viber/Telegram/Signal/Messenger) phrasings
+        "you missed a call",
+        "missed a call",
+        "missed call from",
+        "missed voice call from",
+        "missed video call from",
+        "unanswered call",
+        "call not answered",
         // German
         "verpasster anruf",
         "verpasste anrufe",
@@ -506,7 +514,8 @@ class NotificationCallClassifier {
             )
         }
 
-        val channelIndicatesMissed = lowerChannel.contains("missed")
+        val channelIndicatesMissed = lowerChannel.contains("missed") ||
+            lowerChannel.contains("unanswered")
         val tagIndicatesMissed = snapshot.tag?.lowercase()?.contains("missed") == true
         val actionIndicatesMissed = MissedCallTextRules.hasMissedCallAction(snapshot.actionTitles)
         val textIndicatesMissed = MissedCallTextRules.matchesMissedCall(combinedText)

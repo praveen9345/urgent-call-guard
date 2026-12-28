@@ -28,6 +28,7 @@ import androidx.compose.material.icons.filled.CheckCircle
 import androidx.compose.material.icons.filled.Notifications
 import androidx.compose.material.icons.filled.Phone
 import androidx.compose.material.icons.filled.Security
+import androidx.compose.material.icons.filled.Warning
 import androidx.compose.material3.Button
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
@@ -95,7 +96,6 @@ fun SetupScreen(
     }
     var step by rememberSaveable { mutableIntStateOf(computedInitialStep) }
     var showRestrictedHelp by rememberSaveable { mutableStateOf(false) }
-    var showChangeApps by rememberSaveable { mutableStateOf(false) }
     var autoTickedApps by rememberSaveable { mutableStateOf(false) }
     var autoEnabled by rememberSaveable { mutableStateOf(false) }
     var showLanguagePicker by rememberSaveable { mutableStateOf(false) }
@@ -138,13 +138,19 @@ fun SetupScreen(
             if (suggested != null && suggested.packageName !in uiState.settings.trustedPackages) {
                 onSelectDialer(suggested)
             }
-            uiState.candidateDialers.filter { it.isVoipCallSource }
+            // Only WhatsApp / WhatsApp Business pre-tick; other calling
+            // apps (Viber, Telegram, ...) start unticked for the user.
+            uiState.candidateDialers.filter {
+                it.isVoipCallSource &&
+                    it.packageName in setOf("com.whatsapp", "com.whatsapp.w4b")
+            }
                 .filter { it.packageName !in uiState.settings.trustedPackages }
                 .forEach { onToggleDialerSource(it) }
         }
     }
 
-    // Fewest steps: granted permissions and pre-ticked apps need no screen.
+    // Granted permissions need no screen. Step 3 (which apps count) is
+    // NEVER skipped: the user always sees and confirms the ticked apps.
     // Only auto-skip moving forward, so Back never bounces the user ahead.
     var prevStep by remember { mutableIntStateOf(step) }
     LaunchedEffect(step, uiState.permissionHealth.notificationAccessGranted,
@@ -155,7 +161,6 @@ fun SetupScreen(
             when {
                 step == 1 && uiState.permissionHealth.notificationAccessGranted -> step = 2
                 step == 2 && uiState.permissionHealth.dndAccessGranted -> step = 3
-                step == 3 && dialerSelected && !showChangeApps -> step = 4
             }
         }
     }
@@ -273,13 +278,8 @@ fun SetupScreen(
                             icon = Icons.Filled.Notifications,
                             title = stringResource(R.string.setup_step1_title),
                             explanation = stringResource(R.string.setup_step1_body),
-                            buttonText = stringResource(R.string.setup_step1_button),
-                            buttonTag = "setup_open_notification_access",
                             isGranted = uiState.permissionHealth.notificationAccessGranted,
                             grantedNote = stringResource(R.string.setup_step1_granted_note),
-                            onOpenSettings = {
-                                SystemSettingsNavigator.openNotificationListenerSettings(context)
-                            },
                             extraContent = if (!uiState.permissionHealth.notificationAccessGranted && isAndroid13OrAbove) {
                                 {
                                     RestrictedSettingsHelperBox(
@@ -301,26 +301,11 @@ fun SetupScreen(
                         icon = Icons.AutoMirrored.Filled.VolumeUp,
                         title = stringResource(R.string.setup_step2_title),
                         explanation = stringResource(R.string.setup_step2_body),
-                        buttonText = stringResource(R.string.setup_step2_button),
-                        buttonTag = "setup_open_dnd_access",
                         isGranted = uiState.permissionHealth.dndAccessGranted,
-                        grantedNote = stringResource(R.string.setup_step2_granted_note),
-                        onOpenSettings = {
-                            SystemSettingsNavigator.openDndAccessSettings(context)
-                        }
+                        grantedNote = stringResource(R.string.setup_step2_granted_note)
                     )
 
                     3 -> {
-                        val suggestedCandidate = remember(uiState.candidateDialers) {
-                            uiState.candidateDialers.firstOrNull { it.isSuggestedDefault }
-                                ?: uiState.candidateDialers.firstOrNull { !it.isVoipCallSource }
-                                ?: uiState.candidateDialers.firstOrNull()
-                        }
-                        val whatsappCandidate = remember(uiState.candidateDialers, uiState.settings.trustedPackages) {
-                            uiState.candidateDialers.firstOrNull {
-                                it.isVoipCallSource && it.packageName !in uiState.settings.trustedPackages
-                            }
-                        }
                         Card(
                             shape = RoundedCornerShape(20.dp),
                             colors = CardDefaults.cardColors(
@@ -347,62 +332,18 @@ fun SetupScreen(
                                     style = MaterialTheme.typography.bodyLarge,
                                     color = MaterialTheme.colorScheme.onSurfaceVariant
                                 )
-
-                                if (dialerSelected) {
-                                    val selectedSummary = uiState.settings.trustedSourceSummary.orEmpty()
-                                    StepGrantedBanner(
-                                        text = stringResource(
-                                            R.string.setup_step3_selected_banner,
-                                            selectedSummary
-                                        )
-                                    )
-                                } else if (suggestedCandidate != null) {
-                                    Button(
-                                        onClick = { onSelectDialer(suggestedCandidate) },
-                                        modifier = Modifier
-                                            .fillMaxWidth()
-                                            .minimumInteractiveComponentSize()
-                                            .testTag("setup_quick_pick_dialer")
-                                    ) {
-                                        Text(
-                                            stringResource(
-                                                R.string.setup_step3_quick_pick,
-                                                suggestedCandidate.label
-                                            )
-                                        )
-                                    }
-                                }
-
-                                if (whatsappCandidate != null) {
-                                    OutlinedButton(
-                                        onClick = { onToggleDialerSource(whatsappCandidate) },
-                                        modifier = Modifier
-                                            .fillMaxWidth()
-                                            .minimumInteractiveComponentSize()
-                                            .testTag("setup_quick_add_whatsapp")
-                                    ) {
-                                        Text(
-                                            stringResource(
-                                                R.string.setup_step3_also_add_whatsapp,
-                                                whatsappCandidate.label
-                                            )
-                                        )
-                                    }
-                                }
-
-                                if (dialerSelected && !showChangeApps) {
-                                    OutlinedButton(
-                                        onClick = { showChangeApps = true },
-                                        modifier = Modifier.minimumInteractiveComponentSize()
-                                            .testTag("setup_change_apps")
-                                    ) {
-                                        Text(stringResource(R.string.setup_change_apps))
-                                    }
-                                } else if (uiState.candidateDialers.isEmpty()) {
+                                if (uiState.candidateDialers.isEmpty()) {
                                     Text(
                                         text = stringResource(R.string.setup_step3_no_dialers),
                                         style = MaterialTheme.typography.bodyMedium
                                     )
+                                    OutlinedButton(
+                                        onClick = onRefreshEnvironment,
+                                        modifier = Modifier.fillMaxWidth()
+                                            .heightIn(min = 56.dp)
+                                    ) {
+                                        Text(stringResource(R.string.setup_step3_refresh))
+                                    }
                                 } else {
                                     Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
                                         uiState.candidateDialers.forEach { candidate ->
@@ -417,15 +358,12 @@ fun SetupScreen(
                                             )
                                         }
                                     }
-                                }
-
-                                if (uiState.candidateDialers.isEmpty()) {
-                                    OutlinedButton(
-                                        onClick = onRefreshEnvironment,
-                                        modifier = Modifier.fillMaxWidth()
-                                            .heightIn(min = 56.dp)
-                                    ) {
-                                        Text(stringResource(R.string.setup_step3_refresh))
+                                    if (!dialerSelected) {
+                                        Text(
+                                            text = stringResource(R.string.setup_step3_pick_one),
+                                            style = MaterialTheme.typography.bodyLarge,
+                                            color = MaterialTheme.colorScheme.error
+                                        )
                                     }
                                 }
                             }
@@ -521,9 +459,17 @@ fun SetupScreen(
                                 !uiState.permissionHealth.batteryOptimizationIgnored
                         Column(verticalArrangement = Arrangement.spacedBy(16.dp)) {
                             Icon(
-                                imageVector = Icons.Filled.CheckCircle,
+                                imageVector = if (allEssentialsReady) {
+                                    Icons.Filled.CheckCircle
+                                } else {
+                                    Icons.Filled.Warning
+                                },
                                 contentDescription = null,
-                                tint = MaterialTheme.colorScheme.primary,
+                                tint = if (allEssentialsReady) {
+                                    MaterialTheme.colorScheme.primary
+                                } else {
+                                    MaterialTheme.colorScheme.error
+                                },
                                 modifier = Modifier.size(64.dp)
                             )
                             Text(
@@ -556,24 +502,12 @@ fun SetupScreen(
                             } else if (onlyBackgroundMissing) {
                                 // Strict gate: no Turn ON until background
                                 // work is allowed — closed app must not miss.
+                                // One big button only: the bottom CTA below
+                                // is "Allow background" (no duplicate here).
                                 Text(
                                     text = stringResource(R.string.setup_background_line),
                                     style = MaterialTheme.typography.bodyLarge
                                 )
-                                Button(
-                                    onClick = {
-                                        SystemSettingsNavigator
-                                            .requestIgnoreBatteryOptimizations(context)
-                                    },
-                                    modifier = Modifier.fillMaxWidth()
-                                        .heightIn(min = 64.dp)
-                                        .testTag("setup_open_battery_settings")
-                                ) {
-                                    Text(
-                                        stringResource(R.string.setup_step5_battery_button),
-                                        style = MaterialTheme.typography.titleMedium
-                                    )
-                                }
                             } else {
                                 Text(
                                     text = stringResource(R.string.setup_missing_line),
@@ -601,6 +535,7 @@ fun SetupScreen(
                                     SystemSettingsNavigator.openNotificationListenerSettings(context)
                                 step == 2 && !uiState.permissionHealth.dndAccessGranted ->
                                     SystemSettingsNavigator.openDndAccessSettings(context)
+                                step == 3 && !dialerSelected -> Unit // tick one app first (hint shown)
                                 step < 5 -> step += 1
                                 essentialsReady -> onCompleteSetup(true)
                                 onlyBackgroundMissing ->
@@ -616,8 +551,17 @@ fun SetupScreen(
                         modifier = Modifier.fillMaxWidth()
                             .heightIn(min = 64.dp)
                             .testTag(
-                                if (step < 5) "setup_continue_button"
-                                else "setup_enable_protection"
+                                when {
+                                    step == 1 &&
+                                        !uiState.permissionHealth.notificationAccessGranted ->
+                                        "setup_open_notification_access"
+                                    step == 2 &&
+                                        !uiState.permissionHealth.dndAccessGranted ->
+                                        "setup_open_dnd_access"
+                                    step < 5 -> "setup_continue_button"
+                                    onlyBackgroundMissing -> "setup_open_battery_settings"
+                                    else -> "setup_enable_protection"
+                                }
                             )
                     ) {
                         Text(
@@ -708,15 +652,14 @@ private fun StepGrantedBanner(text: String) {
 }
 
 @Composable
+// No button here: the single big bottom CTA carries the action
+// ("Allow ..." when not granted, "Continue" once granted).
 private fun SetupPermissionStep(
     icon: ImageVector,
     title: String,
     explanation: String,
-    buttonText: String,
-    buttonTag: String,
     isGranted: Boolean,
     grantedNote: String,
-    onOpenSettings: () -> Unit,
     extraContent: (@Composable () -> Unit)? = null
 ) {
     Column(verticalArrangement = Arrangement.spacedBy(16.dp)) {
@@ -734,18 +677,8 @@ private fun SetupPermissionStep(
         )
         if (isGranted) {
             StepGrantedBanner(text = grantedNote)
-        } else {
-            Button(
-                onClick = onOpenSettings,
-                modifier = Modifier.fillMaxWidth()
-                    .heightIn(min = 64.dp)
-                    .testTag(buttonTag)
-            ) {
-                Text(buttonText, style = MaterialTheme.typography.titleMedium)
-            }
-            if (extraContent != null) {
-                extraContent()
-            }
+        } else if (extraContent != null) {
+            extraContent()
         }
     }
 }

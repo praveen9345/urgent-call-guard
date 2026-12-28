@@ -8,6 +8,7 @@ import com.example.model.DetectionResult
 import com.example.model.EmergencySession
 import com.example.model.HistoryCategory
 import com.example.model.HistorySeverity
+import com.example.model.InterruptionFilterState
 import com.example.model.MissedCallEvent
 import com.example.model.PermissionHealth
 import com.example.model.PersistedAppState
@@ -227,42 +228,54 @@ class EscalationEngine(
                 }
             }
 
-            // 6. Check cooldown (and auto-complete if cooldown elapsed)
+            // 6. Cooldown: a FRESH repeat sequence during quiet time must
+            // still ring (reliability first — never block a new urgent
+            // sequence). Count fresh missed calls; at threshold, end
+            // cooldown and fall through to emergency below.
+            var cooldownOverrideEvents: List<MissedCallEvent>? = null
             if (state.protectionState == ProtectionState.Cooldown) {
                 val cooldownEnd = state.cooldownEndAtMillis
                 if (cooldownEnd != null && nowMillis < cooldownEnd) {
-                    val remaining = cooldownEnd - nowMillis
-                    val shouldLogBlocked = state.lastLoggedCooldownBlockedAtMillis == null ||
-                        nowMillis - state.lastLoggedCooldownBlockedAtMillis!! > DIAGNOSTIC_THROTTLE_MILLIS
-                    if (shouldLogBlocked) {
-                        logger.log(
-                            category = HistoryCategory.COOLDOWN,
-                            eventType = "EVENT_BLOCKED_BY_COOLDOWN",
-                            message = "Valid missed call observed, but automatic escalation is blocked during cooldown",
-                            result = "Blocked",
-                            reason = "Cooldown active (${(remaining / 60_000L) + 1}m remaining)",
-                            sourcePackage = snapshot.packageName,
-                            severity = HistorySeverity.INFO
-                        )
-                        appStateRepository.updateState {
-                            it.copy(
-                                activeEvents = remainingEvents,
-                                lastLoggedCooldownBlockedAtMillis = nowMillis,
-                                lastLoggedExpiredCleanupAtMillis = state.lastLoggedExpiredCleanupAtMillis
-                            )
-                        }
-                    } else {
-                        appStateRepository.updateState {
-                            it.copy(
-                                activeEvents = remainingEvents,
-                                lastLoggedExpiredCleanupAtMillis = state.lastLoggedExpiredCleanupAtMillis
-                            )
-                        }
-                    }
-                    return@withLock DetectionResult.BlockedByCooldown(
-                        remainingMillis = remaining,
+                    val freshEvent = MissedCallEvent(
+                        timestampMillis = eventTimeMillis,
+                        dedupHash = dedupOutcome.dedupHash,
                         sourcePackage = snapshot.packageName
                     )
+                    val freshEvents = remainingEvents + freshEvent
+                    if (freshEvents.size < settings.missedCallsRequired) {
+                        appStateRepository.updateState {
+                            it.copy(activeEvents = freshEvents)
+                        }
+                        logger.log(
+                            category = HistoryCategory.COOLDOWN,
+                            eventType = "COOLDOWN_FRESH_PROGRESS",
+                            message = "Missed call during quiet time " +
+                                "(${freshEvents.size} of " +
+                                "${settings.missedCallsRequired}); one more " +
+                                "repeat will ring loud",
+                            result = "Counting",
+                            sourcePackage = snapshot.packageName,
+                            activeProgressCount = freshEvents.size,
+                            severity = HistorySeverity.INFO
+                        )
+                        return@withLock DetectionResult.ProgressUpdated(
+                            currentCount = freshEvents.size,
+                            requiredCount = settings.missedCallsRequired,
+                            sourcePackage = snapshot.packageName
+                        )
+                    }
+                    logger.log(
+                        category = HistoryCategory.COOLDOWN,
+                        eventType = "COOLDOWN_OVERRIDDEN_FRESH_SEQUENCE",
+                        message = "Fresh repeat sequence during quiet time; " +
+                            "ringing loud again",
+                        result = "Override",
+                        sourcePackage = snapshot.packageName,
+                        activeProgressCount = freshEvents.size,
+                        severity = HistorySeverity.WARNING
+                    )
+                    cooldownOverrideEvents = freshEvents
+                    state = completeCooldownInternal(state, nowMillis, settings, health)
                 } else {
                     state = completeCooldownInternal(state, nowMillis, settings, health)
                 }
@@ -296,7 +309,7 @@ class EscalationEngine(
                 dedupHash = dedupOutcome.dedupHash,
                 sourcePackage = snapshot.packageName
             )
-            val updatedEvents = remainingEvents + newEvent
+            val updatedEvents = cooldownOverrideEvents ?: (remainingEvents + newEvent)
             val progressCount = updatedEvents.size
             val requiredCount = settings.missedCallsRequired
 
@@ -635,11 +648,19 @@ class EscalationEngine(
                         else -> ""
                     },
                     result = "Restored",
+                    reason = result.diagnostic,
                     previousMode = RingerModeState.NORMAL,
                     resultingMode = session.previousRingerMode,
                     emergencySessionId = session.sessionId,
                     severity = HistorySeverity.SUCCESS
                 )
+                appStateRepository.updateState {
+                    it.copy(
+                        expectedInterruptionFilterAfterRestore =
+                            session.previousInterruptionFilter,
+                        lastRestoreDiagnostic = result.diagnostic
+                    )
+                }
                 logger.log(
                     category = HistoryCategory.EMERGENCY_MODE,
                     eventType = "EMERGENCY_MODE_ENDED",
@@ -676,9 +697,13 @@ class EscalationEngine(
                     it.copy(
                         protectionState = ProtectionState.Error,
                         emergencySession = null,
-                        lastErrorMessage = result.reason
+                        lastErrorMessage = result.reason,
+                        expectedInterruptionFilterAfterRestore =
+                            session.previousInterruptionFilter,
+                        lastRestoreDiagnostic = result.reason
                     )
                 }
+                emergencyNotifier.showHealthAttentionNotification()
                 logger.log(
                     category = HistoryCategory.ERROR,
                     eventType = "RESTORATION_FAILED",
@@ -1171,6 +1196,41 @@ class EscalationEngine(
             settings.additionalTrustedPackages
         )
 
+        // DND auto-correct: restore left DND on although it was off before
+        // the emergency/test -> turn it back off and tell the user. Only
+        // when no emergency is ringing (filter ALL is applied then anyway).
+        val expectedFilter = state.expectedInterruptionFilterAfterRestore
+        if (expectedFilter == InterruptionFilterState.ALL &&
+            state.protectionState != ProtectionState.EmergencyRinging &&
+            state.protectionState != ProtectionState.EmergencyStarting &&
+            state.protectionState != ProtectionState.Restoring &&
+            ringerController.hasDndPolicyAccess() &&
+            ringerController.getCurrentInterruptionFilter() !=
+            InterruptionFilterState.ALL &&
+            ringerController.getCurrentInterruptionFilter() !=
+            InterruptionFilterState.UNKNOWN
+        ) {
+            val corrected = ringerController.correctInterruptionFilter(
+                InterruptionFilterState.ALL
+            )
+            logger.log(
+                category = HistoryCategory.RESTORATION,
+                eventType = if (corrected) "DND_AUTO_CORRECTED" else "DND_AUTO_CORRECT_FAILED",
+                message = if (corrected) {
+                    "Do Not Disturb was left on after ringing; turned it back off"
+                } else {
+                    "Do Not Disturb is on but was off before ringing; " +
+                        "could not turn it off automatically"
+                },
+                result = if (corrected) "Corrected" else "Failed",
+                reason = state.lastRestoreDiagnostic,
+                severity = if (corrected) HistorySeverity.WARNING else HistorySeverity.ERROR
+            )
+            if (!corrected) {
+                emergencyNotifier.showHealthAttentionNotification()
+            }
+        }
+
         val missingItems = buildList {
             if (!health.notificationAccessGranted) add("NOTIFICATION_ACCESS")
             if (!health.dndAccessGranted) add("DND_ACCESS")
@@ -1416,6 +1476,21 @@ class EscalationEngine(
             if (refreshed.protectionState == ProtectionState.CallProgress && refreshed.activeEvents.isEmpty()) {
                 val idleState = resolveIdleState(refreshed.monitoringEnabled, settings, health)
                 appStateRepository.updateState { it.copy(protectionState = idleState) }
+            }
+        }
+    }
+
+    /** Remember DND state a test restore must leave behind (watchdog). */
+    suspend fun recordExpectedFilterAfterRestore(
+        filter: InterruptionFilterState,
+        diagnostic: String?
+    ) {
+        mutex.withLock {
+            appStateRepository.updateState {
+                it.copy(
+                    expectedInterruptionFilterAfterRestore = filter,
+                    lastRestoreDiagnostic = diagnostic
+                )
             }
         }
     }

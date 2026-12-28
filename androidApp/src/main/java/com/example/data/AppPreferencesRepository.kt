@@ -84,6 +84,8 @@ class DataStorePreferencesRepository(
         val LAST_LOGGED_MISSING_HEALTH = stringPreferencesKey("last_logged_missing_health")
         val LAST_LOGGED_COOLDOWN_BLOCKED_AT = longPreferencesKey("last_logged_cooldown_blocked_at")
         val LAST_LOGGED_EXPIRED_CLEANUP_AT = longPreferencesKey("last_logged_expired_cleanup_at")
+        val EXPECTED_FILTER_AFTER_RESTORE = stringPreferencesKey("expected_filter_after_restore")
+        val LAST_RESTORE_DIAGNOSTIC = stringPreferencesKey("last_restore_diagnostic")
     }
 
     private val safePreferencesFlow: Flow<Preferences> = dataStore.data
@@ -277,7 +279,11 @@ class DataStorePreferencesRepository(
             observedCandidatePackages = prefs[Keys.OBSERVED_CANDIDATES] ?: emptySet(),
             lastLoggedMissingHealthSignature = prefs[Keys.LAST_LOGGED_MISSING_HEALTH],
             lastLoggedCooldownBlockedAtMillis = prefs[Keys.LAST_LOGGED_COOLDOWN_BLOCKED_AT],
-            lastLoggedExpiredCleanupAtMillis = prefs[Keys.LAST_LOGGED_EXPIRED_CLEANUP_AT]
+            lastLoggedExpiredCleanupAtMillis = prefs[Keys.LAST_LOGGED_EXPIRED_CLEANUP_AT],
+            expectedInterruptionFilterAfterRestore =
+                InterruptionFilterState.fromNameOrNull(prefs[Keys.EXPECTED_FILTER_AFTER_RESTORE])
+                    ?: InterruptionFilterState.UNKNOWN,
+            lastRestoreDiagnostic = prefs[Keys.LAST_RESTORE_DIAGNOSTIC]
         )
     }
 
@@ -349,6 +355,13 @@ class DataStorePreferencesRepository(
             prefs[Keys.LAST_LOGGED_EXPIRED_CLEANUP_AT] = state.lastLoggedExpiredCleanupAtMillis!!
         } else {
             prefs.remove(Keys.LAST_LOGGED_EXPIRED_CLEANUP_AT)
+        }
+        prefs[Keys.EXPECTED_FILTER_AFTER_RESTORE] =
+            state.expectedInterruptionFilterAfterRestore.name
+        if (state.lastRestoreDiagnostic != null) {
+            prefs[Keys.LAST_RESTORE_DIAGNOSTIC] = state.lastRestoreDiagnostic!!
+        } else {
+            prefs.remove(Keys.LAST_RESTORE_DIAGNOSTIC)
         }
     }
 

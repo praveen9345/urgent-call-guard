@@ -18,7 +18,9 @@ sealed interface RingerOperationResult {
         val interruptionFilterRestored: Boolean = false,
         // Restore only: true when DND was left alone because the user changed
         // it manually while the app had switched the ringer to Normal.
-        val interruptionFilterSkippedManualChange: Boolean = false
+        val interruptionFilterSkippedManualChange: Boolean = false,
+        // Ringer/filter/mute snapshot for on-device diagnosis.
+        val diagnostic: String = ""
     ) : RingerOperationResult
 
     data class PermissionDenied(val reason: String) : RingerOperationResult
@@ -46,6 +48,16 @@ interface RingerController {
         targetInterruptionFilter: InterruptionFilterState = InterruptionFilterState.UNKNOWN,
         expectedCurrentInterruptionFilter: InterruptionFilterState = InterruptionFilterState.UNKNOWN
     ): RingerOperationResult
+
+    /** True when ring stream is muted (silent-equivalent without zen). */
+    fun isRingStreamMuted(): Boolean = false
+
+    /**
+     * Health auto-correct: force DND filter back to [target] (used when a
+     * restore left DND on although it was off before the emergency).
+     * Returns true only when verified after settling.
+     */
+    fun correctInterruptionFilter(target: InterruptionFilterState): Boolean = false
 }
 
 class AndroidRingerController(
@@ -56,12 +68,36 @@ class AndroidRingerController(
     private val notificationManager =
         context.getSystemService(Context.NOTIFICATION_SERVICE) as NotificationManager
 
+    override fun isRingStreamMuted(): Boolean = runCatching {
+        audioManager.isStreamMute(AudioManager.STREAM_RING)
+    }.getOrDefault(false)
+
+    override fun correctInterruptionFilter(target: InterruptionFilterState): Boolean {
+        if (!hasDndPolicyAccess()) return false
+        val androidFilter = when (target) {
+            InterruptionFilterState.ALL -> NotificationManager.INTERRUPTION_FILTER_ALL
+            InterruptionFilterState.PRIORITY -> NotificationManager.INTERRUPTION_FILTER_PRIORITY
+            InterruptionFilterState.NONE -> NotificationManager.INTERRUPTION_FILTER_NONE
+            InterruptionFilterState.ALARMS -> NotificationManager.INTERRUPTION_FILTER_ALARMS
+            InterruptionFilterState.UNKNOWN -> return false
+        }
+        return runCatching {
+            notificationManager.setInterruptionFilter(androidFilter)
+            settleLong()
+            getCurrentInterruptionFilter() == target
+        }.getOrDefault(false)
+    }
+
     override fun getCurrentRingerMode(): RingerModeState {
         return runCatching {
             when (audioManager.ringerMode) {
                 AudioManager.RINGER_MODE_SILENT -> RingerModeState.SILENT
                 AudioManager.RINGER_MODE_VIBRATE -> RingerModeState.VIBRATE
-                AudioManager.RINGER_MODE_NORMAL -> RingerModeState.NORMAL
+                AudioManager.RINGER_MODE_NORMAL ->
+                    // Stream-muted Normal is our silent-without-DND restore:
+                    // report Silent so repeat detection still escalates.
+                    if (isRingStreamMuted()) RingerModeState.SILENT
+                    else RingerModeState.NORMAL
                 else -> RingerModeState.UNKNOWN
             }
         }.getOrDefault(RingerModeState.UNKNOWN)
@@ -83,6 +119,16 @@ class AndroidRingerController(
         runCatching { SystemClock.sleep(SETTLE_MILLIS) }
     }
 
+    private fun settleLong() {
+        runCatching { SystemClock.sleep(SETTLE_LONG_MILLIS) }
+    }
+
+    private fun diagnostic(): String =
+        "ringer=${getCurrentRingerMode()} filter=${getCurrentInterruptionFilter()} " +
+            "ringMuted=${isRingStreamMuted()} ringVol=" +
+            runCatching { audioManager.getStreamVolume(AudioManager.STREAM_RING) }
+                .getOrDefault(-1)
+
     override fun hasDndPolicyAccess(): Boolean {
         return runCatching { notificationManager.isNotificationPolicyAccessGranted }
             .getOrDefault(false)
@@ -97,6 +143,21 @@ class AndroidRingerController(
         val previous = getCurrentRingerMode()
         val previousFilter = getCurrentInterruptionFilter()
         return try {
+            // Undo any stream-mute silent restore and ensure audible ring.
+            runCatching {
+                audioManager.adjustStreamVolume(
+                    AudioManager.STREAM_RING, AudioManager.ADJUST_UNMUTE, 0
+                )
+                audioManager.adjustStreamVolume(
+                    AudioManager.STREAM_NOTIFICATION, AudioManager.ADJUST_UNMUTE, 0
+                )
+                if (audioManager.getStreamVolume(AudioManager.STREAM_RING) == 0) {
+                    val max = audioManager.getStreamMaxVolume(AudioManager.STREAM_RING)
+                    audioManager.setStreamVolume(
+                        AudioManager.STREAM_RING, (max / 2).coerceAtLeast(1), 0
+                    )
+                }
+            }
             audioManager.ringerMode = AudioManager.RINGER_MODE_NORMAL
             // DND left on would still silence the next call: lift it too.
             // Previous filter is captured above and restored afterwards.
@@ -116,7 +177,8 @@ class AndroidRingerController(
                     previousMode = previous,
                     appliedMode = RingerModeState.NORMAL,
                     previousInterruptionFilter = previousFilter,
-                    appliedInterruptionFilter = getCurrentInterruptionFilter()
+                    appliedInterruptionFilter = getCurrentInterruptionFilter(),
+                    diagnostic = diagnostic()
                 )
             } else {
                 RingerOperationResult.Failed(
@@ -161,71 +223,121 @@ class AndroidRingerController(
         }
         val current = getCurrentRingerMode()
         val currentFilter = getCurrentInterruptionFilter()
-        // Manual DND change while we held the ringer at Normal: respect it.
+        // Manual DND change while we held the ringer at Normal: respect it,
+        // EXCEPT restoring DND-off (ALL): leaving DND on blocks the next
+        // urgent call, which is the reliability failure users reported.
         val manualFilterChange = targetAndroidFilter != null &&
             targetInterruptionFilter != InterruptionFilterState.ALL &&
             expectedCurrentInterruptionFilter != InterruptionFilterState.UNKNOWN &&
             currentFilter != expectedCurrentInterruptionFilter &&
             currentFilter != targetInterruptionFilter
         return try {
-            // Ringer and DND are linked on Android: setting Silent can switch
-            // DND on, setting filter ALL can flip the ringer back. Converge
-            // with a bounded loop, filter applied after the ringer change.
-            // Zen/ringer linkage applies ASYNCHRONOUSLY on Motorola: an
-            // immediate read-back shows the old filter, the loop exited,
-            // then DND switched itself on. Settle between attempts and
-            // verify both values after the system has applied them.
-            var converged = false
-            repeat(6) {
-                if (converged) return@repeat
+            // Research (Android CTS behaviour since N): public-API
+            // RINGER_MODE_SILENT == zen/DND on; setInterruptionFilter(ALL)
+            // afterwards flips ringer to Vibrate on some OEMs. A converge
+            // LOOP therefore fights itself and can end Silent+DND-on while
+            // reporting success. Use ONE sequence, long settle, verify
+            // BOTH values; success requires the filter to match too.
+            if (targetMode == RingerModeState.SILENT &&
+                targetInterruptionFilter == InterruptionFilterState.ALL &&
+                !manualFilterChange
+            ) {
+                // Sequence A (documented workaround): Normal -> Silent -> ALL.
+                audioManager.ringerMode = AudioManager.RINGER_MODE_NORMAL
+                settle()
+                audioManager.ringerMode = AudioManager.RINGER_MODE_SILENT
+                settleLong()
+                notificationManager.setInterruptionFilter(
+                    NotificationManager.INTERRUPTION_FILTER_ALL
+                )
+                settleLong()
+                if (getCurrentRingerMode() == RingerModeState.SILENT &&
+                    getCurrentInterruptionFilter() == InterruptionFilterState.ALL
+                ) {
+                    return RingerOperationResult.Success(
+                        previousMode = current,
+                        appliedMode = targetMode,
+                        previousInterruptionFilter = currentFilter,
+                        appliedInterruptionFilter = InterruptionFilterState.ALL,
+                        interruptionFilterRestored = true,
+                        diagnostic = "seqA " + diagnostic()
+                    )
+                }
+                // Sequence B: silent-equivalent without zen. DND off first,
+                // ringer Normal, then mute ring+notification streams
+                // (ADJUST_MUTE, no FLAG_ALLOW_RINGER_MODES). Notifications
+                // still arrive, next repeat sequence still escalates
+                // (muted Normal reads as Silent), DND stays off.
+                notificationManager.setInterruptionFilter(
+                    NotificationManager.INTERRUPTION_FILTER_ALL
+                )
+                settle()
+                audioManager.ringerMode = AudioManager.RINGER_MODE_NORMAL
+                settle()
+                runCatching {
+                    audioManager.adjustStreamVolume(
+                        AudioManager.STREAM_RING, AudioManager.ADJUST_MUTE, 0
+                    )
+                    audioManager.adjustStreamVolume(
+                        AudioManager.STREAM_NOTIFICATION, AudioManager.ADJUST_MUTE, 0
+                    )
+                }
+                settleLong()
+                val filterOk =
+                    getCurrentInterruptionFilter() == InterruptionFilterState.ALL
+                if (filterOk && isRingStreamMuted()) {
+                    return RingerOperationResult.Success(
+                        previousMode = current,
+                        appliedMode = RingerModeState.SILENT,
+                        previousInterruptionFilter = currentFilter,
+                        appliedInterruptionFilter = InterruptionFilterState.ALL,
+                        interruptionFilterRestored = true,
+                        diagnostic = "seqB-stream-mute " + diagnostic()
+                    )
+                }
+                return RingerOperationResult.Failed(
+                    "Could not restore Silent with Do Not Disturb off (" +
+                        diagnostic() + ")."
+                )
+            }
+
+            // General restore: one ringer set, then filter, verify both.
+            var verifiedMode = getCurrentRingerMode()
+            var verifiedFilter = getCurrentInterruptionFilter()
+            repeat(2) { attempt ->
                 if (getCurrentRingerMode() != targetMode) {
                     audioManager.ringerMode = targetAndroidMode
+                    settleLong()
                 }
-                settle()
                 if (targetAndroidFilter != null && !manualFilterChange &&
                     getCurrentInterruptionFilter() != targetInterruptionFilter
                 ) {
                     notificationManager.setInterruptionFilter(targetAndroidFilter)
-                    settle()
+                    settleLong()
                 }
-                converged = getCurrentRingerMode() == targetMode &&
+                verifiedMode = getCurrentRingerMode()
+                verifiedFilter = getCurrentInterruptionFilter()
+                val done = verifiedMode == targetMode &&
                     (targetAndroidFilter == null || manualFilterChange ||
-                        getCurrentInterruptionFilter() == targetInterruptionFilter)
-            }
-            if (!converged && targetMode == RingerModeState.SILENT &&
-                targetInterruptionFilter == InterruptionFilterState.ALL && !manualFilterChange
-            ) {
-                // Last resort for Silent-without-DND: mute the ring stream
-                // (volume-key path) instead of ringerMode, which is what
-                // triggers zen mode on some OEMs.
-                runCatching {
-                    notificationManager.setInterruptionFilter(
-                        NotificationManager.INTERRUPTION_FILTER_ALL
+                        verifiedFilter == targetInterruptionFilter)
+                if (done) {
+                    return RingerOperationResult.Success(
+                        previousMode = current,
+                        appliedMode = targetMode,
+                        previousInterruptionFilter = currentFilter,
+                        appliedInterruptionFilter = verifiedFilter,
+                        interruptionFilterRestored = targetAndroidFilter != null &&
+                            !manualFilterChange &&
+                            verifiedFilter == targetInterruptionFilter,
+                        interruptionFilterSkippedManualChange = manualFilterChange,
+                        diagnostic = "attempt${attempt + 1} " + diagnostic()
                     )
-                    settle()
-                    audioManager.adjustStreamVolume(
-                        AudioManager.STREAM_RING, AudioManager.ADJUST_MUTE, 0
-                    )
-                    settle()
                 }
             }
-            val verified = getCurrentRingerMode()
-            if (verified == targetMode) {
-                val finalFilter = getCurrentInterruptionFilter()
-                RingerOperationResult.Success(
-                    previousMode = current,
-                    appliedMode = targetMode,
-                    previousInterruptionFilter = currentFilter,
-                    appliedInterruptionFilter = finalFilter,
-                    interruptionFilterRestored = targetAndroidFilter != null &&
-                        !manualFilterChange && finalFilter == targetInterruptionFilter,
-                    interruptionFilterSkippedManualChange = manualFilterChange
-                )
-            } else {
-                RingerOperationResult.Failed(
-                    "Device or manufacturer policy refused restoring ${targetMode.displayName} (current: ${verified.displayName})."
-                )
-            }
+            RingerOperationResult.Failed(
+                "Device refused restoring ${targetMode.displayName} with " +
+                    "${targetInterruptionFilter.displayName} (" + diagnostic() + ")."
+            )
         } catch (se: SecurityException) {
             RingerOperationResult.PermissionDenied(
                 se.message ?: "SecurityException while restoring ${targetMode.displayName}."
@@ -239,3 +351,4 @@ class AndroidRingerController(
 }
 
 private const val SETTLE_MILLIS = 250L
+private const val SETTLE_LONG_MILLIS = 700L

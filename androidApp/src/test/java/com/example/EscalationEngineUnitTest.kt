@@ -471,7 +471,7 @@ class EscalationEngineUnitTest {
     }
 
     @Test
-    fun `21 cooldown blocks another automatic escalation`() = runTest {
+    fun `21 fresh repeat sequence during cooldown rings loud again`() = runTest {
         engine.processNotification(missedCallSnapshot("k1"))
         clock.advanceMinutes(1)
         engine.processNotification(missedCallSnapshot("k2"))
@@ -481,11 +481,63 @@ class EscalationEngineUnitTest {
         assertEquals(ProtectionState.Cooldown, prefs.getState().protectionState)
 
         clock.advanceMinutes(5)
-        val blocked1 = engine.processNotification(missedCallSnapshot("k3"))
-        val blocked2 = engine.processNotification(missedCallSnapshot("k4"))
-        assertTrue(blocked1 is DetectionResult.BlockedByCooldown)
-        assertTrue(blocked2 is DetectionResult.BlockedByCooldown)
+        val fresh1 = engine.processNotification(missedCallSnapshot("k3"))
+        assertTrue(fresh1 is DetectionResult.ProgressUpdated)
         assertEquals(RingerModeState.SILENT, ringer.currentMode)
+        val fresh2 = engine.processNotification(missedCallSnapshot("k4"))
+        assertTrue(fresh2 is DetectionResult.EmergencyStarted)
+        assertEquals(RingerModeState.NORMAL, ringer.currentMode)
+        assertEquals(ProtectionState.EmergencyRinging, prefs.getState().protectionState)
+        assertTrue(history.entries.any {
+            it.eventType == "COOLDOWN_OVERRIDDEN_FRESH_SEQUENCE"
+        })
+    }
+
+    @Test
+    fun `21b voip missed call notifications accepted for selected apps`() = runTest {
+        val classifier = NotificationCallClassifier()
+        val cases = listOf(
+            Triple("com.viber.voip", "Missed call", "Mama"),
+            Triple("org.telegram.messenger", "Mama", "Missed voice call"),
+            Triple("org.thoughtcrime.securesms", "Signal", "Missed call from Mama"),
+            Triple("com.facebook.orca", "Messenger", "You missed a call")
+        )
+        for ((pkg, title, text) in cases) {
+            val outcome = classifier.classify(
+                missedCallSnapshot(
+                    "voip-$pkg", pkg = pkg, channelId = "calls",
+                    title = title, text = text
+                ),
+                trustedPackages = setOf(pkg),
+                nowMillis = clock.nowMillis()
+            )
+            assertTrue("$pkg rejected: $outcome",
+                outcome is com.example.notification.ClassificationOutcome.Accepted)
+        }
+        // Chat message from same app must not count.
+        val chat = classifier.classify(
+            missedCallSnapshot(
+                "voip-chat", pkg = "com.viber.voip", channelId = "messages",
+                title = "Mama", text = "hello"
+            ),
+            trustedPackages = setOf("com.viber.voip"),
+            nowMillis = clock.nowMillis()
+        )
+        assertTrue(chat is com.example.notification.ClassificationOutcome.Rejected)
+    }
+
+    @Test
+    fun `21c health watchdog auto-corrects DND left on after restore`() = runTest {
+        prefs.updateState {
+            it.copy(
+                expectedInterruptionFilterAfterRestore =
+                    InterruptionFilterState.ALL
+            )
+        }
+        ringer.currentFilter = InterruptionFilterState.PRIORITY
+        engine.refreshPermissionAndDialerHealth()
+        assertEquals(InterruptionFilterState.ALL, ringer.currentFilter)
+        assertTrue(history.entries.any { it.eventType == "DND_AUTO_CORRECTED" })
     }
 
     @Test
@@ -1108,6 +1160,13 @@ class EscalationEngineUnitTest {
 
         override fun getCurrentRingerMode(): RingerModeState = currentMode
         override fun getCurrentInterruptionFilter(): InterruptionFilterState = currentFilter
+        override fun correctInterruptionFilter(
+            target: InterruptionFilterState
+        ): Boolean {
+            if (!dndGranted) return false
+            currentFilter = target
+            return true
+        }
         override fun hasDndPolicyAccess(): Boolean = dndGranted
         override fun setRingerModeNormal(): RingerOperationResult {
             if (!dndGranted) return RingerOperationResult.PermissionDenied("DND denied")

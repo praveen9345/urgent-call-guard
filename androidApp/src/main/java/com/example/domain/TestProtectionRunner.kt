@@ -144,10 +144,14 @@ class TestProtectionRunner(
         if (currentMode == RingerModeState.NORMAL) {
             // Restore ringer + exact previous DND state (also when the phone
             // was already Normal but DND was on before the test).
-            ringerController.restoreRingerMode(
+            val r = ringerController.restoreRingerMode(
                 targetMode = originalMode,
                 targetInterruptionFilter = originalFilter,
                 expectedCurrentInterruptionFilter = appliedFilter
+            )
+            escalationEngine.recordExpectedFilterAfterRestore(
+                originalFilter,
+                (r as? RingerOperationResult.Success)?.diagnostic
             )
         }
         escalationEngine.recordTestStep(
@@ -190,10 +194,14 @@ class TestProtectionRunner(
         if (!originalMode.isQuietMode) {
             // Phone was already Normal, but switching may have turned DND
             // off; put the exact previous DND state back.
-            ringerController.restoreRingerMode(
+            val r = ringerController.restoreRingerMode(
                 targetMode = originalMode,
                 targetInterruptionFilter = originalFilter,
                 expectedCurrentInterruptionFilter = appliedFilter
+            )
+            escalationEngine.recordExpectedFilterAfterRestore(
+                originalFilter,
+                (r as? RingerOperationResult.Success)?.diagnostic
             )
             val detail = "Phone was already in ${originalMode.displayName} mode. DND access and Normal mode verification succeeded."
             escalationEngine.recordTestStep(
@@ -215,6 +223,9 @@ class TestProtectionRunner(
             expectedCurrentInterruptionFilter = appliedFilter
         )) {
             is RingerOperationResult.Success -> {
+                escalationEngine.recordExpectedFilterAfterRestore(
+                    originalFilter, restoreResult.diagnostic
+                )
                 escalationEngine.recordTestStep(
                     eventType = "TEST_RESTORED",
                     message = "Test restored Normal → ${originalMode.displayName} (verified)" + when {
@@ -225,6 +236,7 @@ class TestProtectionRunner(
                         else -> ""
                     },
                     result = "Restored",
+                    reason = restoreResult.diagnostic,
                     previousMode = RingerModeState.NORMAL,
                     resultingMode = originalMode,
                     severity = HistorySeverity.SUCCESS
@@ -261,6 +273,9 @@ class TestProtectionRunner(
             }
 
             is RingerOperationResult.Failed -> {
+                escalationEngine.recordExpectedFilterAfterRestore(
+                    originalFilter, restoreResult.reason
+                )
                 escalationEngine.recordTestStep(
                     eventType = "TEST_FAILED",
                     message = "Protection test failed during restoration",

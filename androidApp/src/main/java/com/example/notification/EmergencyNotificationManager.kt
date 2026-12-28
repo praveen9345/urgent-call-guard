@@ -7,6 +7,7 @@ import android.app.PendingIntent
 import android.content.Context
 import android.content.Intent
 import android.content.pm.PackageManager
+import android.graphics.BitmapFactory
 import android.hardware.camera2.CameraManager
 import android.media.AudioAttributes
 import android.media.RingtoneManager
@@ -51,6 +52,12 @@ class AndroidEmergencyNotifier(
 
     private val notificationManager =
         context.getSystemService(Context.NOTIFICATION_SERVICE) as NotificationManager
+
+    // Full-colour logo beside the notification text; the status-bar small
+    // icon is the white shield outline (ic_stat_urgentcall).
+    private val largeIconBitmap by lazy {
+        BitmapFactory.decodeResource(context.resources, R.drawable.ic_notification_large)
+    }
 
     override fun ensureChannels() {
         val loc = LocaleHelper.localizedContext(context)
@@ -136,7 +143,8 @@ class AndroidEmergencyNotifier(
         )
         val body = loc.getString(R.string.notif_protection_on_body, missedCallsRequired, windowMinutes)
         return NotificationCompat.Builder(context, CHANNEL_STATUS_ID)
-            .setSmallIcon(R.drawable.ic_launcher_foreground)
+            .setSmallIcon(R.drawable.ic_stat_urgentcall)
+            .setLargeIcon(largeIconBitmap)
             .setContentTitle(loc.getString(R.string.notif_protection_on_title))
             .setContentText(body)
             .setPriority(NotificationCompat.PRIORITY_LOW)
@@ -190,7 +198,8 @@ class AndroidEmergencyNotifier(
         }
 
         val notification = NotificationCompat.Builder(context, CHANNEL_EMERGENCY_ID)
-            .setSmallIcon(R.drawable.ic_launcher_foreground)
+            .setSmallIcon(R.drawable.ic_stat_urgentcall)
+            .setLargeIcon(largeIconBitmap)
             .setContentTitle(title)
             .setContentText(body)
             .setStyle(NotificationCompat.BigTextStyle().bigText(body))
@@ -238,7 +247,8 @@ class AndroidEmergencyNotifier(
 
         val loc = LocaleHelper.localizedContext(context)
         val notification = NotificationCompat.Builder(context, CHANNEL_ALERTS_ID)
-            .setSmallIcon(R.drawable.ic_launcher_foreground)
+            .setSmallIcon(R.drawable.ic_stat_urgentcall)
+            .setLargeIcon(largeIconBitmap)
             .setContentTitle(loc.getString(R.string.notif_permission_warning_title))
             .setContentText(loc.getString(R.string.notif_permission_warning_body))
             .setPriority(NotificationCompat.PRIORITY_DEFAULT)
@@ -296,7 +306,8 @@ class AndroidEmergencyNotifier(
         val notification = NotificationCompat.Builder(
             context, if (gentle) CHANNEL_GENTLE_ID else CHANNEL_ESCALATION_ID
         )
-            .setSmallIcon(R.drawable.ic_launcher_foreground)
+            .setSmallIcon(R.drawable.ic_stat_urgentcall)
+            .setLargeIcon(largeIconBitmap)
             .setContentTitle(title)
             .setContentText(body)
             .setStyle(NotificationCompat.BigTextStyle().bigText(body))
@@ -342,7 +353,8 @@ class AndroidEmergencyNotifier(
             PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE
         )
         val notification = NotificationCompat.Builder(context, CHANNEL_ALERTS_ID)
-            .setSmallIcon(R.drawable.ic_launcher_foreground)
+            .setSmallIcon(R.drawable.ic_stat_urgentcall)
+            .setLargeIcon(largeIconBitmap)
             .setContentTitle(loc.getString(R.string.notif_health_title))
             .setContentText(loc.getString(R.string.notif_health_body))
             .setStyle(

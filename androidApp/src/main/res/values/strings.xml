@@ -55,10 +55,10 @@
     <string name="end_emergency_button">Stop ringing</string>
 
     <!-- Cooldown Card -->
-    <string name="cooldown_card_title">Cooldown active</string>
+    <string name="cooldown_card_title">Quiet time</string>
     <string name="cooldown_remaining_format">Remaining time: %1$s</string>
     <string name="cooldown_resumes_at">Resumes automatically at %1$s</string>
-    <string name="cooldown_explanation">Protection pauses a short time after ringing.</string>
+    <string name="cooldown_explanation">Quiet time after ringing. If family calls again twice, phone rings loud again.</string>
     <string name="end_cooldown_early_button">End quiet time</string>
     <string name="end_cooldown_dialog_title">End quiet time early?</string>
     <string name="end_cooldown_dialog_body">Protection will watch for repeated missed calls again right away. Continue?</string>
@@ -113,7 +113,8 @@
     <string name="setup_step2_button">Allow</string>
     <string name="setup_step2_granted_note">✓ Done</string>
     <string name="setup_step3_title">Which apps count?</string>
-    <string name="setup_step3_body">Phone and WhatsApp are ready. Tap Change only if needed.</string>
+    <string name="setup_step3_body">Tick the apps whose missed calls should ring loud. Phone and WhatsApp are already ticked.</string>
+    <string name="setup_step3_pick_one">Tick at least one app to continue.</string>
     <string name="setup_step3_suggested_badge">Suggested</string>
     <string name="setup_step3_observed_badge">Seen calling</string>
     <string name="setup_step3_voip_badge">Calls</string>

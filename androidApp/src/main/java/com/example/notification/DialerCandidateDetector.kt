@@ -65,12 +65,15 @@ class AndroidDialerCandidateDetector(
             )
         }
 
-        for (whatsappPkg in WHATSAPP_PACKAGES) {
+        // Known calling apps: listed only if actually installed
+        // (addIfEnabled checks PackageManager), never pre-ticked except
+        // WhatsApp/W4B (handled in SetupScreen).
+        for (voipPkg in KNOWN_VOIP_PACKAGES) {
             addIfEnabled(
                 candidatesMap = candidatesMap,
-                pkg = whatsappPkg,
+                pkg = voipPkg,
                 isSuggested = false,
-                isObserved = whatsappPkg in observedPackages,
+                isObserved = voipPkg in observedPackages,
                 isVoipCallSource = true
             )
         }
@@ -86,7 +89,7 @@ class AndroidDialerCandidateDetector(
                     pkg = observedPkg,
                     isSuggested = false,
                     isObserved = true,
-                    isVoipCallSource = isWhatsAppPackage(observedPkg)
+                    isVoipCallSource = isKnownVoipPackage(observedPkg)
                 )
             }
         }
@@ -114,6 +117,7 @@ class AndroidDialerCandidateDetector(
             compareByDescending<DialerCandidate> { it.packageName == systemDefaultDialer }
                 .thenByDescending { it.isSuggestedDefault }
                 .thenByDescending { it.isVoipCallSource }
+                .thenByDescending { isWhatsAppPackage(it.packageName) }
                 .thenByDescending { it.isObservedCallSource }
                 .thenBy { it.label.lowercase() }
         )
@@ -179,6 +183,31 @@ class AndroidDialerCandidateDetector(
 
         fun isWhatsAppPackage(packageName: String?): Boolean =
             packageName in WHATSAPP_PACKAGES
+
+        // Calling apps whose missed-call notifications can count, if the
+        // user ticks them. Installed-only; keep in sync with the
+        // <queries> packages in AndroidManifest.xml.
+        val KNOWN_VOIP_PACKAGES = listOf(
+            WHATSAPP_PACKAGE,
+            WHATSAPP_BUSINESS_PACKAGE,
+            "com.viber.voip",
+            "org.telegram.messenger",
+            "org.telegram.messenger.web",
+            "org.thoughtcrime.securesms",
+            "com.facebook.orca",
+            "com.skype.raider",
+            "com.google.android.apps.meetings",
+            "com.google.android.apps.tachyon",
+            "com.imo.android.imoim",
+            "jp.naver.line.android",
+            "com.tencent.mm",
+            "im.thebot.messenger",
+            "com.discord",
+            "com.microsoft.teams"
+        )
+
+        fun isKnownVoipPackage(packageName: String?): Boolean =
+            packageName in KNOWN_VOIP_PACKAGES
 
         val KNOWN_DIALER_PACKAGES = listOf(
             "com.google.android.dialer",

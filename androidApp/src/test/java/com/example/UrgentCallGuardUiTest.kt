@@ -1,7 +1,9 @@
 package com.example
 
+import androidx.compose.ui.test.assertCountEquals
 import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.junit4.createComposeRule
+import androidx.compose.ui.test.onAllNodesWithTag
 import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
@@ -26,6 +28,7 @@ import com.example.ui.SettingsScreen
 import com.example.ui.SetupScreen
 import com.example.ui.theme.UrgentCallGuardTheme
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
 import org.junit.Rule
 import org.junit.Test
@@ -73,7 +76,11 @@ class UrgentCallGuardUiTest {
         composeRule.waitForIdle()
         composeRule.onNodeWithText("Urgent calls ring loud").performScrollTo().assertIsDisplayed()
         composeRule.onNodeWithTag("setup_welcome_button").performScrollTo().performClick()
-        // Permissions granted + apps pre-ticked: setup auto-advances to the test.
+        // Permissions granted: auto-advance to apps step, which is NEVER
+        // skipped — user sees/confirms ticked apps, then Continue.
+        composeRule.onNodeWithTag("dialer_option_com.google.android.dialer")
+            .performScrollTo().assertIsDisplayed()
+        composeRule.onNodeWithTag("setup_continue_button").performScrollTo().performClick()
         composeRule.onNodeWithTag("setup_run_test_button").performScrollTo().assertIsDisplayed()
         composeRule.onNodeWithTag("setup_continue_button").performScrollTo().performClick()
         // Ready auto-enables protection; no final Turn ON tap to abandon.
@@ -383,7 +390,7 @@ class UrgentCallGuardUiTest {
     }
 
     @Test
-    fun setupScreen_supportsQuickDialerAndSimpleReadyScreen() {
+    fun setupScreen_singlePermissionButtonAndSimpleReadyScreen() {
         var selected: DialerCandidate? = null
         composeRule.setContent {
             UrgentCallGuardTheme {
@@ -407,15 +414,18 @@ class UrgentCallGuardUiTest {
         composeRule.onNodeWithText("Switch greyed out or blocked? (Android 13+)").performScrollTo().performClick()
         composeRule.onNodeWithTag("setup_open_app_info").performScrollTo().assertIsDisplayed()
 
-        // Continue cannot skip an ungranted permission: it re-opens Settings
-        // and stays on step 1 (no skip-ahead dead end at the Ready screen).
-        composeRule.onNodeWithTag("setup_continue_button").performScrollTo().performClick()
+        // Exactly ONE big button on the permission step (bottom CTA, no
+        // duplicate inner button); it cannot skip an ungranted permission:
+        // it re-opens Settings and stays on step 1.
+        composeRule.onAllNodesWithTag("setup_open_notification_access").assertCountEquals(1)
+        composeRule.onNodeWithTag("setup_continue_button").assertDoesNotExist()
+        composeRule.onNodeWithTag("setup_open_notification_access").performScrollTo().performClick()
         composeRule.onNodeWithText("See missed calls").performScrollTo().assertIsDisplayed()
         composeRule.onNodeWithTag("setup_enable_protection").assertDoesNotExist()
     }
 
     @Test
-    fun setupScreen_autoTicksWhatsappAndSkipsAppsStep() {
+    fun setupScreen_autoTicksWhatsappOnlyAndShowsAppsStep() {
         val toggled = mutableListOf<String>()
         composeRule.setContent {
             UrgentCallGuardTheme {
@@ -433,7 +443,8 @@ class UrgentCallGuardUiTest {
                         ),
                         candidateDialers = listOf(
                             DialerCandidate("com.google.android.dialer", "Phone", isSuggestedDefault = true),
-                            DialerCandidate("com.whatsapp", "WhatsApp", isVoipCallSource = true)
+                            DialerCandidate("com.whatsapp", "WhatsApp", isVoipCallSource = true),
+                            DialerCandidate("com.viber.voip", "Viber", isVoipCallSource = true)
                         )
                     ),
                     loadDialerIcon = { null },
@@ -448,9 +459,16 @@ class UrgentCallGuardUiTest {
         }
         composeRule.waitForIdle()
         composeRule.onNodeWithTag("setup_welcome_button").performClick()
-        // WhatsApp auto-ticked; apps step skipped, test step shown.
-        composeRule.onNodeWithTag("setup_run_test_button").performScrollTo().assertIsDisplayed()
+        // Apps step always shown with big tick rows; only WhatsApp (not
+        // other calling apps like Viber) is pre-ticked.
+        composeRule.onNodeWithTag("dialer_option_com.whatsapp")
+            .performScrollTo().assertIsDisplayed()
+        composeRule.onNodeWithTag("dialer_option_com.viber.voip")
+            .performScrollTo().assertIsDisplayed()
         assertTrue(toggled.contains("com.whatsapp"))
+        assertFalse(toggled.contains("com.viber.voip"))
+        composeRule.onNodeWithTag("setup_continue_button").performScrollTo().performClick()
+        composeRule.onNodeWithTag("setup_run_test_button").performScrollTo().assertIsDisplayed()
     }
 
     @Test
@@ -650,12 +668,43 @@ class UrgentCallGuardUiTest {
         }
         composeRule.waitForIdle()
         composeRule.onNodeWithTag("setup_welcome_button").performClick()
+        composeRule.onNodeWithTag("dialer_option_com.google.android.dialer")
+            .performScrollTo().assertIsDisplayed()
+        composeRule.onNodeWithTag("setup_continue_button").performScrollTo().performClick()
         composeRule.onNodeWithTag("setup_run_test_button").performScrollTo().assertIsDisplayed()
         composeRule.onNodeWithTag("setup_continue_button").performScrollTo().performClick()
-        // Strict gate: Allow background shown, protection NOT auto-enabled.
+        // Strict gate: exactly ONE "Allow background" button (bottom CTA),
+        // protection NOT auto-enabled.
+        composeRule.onAllNodesWithTag("setup_open_battery_settings").assertCountEquals(1)
         composeRule.onNodeWithTag("setup_open_battery_settings").performScrollTo().assertIsDisplayed()
         composeRule.onNodeWithText("Not ready yet").performScrollTo().assertIsDisplayed()
         assertEquals(null, setupCompletedWithEnable)
+    }
+
+    @Test
+    fun settingsScreen_callSourceVisibleWithoutMore() {
+        composeRule.setContent {
+            UrgentCallGuardTheme {
+                SettingsScreen(
+                    uiState = MainUiState(),
+                    onUpdateMissedCalls = {},
+                    onUpdateWindowMinutes = {},
+                    onUpdateDurationMinutes = {},
+                    onUpdateCooldownMinutes = {},
+                    onUpdateRestorePreviousMode = {},
+                    onUpdateHistoryRetention = {},
+                    onSelectDialer = {},
+                    onRefreshDialers = {},
+                    loadDialerIcon = { null },
+                    onOpenTestProtection = {},
+                    onOpenSetup = {},
+                    onBack = {}
+                )
+            }
+        }
+        composeRule.waitForIdle()
+        // First card, no "More" tap needed.
+        composeRule.onNodeWithTag("setting_call_source").performScrollTo().assertIsDisplayed()
     }
 
     @Test

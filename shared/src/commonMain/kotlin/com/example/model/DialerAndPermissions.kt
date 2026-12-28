@@ -54,5 +54,10 @@ data class PersistedAppState(
     val observedCandidatePackages: Set<String> = emptySet(),
     val lastLoggedMissingHealthSignature: String? = null,
     val lastLoggedCooldownBlockedAtMillis: Long? = null,
-    val lastLoggedExpiredCleanupAtMillis: Long? = null
+    val lastLoggedExpiredCleanupAtMillis: Long? = null,
+    // DND state that must hold after the last test/emergency restore.
+    // Health watchdog auto-corrects if DND is on but was off before.
+    val expectedInterruptionFilterAfterRestore: InterruptionFilterState =
+        InterruptionFilterState.UNKNOWN,
+    val lastRestoreDiagnostic: String? = null
 )

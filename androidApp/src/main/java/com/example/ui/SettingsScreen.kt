@@ -162,6 +162,17 @@ fun SettingsScreen(
                         )
                         HorizontalDivider()
                         SettingItemRow(
+                            title = stringResource(R.string.settings_call_source_title),
+                            value = uiState.settings.trustedSourceSummary
+                                ?: stringResource(R.string.settings_call_source_none),
+                            onClick = {
+                                onRefreshDialers()
+                                activeDialog = ActiveSettingsDialog.DIALER
+                            },
+                            modifier = Modifier.testTag("setting_call_source")
+                        )
+                        HorizontalDivider()
+                        SettingItemRow(
                             title = stringResource(R.string.settings_language_title),
                             value = LocaleHelper.nativeNameFor(uiState.settings.appLanguageTag)
                                 ?: stringResource(R.string.settings_language_system),
@@ -341,17 +352,6 @@ fun SettingsScreen(
                                         .testTag("setting_restore_switch")
                                 )
                             }
-                            HorizontalDivider()
-                            SettingItemRow(
-                                title = stringResource(R.string.settings_call_source_title),
-                                value = uiState.settings.trustedSourceSummary
-                                    ?: stringResource(R.string.settings_call_source_none),
-                                onClick = {
-                                    onRefreshDialers()
-                                    activeDialog = ActiveSettingsDialog.DIALER
-                                },
-                                modifier = Modifier.testTag("setting_call_source")
-                            )
                             HorizontalDivider()
                             SettingItemRow(
                                 title = stringResource(R.string.settings_test_protection_title),
