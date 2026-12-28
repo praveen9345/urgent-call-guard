@@ -71,7 +71,7 @@ class UrgentCallGuardUiTest {
             }
         }
         composeRule.waitForIdle()
-        composeRule.onNodeWithText("Never miss an urgent call").performScrollTo().assertIsDisplayed()
+        composeRule.onNodeWithText("Phone on silent? Urgent calls still ring.").performScrollTo().assertIsDisplayed()
         composeRule.onNodeWithTag("setup_welcome_button").performScrollTo().performClick()
         composeRule.onNodeWithText("See missed calls").performScrollTo().assertIsDisplayed()
         composeRule.onNodeWithTag("setup_continue_button").performScrollTo().performClick()
