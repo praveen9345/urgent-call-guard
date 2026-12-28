@@ -3,8 +3,6 @@ name: Build Play Store Release AAB
 on:
   workflow_dispatch:
   push:
-    branches:
-      - 'kmp/**'
     tags:
       - 'v*'
 
