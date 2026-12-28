@@ -79,7 +79,7 @@ class UrgentCallGuardUiTest {
         composeRule.onNodeWithTag("setup_continue_button").performScrollTo().performClick()
         composeRule.onNodeWithText("Which apps count?").performScrollTo().assertIsDisplayed()
         composeRule.onNodeWithTag("setup_continue_button").performScrollTo().performClick()
-        composeRule.onNodeWithText("Try it now").performScrollTo().assertIsDisplayed()
+        composeRule.onNodeWithTag("setup_run_test_button").performScrollTo().assertIsDisplayed()
         composeRule.onNodeWithTag("setup_continue_button").performScrollTo().performClick()
         composeRule.onNodeWithTag("setup_enable_protection").performScrollTo().performClick()
         assertEquals(true, setupCompletedWithEnable)
