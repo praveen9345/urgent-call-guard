@@ -111,7 +111,10 @@ fun StatusHeroCard(
     activeCount: Int,
     settings: AppSettings,
     onToggleProtection: (Boolean) -> Unit,
-    modifier: Modifier = Modifier
+    modifier: Modifier = Modifier,
+    currentRingerMode: RingerModeState = RingerModeState.UNKNOWN,
+    setupCompleted: Boolean = true,
+    onOpenSetup: () -> Unit = {}
 ) {
     val (statusTitle, statusIcon, containerStart, containerEnd, contentTint) = when (protectionState) {
         ProtectionState.Ready -> StatusVisual(
@@ -231,24 +234,55 @@ fun StatusHeroCard(
                                     .testTag("status_text")
                             )
                             Text(
-                                text = if (monitoringEnabled) {
-                                    stringResource(R.string.protection_switch_active)
-                                } else {
-                                    stringResource(R.string.protection_switch_paused)
+                                text = when {
+                                    !setupCompleted ->
+                                        stringResource(R.string.home_answer_setup)
+                                    !monitoringEnabled ->
+                                        stringResource(R.string.home_answer_off)
+                                    currentRingerMode == RingerModeState.NORMAL ->
+                                        stringResource(R.string.home_answer_loud)
+                                    else -> stringResource(
+                                        R.string.home_answer_silent,
+                                        ringerModeLabel(currentRingerMode),
+                                        settings.missedCallsRequired,
+                                        settings.detectionWindowMinutes
+                                    )
                                 },
                                 style = MaterialTheme.typography.bodyMedium,
-                                color = contentTint.copy(alpha = 0.85f)
+                                color = contentTint.copy(alpha = 0.9f),
+                                modifier = Modifier.testTag("home_plain_answer")
                             )
                         }
                     }
 
-                    Switch(
-                        checked = monitoringEnabled,
-                        onCheckedChange = onToggleProtection,
-                        modifier = Modifier
-                            .minimumInteractiveComponentSize()
-                            .testTag("protection_switch")
-                    )
+                    Column(horizontalAlignment = Alignment.CenterHorizontally) {
+                        Text(
+                            text = stringResource(
+                                if (monitoringEnabled) R.string.home_on_text
+                                else R.string.home_off_text
+                            ),
+                            style = MaterialTheme.typography.labelLarge,
+                            color = contentTint
+                        )
+                        Switch(
+                            checked = monitoringEnabled,
+                            onCheckedChange = { checked ->
+                                if (!setupCompleted && checked) onOpenSetup()
+                                else onToggleProtection(checked)
+                            },
+                            enabled = setupCompleted || monitoringEnabled,
+                            modifier = Modifier
+                                .minimumInteractiveComponentSize()
+                                .testTag("protection_switch")
+                        )
+                        if (!setupCompleted) {
+                            Text(
+                                text = stringResource(R.string.home_finish_setup_first),
+                                style = MaterialTheme.typography.labelSmall,
+                                color = contentTint
+                            )
+                        }
+                    }
                 }
 
                 Surface(

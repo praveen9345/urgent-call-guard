@@ -3,6 +3,7 @@ package com.example.ui
 import android.os.Build
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.safeDrawing
@@ -143,7 +144,10 @@ fun MainScreen(
                     monitoringEnabled = uiState.appState.monitoringEnabled,
                     activeCount = uiState.appState.activeEvents.size,
                     settings = uiState.settings,
-                    onToggleProtection = onToggleProtection
+                    onToggleProtection = onToggleProtection,
+                    currentRingerMode = uiState.currentRingerMode,
+                    setupCompleted = uiState.settings.setupCompleted,
+                    onOpenSetup = onOpenSetup
                 )
 
                 if (!uiState.settings.setupCompleted) {
@@ -222,7 +226,7 @@ fun MainScreen(
                         cooldownEndAtMillis = uiState.appState.cooldownEndAtMillis,
                         onEndCooldownEarly = { showCooldownDialog = true }
                     )
-                } else {
+                } else if (uiState.appState.activeEvents.isNotEmpty()) {
                     ProgressCard(
                         activeEvents = uiState.appState.activeEvents,
                         requiredCount = uiState.settings.missedCallsRequired,
@@ -232,6 +236,21 @@ fun MainScreen(
                         trustedSourceCount = uiState.settings.trustedPackages.size,
                         onResetProgress = onResetProgress
                     )
+                }
+
+                Row(
+                    modifier = Modifier.fillMaxWidth(),
+                    horizontalArrangement = Arrangement.SpaceEvenly
+                ) {
+                    TextButton(onClick = onOpenHistory) {
+                        Text(stringResource(R.string.nav_history_label))
+                    }
+                    TextButton(onClick = onOpenTestProtection) {
+                        Text(stringResource(R.string.nav_test_label))
+                    }
+                    TextButton(onClick = onOpenSettings) {
+                        Text(stringResource(R.string.nav_settings_label))
+                    }
                 }
             }
         }

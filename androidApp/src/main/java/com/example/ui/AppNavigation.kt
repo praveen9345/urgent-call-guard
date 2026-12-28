@@ -2,6 +2,10 @@ package com.example.ui
 
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.runtime.getValue
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.LifecycleEventObserver
@@ -42,6 +46,18 @@ fun UrgentCallGuardAppNav(
         onDispose { lifecycleOwner.lifecycle.removeObserver(observer) }
     }
 
+    // First run: go straight to setup (once), never land on dashboard switch.
+    var firstRunRouted by remember { mutableStateOf(false) }
+    LaunchedEffect(uiState.isLoaded, uiState.settings.setupCompleted) {
+        if (!firstRunRouted && uiState.isLoaded && !uiState.settings.setupCompleted) {
+            firstRunRouted = true
+            navController.navigate("${AppRoutes.ROUTE_SETUP}?step=0") {
+                popUpTo(AppRoutes.ROUTE_MAIN) { inclusive = false }
+                launchSingleTop = true
+            }
+        }
+    }
+
     NavHost(
         navController = navController,
         startDestination = AppRoutes.ROUTE_MAIN
@@ -76,7 +92,7 @@ fun UrgentCallGuardAppNav(
                 }
             )
         ) { backStackEntry ->
-            val requestedStep = backStackEntry.arguments?.getInt("step")?.takeIf { it in 1..5 }
+            val requestedStep = backStackEntry.arguments?.getInt("step")?.takeIf { it in 0..5 }
             SetupScreen(
                 uiState = uiState,
                 loadDialerIcon = { container.dialerDetector.loadAppIcon(it) },
@@ -84,6 +100,8 @@ fun UrgentCallGuardAppNav(
                 onToggleDialerSource = { viewModel.toggleDialerSource(it, fromSetup = true) },
                 onRefreshEnvironment = { viewModel.refreshEnvironmentState() },
                 onOpenTestProtection = { navController.navigate(AppRoutes.ROUTE_TEST) },
+                onStartTest = { viewModel.startTestProtection() },
+                onCancelTest = { viewModel.cancelTestProtection() },
                 onCompleteSetup = { enable ->
                     viewModel.completeSetup(enable)
                     navController.popBackStack(AppRoutes.ROUTE_MAIN, inclusive = false)
@@ -120,6 +138,15 @@ fun UrgentCallGuardAppNav(
                 },
                 onUpdateLanguageTag = {
                     viewModel.updateSettings(appLanguageTag = it, updateAppLanguage = true)
+                },
+                onUpdateEscalationAlert = {
+                    viewModel.updateSettings(escalationAlertEnabled = it)
+                },
+                onUpdateGentleMode = {
+                    viewModel.updateSettings(escalationGentleMode = it)
+                },
+                onUpdateHealthAlerts = {
+                    viewModel.updateSettings(healthAlertsEnabled = it)
                 },
                 onSelectDialer = { viewModel.selectDialer(it, fromSetup = false) },
                 onToggleDialerSource = { viewModel.toggleDialerSource(it, fromSetup = false) },

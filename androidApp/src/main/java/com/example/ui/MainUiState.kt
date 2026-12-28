@@ -11,6 +11,7 @@ import com.example.model.RingerModeState
 import com.example.model.WarningBanner
 
 data class MainUiState(
+    val isLoaded: Boolean = false,
     val settings: AppSettings = AppSettings(),
     val appState: PersistedAppState = PersistedAppState(),
     val permissionHealth: PermissionHealth = PermissionHealth(),

@@ -151,6 +151,7 @@ class MainViewModel(
         }
 
         MainUiState(
+            isLoaded = true,
             settings = core.settings,
             appState = core.appState,
             permissionHealth = core.health,
@@ -319,7 +320,10 @@ class MainViewModel(
         historyRetentionDays: Int? = null,
         updateHistoryRetention: Boolean = false,
         appLanguageTag: String? = null,
-        updateAppLanguage: Boolean = false
+        updateAppLanguage: Boolean = false,
+        escalationAlertEnabled: Boolean? = null,
+        escalationGentleMode: Boolean? = null,
+        healthAlertsEnabled: Boolean? = null
     ) {
         viewModelScope.launch {
             if (updateAppLanguage) {
@@ -335,7 +339,10 @@ class MainViewModel(
                 historyRetentionDays = historyRetentionDays,
                 updateHistoryRetention = updateHistoryRetention,
                 appLanguageTag = appLanguageTag,
-                updateAppLanguage = updateAppLanguage
+                updateAppLanguage = updateAppLanguage,
+                escalationAlertEnabled = escalationAlertEnabled,
+                escalationGentleMode = escalationGentleMode,
+                healthAlertsEnabled = healthAlertsEnabled
             )
             if (updateHistoryRetention) {
                 container.historyRepository.pruneExpiredEntries(

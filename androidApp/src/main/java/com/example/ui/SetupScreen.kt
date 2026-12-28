@@ -1,6 +1,7 @@
 package com.example.ui
 
 import android.Manifest
+import android.content.Intent
 import android.graphics.drawable.Drawable
 import android.os.Build
 import androidx.activity.compose.BackHandler
@@ -50,6 +51,7 @@ import androidx.compose.material3.TextButton
 import androidx.compose.material3.TopAppBar
 import androidx.compose.material3.minimumInteractiveComponentSize
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
@@ -79,6 +81,8 @@ fun SetupScreen(
     onOpenTestProtection: () -> Unit,
     onCompleteSetup: (Boolean) -> Unit,
     onBack: () -> Unit,
+    onStartTest: () -> Unit = {},
+    onCancelTest: () -> Unit = {},
     onToggleDialerSource: (DialerCandidate) -> Unit = onSelectDialer,
     initialStep: Int? = null
 ) {
@@ -86,7 +90,8 @@ fun SetupScreen(
     val dialerSelected = uiState.settings.trustedPackages.isNotEmpty() &&
         uiState.permissionHealth.selectedDialerInstalled
     val testPassed = uiState.testState is TestProtectionUiState.Passed
-    val computedInitialStep = initialStep?.coerceIn(1, 5) ?: when {
+    val computedInitialStep = initialStep?.coerceIn(0, 5) ?: when {
+        !uiState.settings.setupCompleted -> 0
         uiState.settings.setupCompleted -> 1
         !uiState.permissionHealth.notificationAccessGranted -> 1
         !uiState.permissionHealth.dndAccessGranted -> 2
@@ -95,8 +100,40 @@ fun SetupScreen(
     }
     var step by rememberSaveable { mutableIntStateOf(computedInitialStep) }
     var showRestrictedHelp by rememberSaveable { mutableStateOf(false) }
+    var showChangeApps by rememberSaveable { mutableStateOf(false) }
+    var autoTickedApps by rememberSaveable { mutableStateOf(false) }
 
-    BackHandler(enabled = step > 1) {
+    // Auto-advance when a permission is newly granted on return from Settings.
+    var prevNotifGranted by remember { mutableStateOf(uiState.permissionHealth.notificationAccessGranted) }
+    var prevDndGranted by remember { mutableStateOf(uiState.permissionHealth.dndAccessGranted) }
+    LaunchedEffect(uiState.permissionHealth.notificationAccessGranted) {
+        val granted = uiState.permissionHealth.notificationAccessGranted
+        if (granted && !prevNotifGranted && step == 1) step = 2
+        prevNotifGranted = granted
+    }
+    LaunchedEffect(uiState.permissionHealth.dndAccessGranted) {
+        val granted = uiState.permissionHealth.dndAccessGranted
+        if (granted && !prevDndGranted && step == 2) step = 3
+        prevDndGranted = granted
+    }
+    // Pre-tick Phone + WhatsApp (if installed) once during setup.
+    LaunchedEffect(uiState.candidateDialers) {
+        if (!autoTickedApps && uiState.candidateDialers.isNotEmpty() &&
+            !uiState.settings.setupCompleted
+        ) {
+            autoTickedApps = true
+            val suggested = uiState.candidateDialers.firstOrNull { it.isSuggestedDefault && !it.isVoipCallSource }
+                ?: uiState.candidateDialers.firstOrNull { !it.isVoipCallSource }
+            if (suggested != null && suggested.packageName !in uiState.settings.trustedPackages) {
+                onSelectDialer(suggested)
+            }
+            uiState.candidateDialers.filter { it.isVoipCallSource }
+                .filter { it.packageName !in uiState.settings.trustedPackages }
+                .forEach { onToggleDialerSource(it) }
+        }
+    }
+
+    BackHandler(enabled = step > 0) {
         step -= 1
     }
 
@@ -114,7 +151,7 @@ fun SetupScreen(
                 navigationIcon = {
                     IconButton(
                         onClick = {
-                            if (step > 1) step -= 1 else onBack()
+                            if (step > 0) step -= 1 else onBack()
                         },
                         modifier = Modifier.minimumInteractiveComponentSize()
                     ) {
@@ -142,6 +179,7 @@ fun SetupScreen(
                     .testTag("setup_screen"),
                 verticalArrangement = Arrangement.spacedBy(14.dp)
             ) {
+                if (step > 0) {
                 Row(
                     modifier = Modifier.fillMaxWidth(),
                     horizontalArrangement = Arrangement.SpaceBetween,
@@ -190,12 +228,60 @@ fun SetupScreen(
                             } else {
                                 null
                             },
-                            modifier = Modifier.testTag("setup_step_chip_$stepNumber")
+                            modifier = Modifier.minimumInteractiveComponentSize().testTag("setup_step_chip_$stepNumber")
                         )
                     }
                 }
 
+                }
+
                 when (step) {
+                    0 -> {
+                        Card(
+                            shape = RoundedCornerShape(20.dp),
+                            colors = CardDefaults.cardColors(
+                                containerColor = MaterialTheme.colorScheme.primaryContainer.copy(alpha = 0.5f)
+                            )
+                        ) {
+                            Column(
+                                modifier = Modifier.fillMaxWidth().padding(20.dp),
+                                verticalArrangement = Arrangement.spacedBy(14.dp)
+                            ) {
+                                Icon(
+                                    imageVector = Icons.Filled.Security,
+                                    contentDescription = null,
+                                    tint = MaterialTheme.colorScheme.primary,
+                                    modifier = Modifier.size(40.dp)
+                                )
+                                Text(
+                                    text = stringResource(R.string.setup_welcome_title),
+                                    style = MaterialTheme.typography.headlineSmall
+                                )
+                                Text(
+                                    text = stringResource(
+                                        R.string.setup_welcome_body,
+                                        uiState.settings.missedCallsRequired,
+                                        uiState.settings.detectionWindowMinutes
+                                    ),
+                                    style = MaterialTheme.typography.bodyLarge
+                                )
+                                Text(
+                                    text = stringResource(R.string.setup_privacy_line),
+                                    style = MaterialTheme.typography.bodyMedium,
+                                    color = MaterialTheme.colorScheme.onSurfaceVariant
+                                )
+                                Button(
+                                    onClick = { step = 1 },
+                                    modifier = Modifier.fillMaxWidth()
+                                        .minimumInteractiveComponentSize()
+                                        .testTag("setup_welcome_button")
+                                ) {
+                                    Text(stringResource(R.string.setup_welcome_button))
+                                }
+                            }
+                        }
+                    }
+
                     1 -> {
                         val isAndroid13OrAbove = Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU
                         SetupPermissionStep(
@@ -322,7 +408,15 @@ fun SetupScreen(
                                     }
                                 }
 
-                                if (uiState.candidateDialers.isEmpty()) {
+                                if (dialerSelected && !showChangeApps) {
+                                    OutlinedButton(
+                                        onClick = { showChangeApps = true },
+                                        modifier = Modifier.minimumInteractiveComponentSize()
+                                            .testTag("setup_change_apps")
+                                    ) {
+                                        Text(stringResource(R.string.setup_change_apps))
+                                    }
+                                } else if (uiState.candidateDialers.isEmpty()) {
                                     Text(
                                         text = stringResource(R.string.setup_step3_no_dialers),
                                         style = MaterialTheme.typography.bodyMedium
@@ -413,14 +507,48 @@ fun SetupScreen(
                                     }
                                 }
 
-                                Button(
-                                    onClick = onOpenTestProtection,
-                                    modifier = Modifier
-                                        .fillMaxWidth()
-                                        .minimumInteractiveComponentSize()
-                                        .testTag("setup_run_test_button")
-                                ) {
-                                    Text(stringResource(R.string.settings_test_protection_title))
+                                when (val ts = uiState.testState) {
+                                    is TestProtectionUiState.Running -> {
+                                        Text(
+                                            text = stringResource(
+                                                R.string.test_countdown_format,
+                                                ts.remainingSeconds
+                                            ),
+                                            style = MaterialTheme.typography.titleLarge
+                                        )
+                                        OutlinedButton(
+                                            onClick = onCancelTest,
+                                            modifier = Modifier.fillMaxWidth()
+                                                .minimumInteractiveComponentSize()
+                                        ) {
+                                            Text(stringResource(R.string.test_cancel_button))
+                                        }
+                                    }
+                                    is TestProtectionUiState.Failed -> {
+                                        Text(
+                                            text = ts.reason,
+                                            style = MaterialTheme.typography.bodyMedium,
+                                            color = MaterialTheme.colorScheme.error
+                                        )
+                                        Button(
+                                            onClick = onStartTest,
+                                            modifier = Modifier.fillMaxWidth()
+                                                .minimumInteractiveComponentSize()
+                                                .testTag("setup_run_test_button")
+                                        ) {
+                                            Text(stringResource(R.string.retry_test_button))
+                                        }
+                                    }
+                                    else -> {
+                                        Button(
+                                            onClick = onStartTest,
+                                            modifier = Modifier.fillMaxWidth()
+                                                .minimumInteractiveComponentSize()
+                                                .testTag("setup_run_test_button")
+                                        ) {
+                                            Text(stringResource(R.string.settings_test_protection_title))
+                                        }
+                                    }
                                 }
                             }
                         }
@@ -449,7 +577,13 @@ fun SetupScreen(
                                     tint = MaterialTheme.colorScheme.primary
                                 )
                                 Text(
-                                    text = stringResource(R.string.setup_step5_title),
+                                    text = stringResource(
+                                        if (uiState.permissionHealth.notificationAccessGranted &&
+                                            uiState.permissionHealth.dndAccessGranted &&
+                                            uiState.permissionHealth.selectedDialerInstalled
+                                        ) R.string.setup_step5_title
+                                        else R.string.setup_not_protected_yet
+                                    ),
                                     style = MaterialTheme.typography.headlineSmall
                                 )
                                 val summary = if (uiState.settings.isUntilManuallyEnded) {
@@ -548,6 +682,30 @@ fun SetupScreen(
                                     }
                                 }
 
+                                OutlinedButton(
+                                    onClick = {
+                                        val shareText = context.getString(
+                                            R.string.share_family_text,
+                                            uiState.settings.detectionWindowMinutes
+                                        )
+                                        val sendIntent = Intent(Intent.ACTION_SEND).apply {
+                                            type = "text/plain"
+                                            putExtra(Intent.EXTRA_TEXT, shareText)
+                                        }
+                                        context.startActivity(
+                                            Intent.createChooser(
+                                                sendIntent,
+                                                context.getString(R.string.share_family_title)
+                                            )
+                                        )
+                                    },
+                                    modifier = Modifier.fillMaxWidth()
+                                        .minimumInteractiveComponentSize()
+                                        .testTag("setup_share_family")
+                                ) {
+                                    Text(stringResource(R.string.setup_share_family_button))
+                                }
+
                                 if (!uiState.permissionHealth.batteryOptimizationIgnored) {
                                     Text(
                                         text = stringResource(R.string.setup_step5_battery_tip),
@@ -577,7 +735,7 @@ fun SetupScreen(
                     horizontalArrangement = Arrangement.SpaceBetween,
                     verticalAlignment = Alignment.CenterVertically
                 ) {
-                    if (step > 1) {
+                    if (step > 0) {
                         OutlinedButton(
                             onClick = { step -= 1 },
                             modifier = Modifier.minimumInteractiveComponentSize()
@@ -588,7 +746,9 @@ fun SetupScreen(
                         Spacer(modifier = Modifier)
                     }
 
-                    if (step < 5) {
+                    if (step == 0) {
+                        Spacer(modifier = Modifier)
+                    } else if (step < 5) {
                         Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                             if (step == 4) {
                                 TextButton(
@@ -608,13 +768,30 @@ fun SetupScreen(
                             }
                         }
                     } else {
+                        val essentialsReady = uiState.permissionHealth.notificationAccessGranted &&
+                            uiState.permissionHealth.dndAccessGranted && dialerSelected
                         Button(
-                            onClick = { onCompleteSetup(true) },
+                            onClick = {
+                                if (essentialsReady) {
+                                    onCompleteSetup(true)
+                                } else {
+                                    step = when {
+                                        !uiState.permissionHealth.notificationAccessGranted -> 1
+                                        !uiState.permissionHealth.dndAccessGranted -> 2
+                                        else -> 3
+                                    }
+                                }
+                            },
                             modifier = Modifier
                                 .minimumInteractiveComponentSize()
                                 .testTag("setup_enable_protection")
                         ) {
-                            Text(stringResource(R.string.setup_step5_enable_button))
+                            Text(
+                                stringResource(
+                                    if (essentialsReady) R.string.setup_step5_enable_button
+                                    else R.string.setup_finish_missing_button
+                                )
+                            )
                         }
                     }
                 }
@@ -676,6 +853,14 @@ private fun ReadinessItemRow(
             Text(
                 text = label,
                 style = MaterialTheme.typography.bodyMedium
+            )
+            Text(
+                text = stringResource(
+                    if (ready) R.string.setup_done_text else R.string.setup_missing_text
+                ),
+                style = MaterialTheme.typography.labelMedium,
+                color = if (ready) MaterialTheme.colorScheme.tertiary
+                else MaterialTheme.colorScheme.error
             )
         }
         if (!ready) {

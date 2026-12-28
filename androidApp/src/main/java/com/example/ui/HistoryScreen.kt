@@ -106,6 +106,7 @@ fun HistoryScreen(
     val scope = rememberCoroutineScope()
     val snackbarHostState = remember { SnackbarHostState() }
 
+    var showDetails by remember { mutableStateOf(false) }
     var showClearDialog by remember { mutableStateOf(false) }
     var showExportDialog by remember { mutableStateOf(false) }
     var pendingExportJson by remember { mutableStateOf(false) }
@@ -137,13 +138,21 @@ fun HistoryScreen(
 
     val todayLabel = stringResource(R.string.history_date_today)
     val yesterdayLabel = stringResource(R.string.history_date_yesterday)
-    val groupedEntries = remember(uiState.filteredHistoryEntries, todayLabel, yesterdayLabel) {
+    val visibleEntries = if (showDetails) {
+        uiState.filteredHistoryEntries
+    } else {
+        uiState.historyEntries.filter { entry ->
+            entry.category != HistoryCategory.IGNORED_EVENT &&
+                entry.severity != HistorySeverity.DIAGNOSTIC
+        }
+    }
+    val groupedEntries = remember(visibleEntries, todayLabel, yesterdayLabel) {
         val zone = ZoneId.systemDefault()
         val today = LocalDate.now(zone)
         val yesterday = today.minusDays(1)
         val dateFormatter = DateTimeFormatter.ofLocalizedDate(FormatStyle.MEDIUM)
             .withLocale(Locale.getDefault())
-        uiState.filteredHistoryEntries.groupBy { entry ->
+        visibleEntries.groupBy { entry ->
             val date = Instant.ofEpochMilli(entry.timestampMillis).atZone(zone).toLocalDate()
             when (date) {
                 today -> todayLabel
@@ -171,6 +180,13 @@ fun HistoryScreen(
                     }
                 },
                 actions = {
+                    TextButton(
+                        onClick = { showDetails = !showDetails },
+                        modifier = Modifier.testTag("history_details_button")
+                    ) {
+                        Text(stringResource(R.string.history_details_button))
+                    }
+                    if (showDetails) {
                     IconButton(
                         onClick = { showExportDialog = true },
                         modifier = Modifier
@@ -193,6 +209,7 @@ fun HistoryScreen(
                             contentDescription = stringResource(R.string.history_clear_action)
                         )
                     }
+                    }
                 }
             )
         }
@@ -208,6 +225,7 @@ fun HistoryScreen(
                     .widthIn(max = 600.dp)
                     .fillMaxSize()
             ) {
+                if (showDetails) {
                 OutlinedTextField(
                     value = uiState.historySearchQuery,
                     onValueChange = onSearchQueryChange,
@@ -245,7 +263,8 @@ fun HistoryScreen(
                     }
                 }
 
-                if (uiState.filteredHistoryEntries.isEmpty()) {
+                }
+                if (visibleEntries.isEmpty()) {
                     Column(
                         modifier = Modifier
                             .fillMaxSize()
@@ -289,7 +308,7 @@ fun HistoryScreen(
                                 )
                             }
                             items(entries, key = { "${it.id}_${it.timestampMillis}_${it.eventType}" }) { entry ->
-                                HistoryEntryCard(entry = entry)
+                                HistoryEntryCard(entry = entry, showDetails = showDetails)
                             }
                         }
                     }
@@ -375,7 +394,7 @@ private fun filterLabel(filter: HistoryFilter): String = when (filter) {
 }
 
 @Composable
-private fun HistoryEntryCard(entry: HistoryEntry) {
+private fun HistoryEntryCard(entry: HistoryEntry, showDetails: Boolean = false) {
     var expanded by remember { mutableStateOf(false) }
 
     val icon = categoryIcon(entry.category, entry.severity)
@@ -419,7 +438,11 @@ private fun HistoryEntryCard(entry: HistoryEntry) {
                         fontWeight = FontWeight.Medium
                     )
                     Text(
-                        text = "${formatTimeShort(entry.timestampMillis)} · $categoryText · ${entry.result}",
+                        text = if (showDetails) {
+                            "${formatTimeShort(entry.timestampMillis)} · $categoryText · ${entry.result}"
+                        } else {
+                            formatTimeShort(entry.timestampMillis)
+                        },
                         style = MaterialTheme.typography.bodySmall,
                         color = MaterialTheme.colorScheme.onSurfaceVariant
                     )
@@ -431,7 +454,7 @@ private fun HistoryEntryCard(entry: HistoryEntry) {
                 )
             }
 
-            AnimatedVisibility(visible = expanded) {
+            AnimatedVisibility(visible = expanded && showDetails) {
                 Column(
                     modifier = Modifier
                         .fillMaxWidth()

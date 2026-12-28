@@ -82,7 +82,10 @@ fun SettingsScreen(
     onOpenSetup: () -> Unit,
     onBack: () -> Unit,
     onToggleDialerSource: (DialerCandidate) -> Unit = onSelectDialer,
-    onUpdateLanguageTag: (String?) -> Unit = {}
+    onUpdateLanguageTag: (String?) -> Unit = {},
+    onUpdateEscalationAlert: (Boolean) -> Unit = {},
+    onUpdateGentleMode: (Boolean) -> Unit = {},
+    onUpdateHealthAlerts: (Boolean) -> Unit = {}
 ) {
     val context = LocalContext.current
     var activeDialog by remember { mutableStateOf<ActiveSettingsDialog?>(null) }
@@ -193,6 +196,38 @@ fun SettingsScreen(
                                     .testTag("setting_restore_switch")
                             )
                         }
+                    }
+                }
+
+                SectionHeader(stringResource(R.string.settings_section_alerts))
+                Card(
+                    shape = RoundedCornerShape(18.dp),
+                    colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceContainerLow)
+                ) {
+                    Column {
+                        SwitchSettingRow(
+                            title = stringResource(R.string.settings_escalation_title),
+                            subtitle = stringResource(R.string.settings_escalation_subtitle),
+                            checked = uiState.settings.escalationAlertEnabled,
+                            onCheckedChange = onUpdateEscalationAlert,
+                            testTag = "setting_escalation_alert"
+                        )
+                        HorizontalDivider()
+                        SwitchSettingRow(
+                            title = stringResource(R.string.settings_gentle_title),
+                            subtitle = stringResource(R.string.settings_gentle_subtitle),
+                            checked = uiState.settings.escalationGentleMode,
+                            onCheckedChange = onUpdateGentleMode,
+                            testTag = "setting_gentle_mode"
+                        )
+                        HorizontalDivider()
+                        SwitchSettingRow(
+                            title = stringResource(R.string.settings_health_title),
+                            subtitle = stringResource(R.string.settings_health_subtitle),
+                            checked = uiState.settings.healthAlertsEnabled,
+                            onCheckedChange = onUpdateHealthAlerts,
+                            testTag = "setting_health_alerts"
+                        )
                     }
                 }
 
@@ -336,7 +371,8 @@ fun SettingsScreen(
                 onUpdateMissedCalls(it)
                 activeDialog = null
             },
-            onDismiss = { activeDialog = null }
+            onDismiss = { activeDialog = null },
+            recommended = AppSettings.DEFAULT_MISSED_CALLS_REQUIRED
         )
 
         ActiveSettingsDialog.WINDOW -> SingleChoiceSettingDialog(
@@ -348,7 +384,8 @@ fun SettingsScreen(
                 onUpdateWindowMinutes(it)
                 activeDialog = null
             },
-            onDismiss = { activeDialog = null }
+            onDismiss = { activeDialog = null },
+            recommended = AppSettings.DEFAULT_DETECTION_WINDOW_MINUTES
         )
 
         ActiveSettingsDialog.DURATION -> SingleChoiceSettingDialog(
@@ -363,7 +400,9 @@ fun SettingsScreen(
                 onUpdateDurationMinutes(it)
                 activeDialog = null
             },
-            onDismiss = { activeDialog = null }
+            onDismiss = { activeDialog = null },
+            recommended = AppSettings.DEFAULT_EMERGENCY_DURATION_MINUTES,
+            warningFor = { if (it == 0) stringResource(R.string.settings_danger_manual) else null }
         )
 
         ActiveSettingsDialog.COOLDOWN -> SingleChoiceSettingDialog(
@@ -375,7 +414,9 @@ fun SettingsScreen(
                 onUpdateCooldownMinutes(it)
                 activeDialog = null
             },
-            onDismiss = { activeDialog = null }
+            onDismiss = { activeDialog = null },
+            recommended = AppSettings.DEFAULT_COOLDOWN_MINUTES,
+            warningFor = { if (it <= 0) stringResource(R.string.settings_danger_cooldown_off) else null }
         )
 
         ActiveSettingsDialog.RETENTION -> SingleChoiceSettingDialog(
@@ -387,7 +428,9 @@ fun SettingsScreen(
                 onUpdateHistoryRetention(it)
                 activeDialog = null
             },
-            onDismiss = { activeDialog = null }
+            onDismiss = { activeDialog = null },
+            recommended = AppSettings.DEFAULT_HISTORY_RETENTION_DAYS,
+            warningFor = { if (it == null) stringResource(R.string.settings_danger_retention_forever) else null }
         )
 
         ActiveSettingsDialog.DIALER -> DialerPickerDialog(
@@ -416,6 +459,42 @@ fun SettingsScreen(
         )
 
         null -> Unit
+    }
+}
+
+@Composable
+private fun SwitchSettingRow(
+    title: String,
+    subtitle: String,
+    checked: Boolean,
+    onCheckedChange: (Boolean) -> Unit,
+    testTag: String
+) {
+    Row(
+        modifier = Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 14.dp),
+        verticalAlignment = Alignment.CenterVertically,
+        horizontalArrangement = Arrangement.SpaceBetween
+    ) {
+        Column(modifier = Modifier.weight(1f).padding(end = 12.dp)) {
+            Text(text = title, style = MaterialTheme.typography.bodyLarge)
+            Text(
+                text = subtitle,
+                style = MaterialTheme.typography.bodySmall,
+                color = MaterialTheme.colorScheme.onSurfaceVariant
+            )
+            Text(
+                text = stringResource(
+                    if (checked) R.string.home_on_text else R.string.home_off_text
+                ),
+                style = MaterialTheme.typography.labelMedium,
+                color = MaterialTheme.colorScheme.primary
+            )
+        }
+        Switch(
+            checked = checked,
+            onCheckedChange = onCheckedChange,
+            modifier = Modifier.minimumInteractiveComponentSize().testTag(testTag)
+        )
     }
 }
 
@@ -487,7 +566,9 @@ private fun <T> SingleChoiceSettingDialog(
     selected: T,
     labelFor: @Composable (T) -> String,
     onSelect: (T) -> Unit,
-    onDismiss: () -> Unit
+    onDismiss: () -> Unit,
+    recommended: T? = null,
+    warningFor: @Composable (T) -> String? = { null }
 ) {
     AlertDialog(
         onDismissRequest = onDismiss,
@@ -513,11 +594,21 @@ private fun <T> SingleChoiceSettingDialog(
                             selected = option == selected,
                             onClick = { onSelect(option) }
                         )
-                        Text(
-                            text = label,
-                            style = MaterialTheme.typography.bodyLarge,
-                            modifier = Modifier.padding(start = 8.dp)
-                        )
+                        Column(modifier = Modifier.padding(start = 8.dp)) {
+                            Text(
+                                text = if (option == recommended) {
+                                    label + "  " + stringResource(R.string.settings_recommended)
+                                } else label,
+                                style = MaterialTheme.typography.bodyLarge
+                            )
+                            warningFor(option)?.let { warning ->
+                                Text(
+                                    text = warning,
+                                    style = MaterialTheme.typography.bodySmall,
+                                    color = MaterialTheme.colorScheme.error
+                                )
+                            }
+                        }
                     }
                 }
             }
