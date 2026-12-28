@@ -232,11 +232,12 @@ class MainViewModel(
         // candidate list is cached for a minute.
         refreshJob?.cancel()
         refreshJob = viewModelScope.launch {
-            delay(300L)
+            delay(com.example.domain.PerfPolicy.REFRESH_DEBOUNCE_MILLIS)
             val state = container.preferencesRepository.getState()
             val now = container.timeProvider.nowMillis()
-            val candidates = if (candidateDialersFlow.value.isNotEmpty() &&
-                now - candidatesCachedAtMillis < 60_000L
+            val candidates = if (com.example.domain.PerfPolicy.candidateCacheFresh(
+                    candidateDialersFlow.value.size, candidatesCachedAtMillis, now
+                )
             ) {
                 candidateDialersFlow.value
             } else {

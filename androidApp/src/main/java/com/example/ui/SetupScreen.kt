@@ -133,19 +133,22 @@ fun SetupScreen(
             !uiState.settings.setupCompleted
         ) {
             autoTickedApps = true
-            val suggested = uiState.candidateDialers.firstOrNull { it.isSuggestedDefault && !it.isVoipCallSource }
-                ?: uiState.candidateDialers.firstOrNull { !it.isVoipCallSource }
-            if (suggested != null && suggested.packageName !in uiState.settings.trustedPackages) {
-                onSelectDialer(suggested)
-            }
-            // Only WhatsApp / WhatsApp Business pre-tick; other calling
-            // apps (Viber, Telegram, ...) start unticked for the user.
-            uiState.candidateDialers.filter {
-                it.isVoipCallSource &&
-                    it.packageName in setOf("com.whatsapp", "com.whatsapp.w4b")
-            }
-                .filter { it.packageName !in uiState.settings.trustedPackages }
-                .forEach { onToggleDialerSource(it) }
+            // Only Phone + WhatsApp/W4B pre-tick; other calling apps
+            // (Viber, Telegram, ...) start unticked (AppSelectionPolicy).
+            val preTicked = com.example.domain.AppSelectionPolicy
+                .defaultPreTickedPackages(uiState.candidateDialers)
+            uiState.candidateDialers
+                .filter {
+                    it.packageName in preTicked &&
+                        it.packageName !in uiState.settings.trustedPackages
+                }
+                .forEach { candidate ->
+                    if (candidate.isVoipCallSource) {
+                        onToggleDialerSource(candidate)
+                    } else {
+                        onSelectDialer(candidate)
+                    }
+                }
         }
     }
 

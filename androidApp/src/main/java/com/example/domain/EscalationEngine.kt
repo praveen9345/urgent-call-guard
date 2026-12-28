@@ -250,6 +250,15 @@ class EscalationEngine(
                     }
                     countReason = "summary total $explicitCount"
                 }
+                explicitCount != null && priorForKey.isEmpty() &&
+                    remainingEvents.isEmpty() &&
+                    explicitCount >= settings.missedCallsRequired &&
+                    nowMillis - eventTimeMillis <= windowMillis -> {
+                    // Fresh child already saying "2 missed calls" while
+                    // the summary was throttled: count it, capped.
+                    countDelta = explicitCount.coerceAtMost(settings.missedCallsRequired)
+                    countReason = "missed-call total $explicitCount"
+                }
                 explicitCount != null && explicitCount > priorExplicitForKey &&
                     priorForKey.isNotEmpty() -> {
                     countDelta = (explicitCount - maxOf(priorExplicitForKey, remainingEvents.size))
@@ -268,6 +277,7 @@ class EscalationEngine(
                     countReason = "new call ended, same missed-call note updated"
                 }
                 priorForKey.isNotEmpty() &&
+                    priorForKey.any { it.fingerprintHash.isNotBlank() } &&
                     priorForKey.none { it.fingerprintHash == fingerprintHash } &&
                     sinceLastCounted >= FINGERPRINT_REPEAT_INTERVAL_MILLIS -> {
                     countDelta = 1
@@ -467,6 +477,27 @@ class EscalationEngine(
                     emergencyNotifier.showEscalationAlert(
                         progressCount, AlertPolicy.escalationIsGentle(settings),
                         sessionId = "already-normal-$nowMillis"
+                    )
+                    logger.log(
+                        category = HistoryCategory.EMERGENCY_MODE,
+                        eventType = if (health.postNotificationsGranted) {
+                            "URGENT_ALERT_SHOWN"
+                        } else {
+                            "URGENT_ALERT_BLOCKED_NOTIFICATIONS_OFF"
+                        },
+                        message = if (health.postNotificationsGranted) {
+                            "Urgent alert shown, phone already ringing loud"
+                        } else {
+                            "Phone already ringing loud, but urgent alert " +
+                                "cannot show: notifications are off for UrgentCall"
+                        },
+                        result = if (health.postNotificationsGranted) "Shown" else "Blocked",
+                        sourcePackage = snapshot.packageName,
+                        severity = if (health.postNotificationsGranted) {
+                            HistorySeverity.INFO
+                        } else {
+                            HistorySeverity.WARNING
+                        }
                     )
                 }
                 return@withLock DetectionResult.ThresholdReachedAlreadyNormal(snapshot.packageName)

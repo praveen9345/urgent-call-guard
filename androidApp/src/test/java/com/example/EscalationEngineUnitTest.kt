@@ -1217,6 +1217,116 @@ class EscalationEngineUnitTest {
         assertEquals(false, policy.needsAutostartWarning("OPPO", true, false))
     }
 
+
+    // ---- Surety batch 2026-12-28: hard requirements ----
+
+    @Test
+    fun `48 threshold exactly two third call no double alert`() = runTest {
+        engine.processNotification(missedCallSnapshot("t1"))
+        assertEquals(0, notifier.escalationShown)
+        clock.advanceMinutes(1)
+        engine.processNotification(missedCallSnapshot("t2"))
+        assertEquals(1, notifier.escalationShown)
+        assertEquals(RingerModeState.NORMAL, ringer.currentMode)
+        clock.advanceMinutes(1)
+        engine.processNotification(missedCallSnapshot("t3"))
+        assertEquals("3rd call must not re-alert", 1, notifier.escalationShown)
+    }
+
+    @Test
+    fun `49 whatsapp identical repeat update counts when call ended`() = runTest {
+        prefs.updateSettings {
+            it.copy(additionalTrustedPackages = setOf("com.whatsapp"))
+        }
+        val wa = { ended: Boolean ->
+            missedCallSnapshot(
+                "wa-key", pkg = "com.whatsapp", channelId = "voip_missed",
+                title = "Mama", text = "Missed voice call",
+                hadRecentActiveCall = ended
+            )
+        }
+        engine.processNotification(wa(false))
+        assertEquals(0, notifier.escalationShown)
+        clock.advanceMinutes(2)
+        engine.processNotification(wa(true))
+        assertEquals(1, notifier.escalationShown)
+        assertEquals(RingerModeState.NORMAL, ringer.currentMode)
+    }
+
+    @Test
+    fun `50 clear count resets progress next call starts at one`() = runTest {
+        engine.processNotification(missedCallSnapshot("c1"))
+        engine.resetProgress()
+        assertEquals(0, prefs.getState().activeEvents.size)
+        clock.advanceMinutes(1)
+        val r = engine.processNotification(missedCallSnapshot("c2"))
+        assertTrue(r is DetectionResult.ProgressUpdated)
+        assertEquals(1, (r as DetectionResult.ProgressUpdated).currentCount)
+        assertEquals(0, notifier.escalationShown)
+    }
+
+    @Test
+    fun `51 window expiry old call does not combine with new`() = runTest {
+        engine.processNotification(missedCallSnapshot("w1"))
+        clock.advanceMinutes(16)
+        val r = engine.processNotification(missedCallSnapshot("w2"))
+        assertTrue(r is DetectionResult.ProgressUpdated)
+        assertEquals(1, (r as DetectionResult.ProgressUpdated).currentCount)
+        assertEquals(0, notifier.escalationShown)
+    }
+
+    @Test
+    fun `52 notifications off threshold logs blocked diagnostic`() = runTest {
+        permissions.postNotificationsGranted = false
+        engine.processNotification(missedCallSnapshot("n1"))
+        clock.advanceMinutes(1)
+        engine.processNotification(missedCallSnapshot("n2"))
+        assertEquals(RingerModeState.NORMAL, ringer.currentMode)
+        assertTrue(history.entries.any {
+            it.eventType == "URGENT_ALERT_BLOCKED_NOTIFICATIONS_OFF"
+        })
+    }
+
+    @Test
+    fun `53 dnd access missing blocks setup complete and turn on`() = runTest {
+        prefs.updateSettings { it.copy(setupCompleted = false) }
+        prefs.updateState { it.copy(monitoringEnabled = false) }
+        permissions.dndAccessGranted = false
+        engine.completeSetup(enableMonitoring = true)
+        assertEquals(false, prefs.getSettings().setupCompleted)
+        assertEquals(false, prefs.getState().monitoringEnabled)
+        engine.setMonitoringEnabled(true)
+        assertEquals(false, prefs.getState().monitoringEnabled)
+        permissions.dndAccessGranted = true
+        engine.completeSetup(enableMonitoring = true)
+        assertEquals(true, prefs.getSettings().setupCompleted)
+        assertEquals(true, prefs.getState().monitoringEnabled)
+    }
+
+    @Test
+    fun `54 fresh child saying two missed calls counts capped`() = runTest {
+        val r = engine.processNotification(
+            missedCallSnapshot(
+                "x1", title = "2 missed calls", text = "Caller",
+                whenMillis = clock.nowMillis()
+            )
+        )
+        assertTrue(r is DetectionResult.EmergencyStarted)
+        assertEquals(1, notifier.escalationShown)
+    }
+
+    @Test
+    fun `55 stale child saying two missed calls counts one only`() = runTest {
+        val r = engine.processNotification(
+            missedCallSnapshot(
+                "x2", title = "2 missed calls", text = "Caller",
+                whenMillis = clock.nowMillis() - 60 * 60_000L
+            )
+        )
+        assertTrue(r is DetectionResult.ProgressUpdated)
+        assertEquals(0, notifier.escalationShown)
+    }
+
     private class FakeTimeProvider(private var current: Long) : TimeProvider {
         override fun nowMillis(): Long = current
         fun advanceMinutes(minutes: Int) {
@@ -1371,6 +1481,7 @@ class EscalationEngineUnitTest {
         var notificationAccessGranted = true
         var dndAccessGranted = true
         var batteryOptimizationIgnored = true
+        var postNotificationsGranted = true
         var listenerConnectedOverride: Boolean? = null
         override fun checkHealth(
             selectedDialerPackage: String?,
@@ -1379,7 +1490,7 @@ class EscalationEngineUnitTest {
         ) = PermissionHealth(
             notificationAccessGranted = notificationAccessGranted,
             dndAccessGranted = dndAccessGranted,
-            postNotificationsGranted = true,
+            postNotificationsGranted = postNotificationsGranted,
             selectedDialerInstalled = !selectedDialerPackage.isNullOrBlank() || additionalTrustedPackages.isNotEmpty(),
             selectedDialerPackage = selectedDialerPackage ?: additionalTrustedPackages.firstOrNull(),
             listenerConnected = listenerConnectedOverride ?: listenerConnected,

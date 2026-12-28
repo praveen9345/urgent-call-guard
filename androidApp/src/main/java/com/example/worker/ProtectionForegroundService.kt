@@ -8,6 +8,8 @@ import android.os.Build
 import android.os.IBinder
 import androidx.core.content.ContextCompat
 import com.example.UrgentCallGuardApp
+import com.example.domain.InitOnceGate
+import com.example.domain.PerfPolicy
 import com.example.domain.ProtectionServicePolicy
 import com.example.notification.AndroidEmergencyNotifier
 import kotlinx.coroutines.CoroutineScope
@@ -40,7 +42,7 @@ class AndroidProtectionServiceControl(
         // Throttle: rebind is a system binder round-trip; health
         // refreshes must not spam it (perf, 2026-12-28).
         val now = System.currentTimeMillis()
-        if (now - lastRebindAtMillis < REBIND_THROTTLE_MILLIS) return
+        if (!PerfPolicy.rebindDue(lastRebindAtMillis, now)) return
         lastRebindAtMillis = now
         runCatching {
             android.service.notification.NotificationListenerService.requestRebind(
@@ -66,7 +68,7 @@ class AndroidProtectionServiceControl(
 class ProtectionForegroundService : Service() {
 
     private val scope = CoroutineScope(SupervisorJob() + Dispatchers.IO)
-    @Volatile private var initialized = false
+    private val initGate = InitOnceGate()
     @Volatile private var lastStatusPostAtMillis = 0L
 
     override fun onBind(intent: Intent?): IBinder? = null
@@ -76,13 +78,13 @@ class ProtectionForegroundService : Service() {
         // Already running: re-starting must be a no-op. Re-running init
         // (notification repost, DataStore reads, recovery) on every
         // start() call was half of an infinite loop slowing the phone.
-        if (initialized) {
+        if (initGate.isInitialized) {
             // Android 14+ lets the user swipe the FGS notification away
             // while the service keeps running; a later start() (app
             // open / watchdog) must bring the visible Protection note
             // back. Throttled so this can never become the old loop.
             val now = System.currentTimeMillis()
-            if (now - lastStatusPostAtMillis >= STATUS_REPOST_THROTTLE_MILLIS) {
+            if (PerfPolicy.statusRepostDue(lastStatusPostAtMillis, now)) {
                 lastStatusPostAtMillis = now
                 scope.launch {
                     val app2 = application as? UrgentCallGuardApp ?: return@launch
@@ -94,7 +96,7 @@ class ProtectionForegroundService : Service() {
             }
             return START_STICKY
         }
-        initialized = true
+        check(initGate.tryInitialize())
         lastStatusPostAtMillis = System.currentTimeMillis()
         // Foreground immediately (system deadline), real numbers below.
         startForegroundWith(missedCallsRequired = 2, windowMinutes = 15)
@@ -156,7 +158,7 @@ class ProtectionForegroundService : Service() {
     }
 
     override fun onDestroy() {
-        initialized = false
+        initGate.reset()
         scope.cancel()
         if (expectedRunning) {
             // Killed while protection ON: warn the user with a fix path and
@@ -191,6 +193,3 @@ class ProtectionForegroundService : Service() {
         }
     }
 }
-
-private const val REBIND_THROTTLE_MILLIS = 5L * 60L * 1000L
-private const val STATUS_REPOST_THROTTLE_MILLIS = 30_000L

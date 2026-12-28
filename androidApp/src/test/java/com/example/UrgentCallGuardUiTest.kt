@@ -737,4 +737,25 @@ class UrgentCallGuardUiTest {
             .performScrollTo()
             .assertIsDisplayed()
     }
+    @Test
+    fun setupWelcome_languageSelectorVisibleExactlyOnce() {
+        composeRule.setContent {
+            UrgentCallGuardTheme {
+                SetupScreen(
+                    uiState = MainUiState(),
+                    loadDialerIcon = { null },
+                    onSelectDialer = {},
+                    onRefreshEnvironment = {},
+                    onOpenTestProtection = {},
+                    onCompleteSetup = {},
+                    onBack = {}
+                )
+            }
+        }
+        composeRule.waitForIdle()
+        composeRule.onAllNodesWithTag("setup_language_button").assertCountEquals(1)
+        composeRule.onNodeWithTag("setup_language_button")
+            .performScrollTo().assertIsDisplayed()
+    }
+
 }

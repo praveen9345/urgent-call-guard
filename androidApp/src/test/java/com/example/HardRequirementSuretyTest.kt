@@ -1,0 +1,196 @@
+package com.example
+
+import com.example.domain.AlertPolicy
+import com.example.domain.AppSelectionPolicy
+import com.example.domain.InitOnceGate
+import com.example.domain.PerfPolicy
+import com.example.domain.ProtectionServicePolicy
+import com.example.model.DialerCandidate
+import com.example.model.PermissionHealth
+import com.example.notification.AndroidDialerCandidateDetector
+import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
+import org.junit.Assert.assertTrue
+import org.junit.Test
+
+/**
+ * Surety tests for HARD REQUIREMENTS (user 2026-12-28): no leak/hang/
+ * slow, popup swipe permanent + one urgent notification, DND never
+ * auto-on, alarm after threshold, visible background protection.
+ * Engine-level behavior lives in EscalationEngineUnitTest; here the
+ * pure policies behind background/perf/setup/app-selection.
+ */
+class HardRequirementSuretyTest {
+
+    // ---- Background: FGS start/stop + boot restart ----
+
+    @Test
+    fun `background fgs runs exactly while protection on`() {
+        assertTrue(ProtectionServicePolicy.shouldRunForegroundService(true, true))
+        assertFalse(ProtectionServicePolicy.shouldRunForegroundService(true, false))
+        assertFalse(ProtectionServicePolicy.shouldRunForegroundService(false, true))
+        assertFalse(ProtectionServicePolicy.shouldRunForegroundService(false, false))
+    }
+
+    @Test
+    fun `background boot and update restart only when protection on`() {
+        val p = ProtectionServicePolicy
+        assertTrue(p.shouldRestartOnSystemEvent(p.ACTION_BOOT_COMPLETED, true, true))
+        assertTrue(p.shouldRestartOnSystemEvent(p.ACTION_MY_PACKAGE_REPLACED, true, true))
+        assertFalse(p.shouldRestartOnSystemEvent(p.ACTION_BOOT_COMPLETED, true, false))
+        assertFalse(p.shouldRestartOnSystemEvent(p.ACTION_BOOT_COMPLETED, false, true))
+        assertFalse(p.shouldRestartOnSystemEvent(null, true, true))
+        assertFalse(p.shouldRestartOnSystemEvent("android.intent.action.TIME_SET", true, true))
+    }
+
+    @Test
+    fun `background init once start twice is one init no loop`() {
+        val gate = InitOnceGate()
+        assertTrue(gate.tryInitialize())
+        assertFalse(gate.tryInitialize())
+        assertFalse(gate.tryInitialize())
+        assertTrue(gate.isInitialized)
+        gate.reset()
+        assertFalse(gate.isInitialized)
+        assertTrue(gate.tryInitialize())
+    }
+
+    // ---- Performance guards ----
+
+    @Test
+    fun `perf listener rebind throttled five minutes`() {
+        assertTrue(PerfPolicy.rebindDue(0L, 1_000L))
+        assertFalse(PerfPolicy.rebindDue(1_000L, 1_000L + 60_000L))
+        assertTrue(PerfPolicy.rebindDue(1_000L, 1_000L + PerfPolicy.REBIND_THROTTLE_MILLIS))
+    }
+
+    @Test
+    fun `perf protection notification repost throttled`() {
+        assertFalse(PerfPolicy.statusRepostDue(10_000L, 10_001L))
+        assertTrue(
+            PerfPolicy.statusRepostDue(
+                10_000L, 10_000L + PerfPolicy.STATUS_REPOST_THROTTLE_MILLIS
+            )
+        )
+    }
+
+    @Test
+    fun `perf candidate cache ttl and empty cache never fresh`() {
+        assertTrue(PerfPolicy.candidateCacheFresh(3, 1_000L, 30_000L))
+        assertFalse(
+            PerfPolicy.candidateCacheFresh(
+                3, 1_000L, 1_000L + PerfPolicy.CANDIDATE_CACHE_TTL_MILLIS
+            )
+        )
+        assertFalse(PerfPolicy.candidateCacheFresh(0, 1_000L, 2_000L))
+        assertFalse(PerfPolicy.candidateCacheFresh(3, 0L, 2_000L))
+    }
+
+    @Test
+    fun `perf active call updates dropped then next call not swallowed`() {
+        // WhatsApp timer tick 1s after first sighting: dropped.
+        assertTrue(PerfPolicy.dropActiveCallUpdate(true, 1_000L, 2_000L))
+        // Same key 2 minutes later: new incoming call, must pass.
+        assertFalse(PerfPolicy.dropActiveCallUpdate(true, 1_000L, 121_000L))
+        // First sighting / unknown key: never dropped.
+        assertFalse(PerfPolicy.dropActiveCallUpdate(false, 1_000L, 2_000L))
+        assertFalse(PerfPolicy.dropActiveCallUpdate(true, null, 2_000L))
+    }
+
+    @Test
+    fun `perf history observe limit bounded`() {
+        assertEquals(500, PerfPolicy.HISTORY_OBSERVE_LIMIT)
+        assertEquals(300L, PerfPolicy.REFRESH_DEBOUNCE_MILLIS)
+    }
+
+    // ---- Setup gates: each missing permission blocks ----
+
+    private fun readyHealth() = PermissionHealth(
+        notificationAccessGranted = true,
+        dndAccessGranted = true,
+        selectedDialerInstalled = true,
+        selectedDialerPackage = "com.google.android.dialer",
+        batteryOptimizationIgnored = true,
+        listenerConnected = true
+    )
+
+    @Test
+    fun `setup all granted is ready`() {
+        assertTrue(AlertPolicy.setupEssentialsReady(readyHealth()))
+        assertEquals(null, AlertPolicy.firstMissingSetupStep(readyHealth()))
+    }
+
+    @Test
+    fun `setup each missing permission blocks turn on`() {
+        val cases = listOf(
+            readyHealth().copy(notificationAccessGranted = false) to 1,
+            readyHealth().copy(dndAccessGranted = false) to 2,
+            readyHealth().copy(selectedDialerPackage = null) to 3,
+            readyHealth().copy(selectedDialerInstalled = false) to 3,
+            readyHealth().copy(batteryOptimizationIgnored = false) to 5
+        )
+        for ((health, step) in cases) {
+            assertFalse("step $step must block", AlertPolicy.setupEssentialsReady(health))
+            assertEquals(step, AlertPolicy.firstMissingSetupStep(health))
+        }
+    }
+
+    // ---- App selection ----
+
+    private fun candidate(
+        pkg: String,
+        voip: Boolean = false,
+        suggested: Boolean = false,
+        installed: Boolean = true
+    ) = DialerCandidate(
+        packageName = pkg, label = pkg, isSuggestedDefault = suggested,
+        isInstalled = installed, isVoipCallSource = voip
+    )
+
+    @Test
+    fun `apps installed only filter`() {
+        val list = listOf(
+            candidate("com.google.android.dialer", suggested = true),
+            candidate("com.viber.voip", voip = true, installed = false)
+        )
+        assertEquals(
+            listOf("com.google.android.dialer"),
+            AppSelectionPolicy.installedOnly(list).map { it.packageName }
+        )
+    }
+
+    @Test
+    fun `apps phone and whatsapp pre ticked viber telegram unticked`() {
+        val list = listOf(
+            candidate("com.google.android.dialer", suggested = true),
+            candidate("com.whatsapp", voip = true),
+            candidate("com.whatsapp.w4b", voip = true),
+            candidate("com.viber.voip", voip = true),
+            candidate("org.telegram.messenger", voip = true)
+        )
+        assertEquals(
+            setOf("com.google.android.dialer", "com.whatsapp", "com.whatsapp.w4b"),
+            AppSelectionPolicy.defaultPreTickedPackages(list)
+        )
+    }
+
+    @Test
+    fun `apps not installed whatsapp never pre ticked`() {
+        val list = listOf(
+            candidate("com.google.android.dialer", suggested = true),
+            candidate("com.whatsapp", voip = true, installed = false)
+        )
+        assertEquals(
+            setOf("com.google.android.dialer"),
+            AppSelectionPolicy.defaultPreTickedPackages(list)
+        )
+    }
+
+    @Test
+    fun `apps viber known voip package accepted in list`() {
+        assertTrue(AndroidDialerCandidateDetector.isKnownVoipPackage("com.viber.voip"))
+        assertTrue(AndroidDialerCandidateDetector.isKnownVoipPackage("com.whatsapp"))
+        assertFalse(AndroidDialerCandidateDetector.isKnownVoipPackage("com.example.chat"))
+        assertFalse(AndroidDialerCandidateDetector.isKnownVoipPackage(null))
+    }
+}

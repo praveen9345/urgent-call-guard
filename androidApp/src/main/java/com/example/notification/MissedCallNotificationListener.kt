@@ -73,7 +73,7 @@ class MissedCallNotificationListener : NotificationListenerService() {
             lowerChannel.contains("missed") ||
             lowerChannel.contains("voip") ||
             pkg in AndroidDialerCandidateDetector.KNOWN_DIALER_PACKAGES ||
-            AndroidDialerCandidateDetector.isWhatsAppPackage(pkg) ||
+            AndroidDialerCandidateDetector.isKnownVoipPackage(pkg) ||
             wasPreviouslyActive
         if (!couldBeCall) return
 
@@ -105,8 +105,9 @@ class MissedCallNotificationListener : NotificationListenerService() {
             // not swallow the NEXT incoming call.
             val firstSeen = activeCallFirstSeenAt[key]
             val nowMs = System.currentTimeMillis()
-            if (wasPreviouslyActive && firstSeen != null &&
-                nowMs - firstSeen < ACTIVE_CALL_SUPPRESS_MILLIS
+            if (com.example.domain.PerfPolicy.dropActiveCallUpdate(
+                    wasPreviouslyActive, firstSeen, nowMs, ACTIVE_CALL_SUPPRESS_MILLIS
+                )
             ) return
             if (activeCallKeys.size > 200) {
                 activeCallKeys.clear(); activeCallFirstSeenAt.clear()
@@ -149,11 +150,12 @@ class MissedCallNotificationListener : NotificationListenerService() {
         val nowMs = System.currentTimeMillis()
         val endedAt = activeCallEndedAtByPackage[pkg]
             ?: activeCallEndedAtByPackage.values.maxOrNull()
+        // No text matching here: listener callbacks run on the main
+        // thread. Channel/category/was-active are enough signal; the
+        // engine classifies text off-main.
         val looksMissed = lowerChannel.contains("missed") ||
             notification.category == NotificationCallClassifier.CATEGORY_MISSED_CALL ||
-            MissedCallTextRules.matchesMissedCall(
-                listOfNotNull(title, text).joinToString(" ")
-            )
+            wasPreviouslyActive
         val hadRecentActiveCall = !looksLikeActiveCall && looksMissed &&
             endedAt != null &&
             nowMs - endedAt in 0..ACTIVE_CALL_ENDED_WINDOW_MILLIS
