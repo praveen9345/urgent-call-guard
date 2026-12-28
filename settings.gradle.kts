@@ -24,4 +24,5 @@ dependencyResolutionManagement {
 
 rootProject.name = "Urgent Call"
 
-include(":app")
+include(":androidApp")
+include(":shared")

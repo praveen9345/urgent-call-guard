@@ -109,6 +109,7 @@ googleServices { missingGoogleServicesStrategy = MissingGoogleServicesStrategy.W
 // Some unused dependencies are commented out below instead of being removed.
 // This makes it easy to add them back in the future if needed.
 dependencies {
+  implementation(project(":shared"))
   implementation(platform(libs.androidx.compose.bom))
   // implementation(platform(libs.firebase.bom))
   // implementation(libs.accompanist.permissions)
@@ -198,7 +199,7 @@ val rootDirRef = rootProject.layout.projectDirectory
 val exportVersionedDebugApk =
   tasks.register<ExportVersionedApkTask>("exportVersionedDebugApk") {
     description = "Copies only the latest debug APK with its version number to the project root."
-    sourceApk.set(layout.buildDirectory.file("outputs/apk/debug/app-debug.apk"))
+    sourceApk.set(layout.buildDirectory.file("outputs/apk/debug/androidApp-debug.apk"))
     exportedApk.set(rootDirRef.file("UrgentCall-v$appVersionName-debug.apk"))
     rootOutputDir.set(rootDirRef)
     onlyIf { sourceApk.get().asFile.exists() }
@@ -207,7 +208,7 @@ val exportVersionedDebugApk =
 val exportVersionedReleaseApk =
   tasks.register<ExportVersionedApkTask>("exportVersionedReleaseApk") {
     description = "Copies only the latest release APK with its version number to the project root."
-    sourceApk.set(layout.buildDirectory.file("outputs/apk/release/app-release.apk"))
+    sourceApk.set(layout.buildDirectory.file("outputs/apk/release/androidApp-release.apk"))
     exportedApk.set(rootDirRef.file("UrgentCall-v$appVersionName-release.apk"))
     rootOutputDir.set(rootDirRef)
     onlyIf { sourceApk.get().asFile.exists() }
@@ -235,7 +236,7 @@ tasks.register("bumpVersion") {
 val exportVersionedReleaseBundle =
   tasks.register<ExportVersionedApkTask>("exportVersionedReleaseBundle") {
     description = "Copies only the latest release App Bundle (.aab) with its version number to the project root."
-    sourceApk.set(layout.buildDirectory.file("outputs/bundle/release/app-release.aab"))
+    sourceApk.set(layout.buildDirectory.file("outputs/bundle/release/androidApp-release.aab"))
     exportedApk.set(rootDirRef.file("UrgentCall-v$appVersionName-release.aab"))
     rootOutputDir.set(rootDirRef)
     onlyIf { sourceApk.get().asFile.exists() }

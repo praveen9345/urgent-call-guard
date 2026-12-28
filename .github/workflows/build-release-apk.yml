@@ -38,7 +38,7 @@ jobs:
           fi
 
       - name: Run unit & Robolectric UI tests
-        run: gradle :app:testDebugUnitTest --no-daemon
+        run: gradle :androidApp:testDebugUnitTest --no-daemon
 
       - name: Decode upload keystore
         env:
@@ -52,7 +52,7 @@ jobs:
           KEYSTORE_PATH: ${{ runner.temp }}/my-upload-key.jks
           STORE_PASSWORD: ${{ secrets.KEYSTORE_STORE_PASSWORD }}
           KEY_PASSWORD: ${{ secrets.KEYSTORE_KEY_PASSWORD }}
-        run: gradle :app:assembleRelease --no-daemon --stacktrace
+        run: gradle :androidApp:assembleRelease --no-daemon --stacktrace
 
       - name: Clean up temporary keystore
         if: always()
@@ -64,6 +64,6 @@ jobs:
           name: urgent-call-release-apk
           path: |
             UrgentCall-v*-release.apk
-            app/build/outputs/mapping/release/mapping.txt
+            androidApp/build/outputs/mapping/release/mapping.txt
           if-no-files-found: error
           retention-days: 30
