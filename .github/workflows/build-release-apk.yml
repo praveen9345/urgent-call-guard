@@ -41,7 +41,12 @@ jobs:
           fi
 
       - name: Run unit & Robolectric UI tests
-        run: gradle :androidApp:testDebugUnitTest --no-daemon
+        run: |
+          set -o pipefail
+          gradle :androidApp:testDebugUnitTest --no-daemon 2>&1 | tee /tmp/test.log || {
+            tail -40 /tmp/test.log | while IFS= read -r line; do echo "::error::$line"; done
+            exit 1
+          }
 
       - name: Decode upload keystore
         env:
