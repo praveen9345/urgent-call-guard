@@ -59,11 +59,17 @@ class AndroidProtectionServiceControl(
 class ProtectionForegroundService : Service() {
 
     private val scope = CoroutineScope(SupervisorJob() + Dispatchers.IO)
+    @Volatile private var initialized = false
 
     override fun onBind(intent: Intent?): IBinder? = null
 
     override fun onStartCommand(intent: Intent?, flags: Int, startId: Int): Int {
         expectedRunning = true
+        // Already running: re-starting must be a no-op. Re-running init
+        // (notification repost, DataStore reads, recovery) on every
+        // start() call was half of an infinite loop slowing the phone.
+        if (initialized) return START_STICKY
+        initialized = true
         // Foreground immediately (system deadline), real numbers below.
         startForegroundWith(missedCallsRequired = 2, windowMinutes = 15)
         val app = application as? UrgentCallGuardApp
@@ -84,13 +90,19 @@ class ProtectionForegroundService : Service() {
             }
             startForegroundWith(settings.missedCallsRequired, settings.detectionWindowMinutes)
             // Listener may have been unbound while the process was dead.
-            app.container.escalationEngine.onStateRecovery("Protection service start")
+            app.container.escalationEngine.onStateRecovery(
+                "Protection service start", startProtectionService = false
+            )
         }
         return START_STICKY
     }
 
     private fun startForegroundWith(missedCallsRequired: Int, windowMinutes: Int) {
-        val notifier = AndroidEmergencyNotifier(this)
+        // Reuse the container notifier: a fresh one re-decoded the
+        // large-icon bitmap on every call.
+        val notifier = (application as? UrgentCallGuardApp)
+            ?.container?.emergencyNotifier as? AndroidEmergencyNotifier
+            ?: AndroidEmergencyNotifier(this)
         val notification =
             notifier.buildProtectionStatusNotification(missedCallsRequired, windowMinutes)
         runCatching {
@@ -107,6 +119,7 @@ class ProtectionForegroundService : Service() {
     }
 
     override fun onDestroy() {
+        initialized = false
         scope.cancel()
         if (expectedRunning) {
             // Killed while protection ON: warn the user with a fix path and

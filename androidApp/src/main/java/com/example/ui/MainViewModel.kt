@@ -54,6 +54,8 @@ class MainViewModel(
     private val historySearchFlow = MutableStateFlow("")
 
     private var testJob: Job? = null
+    private var refreshJob: Job? = null
+    private var candidatesCachedAtMillis: Long = 0L
     private var lastAutoTriggeredEmergencySessionId: String? = null
     private var lastAutoTriggeredCooldownEndAt: Long? = null
     private var autoPickedDefaultDialer = false
@@ -94,16 +96,30 @@ class MainViewModel(
 
     private data class HistoryQueryState(
         val entries: List<HistoryEntry>,
+        val filtered: List<HistoryEntry>,
         val filter: HistoryFilter,
         val search: String
     )
 
+    // Filtering here (not in uiState combine) so the 1s countdown tick
+    // during emergency/cooldown does not re-filter the whole history.
     private val historyQueryFlow = combine(
         container.historyRepository.entriesFlow,
         historyFilterFlow,
         historySearchFlow
     ) { entries, filter, search ->
-        HistoryQueryState(entries, filter, search)
+        val query = search.trim().lowercase()
+        val filtered = entries.filter { entry ->
+            filter.matches(entry) && (
+                query.isEmpty() ||
+                    entry.message.lowercase().contains(query) ||
+                    entry.eventType.lowercase().contains(query) ||
+                    entry.reason?.lowercase()?.contains(query) == true ||
+                    entry.sourcePackage?.lowercase()?.contains(query) == true ||
+                    entry.result.lowercase().contains(query)
+                )
+        }
+        HistoryQueryState(entries, filtered, filter, search)
     }
 
     val uiState: StateFlow<MainUiState> = combine(
@@ -140,17 +156,7 @@ class MainViewModel(
             }
         } else null
 
-        val query = historyQuery.search.trim().lowercase()
-        val filtered = historyQuery.entries.filter { entry ->
-            historyQuery.filter.matches(entry) && (
-                query.isEmpty() ||
-                    entry.message.lowercase().contains(query) ||
-                    entry.eventType.lowercase().contains(query) ||
-                    entry.reason?.lowercase()?.contains(query) == true ||
-                    entry.sourcePackage?.lowercase()?.contains(query) == true ||
-                    entry.result.lowercase().contains(query)
-                )
-        }
+        val filtered = historyQuery.filtered
 
         MainUiState(
             isLoaded = true,
@@ -220,9 +226,25 @@ class MainViewModel(
     }
 
     fun refreshEnvironmentState() {
-        viewModelScope.launch {
+        // PERF: this fires on every processed notification and every
+        // ringer/DND change. Debounce bursts and keep PackageManager
+        // IPC (candidate scan = ~30 binder calls) off the main thread;
+        // candidate list is cached for a minute.
+        refreshJob?.cancel()
+        refreshJob = viewModelScope.launch {
+            delay(300L)
             val state = container.preferencesRepository.getState()
-            val candidates = container.dialerDetector.findCandidateDialers(state.observedCandidatePackages)
+            val now = container.timeProvider.nowMillis()
+            val candidates = if (candidateDialersFlow.value.isNotEmpty() &&
+                now - candidatesCachedAtMillis < 60_000L
+            ) {
+                candidateDialersFlow.value
+            } else {
+                candidatesCachedAtMillis = now
+                withContext(Dispatchers.IO) {
+                    container.dialerDetector.findCandidateDialers(state.observedCandidatePackages)
+                }
+            }
             candidateDialersFlow.value = candidates
 
             var currentSettings = container.preferencesRepository.getSettings()

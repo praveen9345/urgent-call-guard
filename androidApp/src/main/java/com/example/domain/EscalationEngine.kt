@@ -1355,7 +1355,7 @@ class EscalationEngine(
         return health
     }
 
-    suspend fun onStateRecovery(source: String) {
+    suspend fun onStateRecovery(source: String, startProtectionService: Boolean = true) {
         mutex.withLock {
             val nowMillis = timeProvider.nowMillis()
             var state = appStateRepository.getState()
@@ -1369,7 +1369,12 @@ class EscalationEngine(
                 settings.additionalTrustedPackages
             )
 
-            if (ProtectionServicePolicy.shouldRunForegroundService(
+            // PERF: the foreground service itself calls onStateRecovery;
+            // starting it again from here looped forever (start ->
+            // recovery -> start), spamming SystemUI/binder/CPU and
+            // slowing the whole phone (2026-12-28). FGS passes false.
+            if (startProtectionService &&
+                ProtectionServicePolicy.shouldRunForegroundService(
                     settings.setupCompleted, state.monitoringEnabled
                 )
             ) {

@@ -59,7 +59,21 @@ class AndroidEmergencyNotifier(
         BitmapFactory.decodeResource(context.resources, R.drawable.ic_notification_large)
     }
 
+    @Volatile private var channelsReady = false
+
     override fun ensureChannels() {
+        // Was: 5 createNotificationChannel binder calls + localized
+        // context on EVERY notification post. Once per process is
+        // enough (channel names refresh on next process start).
+        if (channelsReady) return
+        synchronized(this) {
+            if (channelsReady) return
+            createChannels()
+            channelsReady = true
+        }
+    }
+
+    private fun createChannels() {
         val loc = LocaleHelper.localizedContext(context)
         val emergencyChannel = NotificationChannel(
             CHANNEL_EMERGENCY_ID,

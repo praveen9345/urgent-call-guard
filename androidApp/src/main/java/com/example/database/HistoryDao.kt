@@ -8,7 +8,7 @@ import kotlinx.coroutines.flow.Flow
 
 @Dao
 interface HistoryDao {
-    @Query("SELECT * FROM history_entries ORDER BY timestampMillis DESC, id DESC")
+    @Query("SELECT * FROM history_entries ORDER BY timestampMillis DESC, id DESC LIMIT 500")
     fun observeAll(): Flow<List<HistoryEntity>>
 
     @Query("SELECT * FROM history_entries ORDER BY timestampMillis DESC, id DESC")

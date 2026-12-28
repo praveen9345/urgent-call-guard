@@ -91,6 +91,12 @@ class MissedCallNotificationListener : NotificationListenerService() {
                 callType in setOf(1, 2, 3)
             )
         if (looksLikeActiveCall) {
+            // Repeat updates of the same ongoing call (timer ticks,
+            // ~1/s on WhatsApp) carry no new information: drop before
+            // reading text / running the engine pipeline. The missed
+            // transition (not ongoing / missed category) still passes.
+            if (wasPreviouslyActive) return
+            if (activeCallKeys.size > 200) activeCallKeys.clear()
             activeCallKeys.add(key)
         }
 
