@@ -22,7 +22,7 @@ plugins {
 val versionPropsFile = rootProject.layout.projectDirectory.file("version.properties")
 val versionPropsText =
   providers.fileContents(versionPropsFile).asText.orElse(
-    "VERSION_MAJOR=1\nVERSION_MINOR=0\nVERSION_CODE=2\n"
+    "VERSION_MAJOR=1\nVERSION_MINOR=0\nVERSION_PATCH=0\nVERSION_CODE=2\n"
   )
 val versionProps =
   Properties().apply {
@@ -30,8 +30,9 @@ val versionProps =
   }
 val appVersionMajor = versionProps.getProperty("VERSION_MAJOR", "1").trim().toIntOrNull() ?: 1
 val appVersionMinor = versionProps.getProperty("VERSION_MINOR", "0").trim().toIntOrNull() ?: 0
+val appVersionPatch = versionProps.getProperty("VERSION_PATCH", "0").trim().toIntOrNull() ?: 0
 val appVersionCode = versionProps.getProperty("VERSION_CODE", "2").trim().toIntOrNull() ?: 2
-val appVersionName = "$appVersionMajor.$appVersionMinor.$appVersionCode"
+val appVersionName = "$appVersionMajor.$appVersionMinor.$appVersionPatch"
 
 android {
   namespace = "com.example"
@@ -219,6 +220,7 @@ tasks.register("bumpVersion") {
   val propsFile = versionPropsFile.asFile
   val major = appVersionMajor
   val minor = appVersionMinor
+  val patch = appVersionPatch
   val nextCode = appVersionCode + 1
   doLast {
     propsFile.writeText(
@@ -226,10 +228,11 @@ tasks.register("bumpVersion") {
         appendLine("# App version metadata (run `gradle :app:bumpVersion` when preparing a new release; never auto-bumped on refresh)")
         appendLine("VERSION_MAJOR=$major")
         appendLine("VERSION_MINOR=$minor")
+        appendLine("VERSION_PATCH=$patch")
         appendLine("VERSION_CODE=$nextCode")
       }
     )
-    logger.lifecycle("Updated version.properties to VERSION_CODE=$nextCode ($major.$minor.$nextCode)")
+    logger.lifecycle("Updated version.properties to VERSION_CODE=$nextCode ($major.$minor.$patch)")
   }
 }
 
