@@ -208,7 +208,7 @@ class EscalationEngine(
             }
             if (expiredEvents.isNotEmpty()) {
                 val shouldLogExpired = state.lastLoggedExpiredCleanupAtMillis == null ||
-                    nowMillis - state.lastLoggedExpiredCleanupAtMillis > DIAGNOSTIC_THROTTLE_MILLIS
+                    nowMillis - state.lastLoggedExpiredCleanupAtMillis!! > DIAGNOSTIC_THROTTLE_MILLIS
                 if (shouldLogExpired) {
                     logger.log(
                         category = HistoryCategory.CALL_DETECTION,
@@ -229,7 +229,7 @@ class EscalationEngine(
                 if (cooldownEnd != null && nowMillis < cooldownEnd) {
                     val remaining = cooldownEnd - nowMillis
                     val shouldLogBlocked = state.lastLoggedCooldownBlockedAtMillis == null ||
-                        nowMillis - state.lastLoggedCooldownBlockedAtMillis > DIAGNOSTIC_THROTTLE_MILLIS
+                        nowMillis - state.lastLoggedCooldownBlockedAtMillis!! > DIAGNOSTIC_THROTTLE_MILLIS
                     if (shouldLogBlocked) {
                         logger.log(
                             category = HistoryCategory.COOLDOWN,
@@ -832,7 +832,7 @@ class EscalationEngine(
 
             if (!enabled) {
                 if (state.protectionState == ProtectionState.EmergencyRinging && state.emergencySession != null) {
-                    performRestorationInternal(state.emergencySession.sessionId, isManualEnd = true)
+                    performRestorationInternal(state.emergencySession!!.sessionId, isManualEnd = true)
                 }
                 restorationScheduler.cancelCooldownEnd()
                 appStateRepository.updateState {

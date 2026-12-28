@@ -92,7 +92,7 @@ class AndroidEmergencyNotifier(
             val endText = DateTimeFormatter.ofLocalizedTime(FormatStyle.SHORT)
                 .withLocale(Locale.getDefault())
                 .withZone(ZoneId.systemDefault())
-                .format(Instant.ofEpochMilli(session.plannedEndAtMillis))
+                .format(Instant.ofEpochMilli(session.plannedEndAtMillis!!))
             loc.getString(R.string.notif_emergency_body_timed, prevModeName, endText)
         } else {
             loc.getString(R.string.notif_emergency_body_manual, prevModeName)

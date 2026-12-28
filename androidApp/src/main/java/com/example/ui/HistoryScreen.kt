@@ -440,10 +440,10 @@ private fun HistoryEntryCard(entry: HistoryEntry) {
                 ) {
                     MetaRow(stringResource(R.string.history_meta_type), entry.eventType)
                     if (!entry.reason.isNullOrBlank()) {
-                        MetaRow(stringResource(R.string.history_meta_reason), entry.reason)
+                        MetaRow(stringResource(R.string.history_meta_reason), entry.reason!!)
                     }
                     if (!entry.sourcePackage.isNullOrBlank()) {
-                        MetaRow(stringResource(R.string.history_meta_package), entry.sourcePackage)
+                        MetaRow(stringResource(R.string.history_meta_package), entry.sourcePackage!!)
                     }
                     if (entry.previousMode != null || entry.resultingMode != null) {
                         val prevLabel = entry.previousMode?.let { ringerModeLabel(it) } ?: "?"

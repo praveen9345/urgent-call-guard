@@ -278,7 +278,7 @@ class DataStorePreferencesRepository(
             prefs[Keys.EMERGENCY_PREV_MODE] = session.previousRingerMode.name
             prefs[Keys.EMERGENCY_STARTED_AT] = session.startedAtMillis
             if (session.plannedEndAtMillis != null) {
-                prefs[Keys.EMERGENCY_PLANNED_END_AT] = session.plannedEndAtMillis
+                prefs[Keys.EMERGENCY_PLANNED_END_AT] = session.plannedEndAtMillis!!
             } else {
                 prefs.remove(Keys.EMERGENCY_PLANNED_END_AT)
             }
@@ -292,19 +292,19 @@ class DataStorePreferencesRepository(
         }
 
         if (state.cooldownEndAtMillis != null) {
-            prefs[Keys.COOLDOWN_END_AT] = state.cooldownEndAtMillis
+            prefs[Keys.COOLDOWN_END_AT] = state.cooldownEndAtMillis!!
         } else {
             prefs.remove(Keys.COOLDOWN_END_AT)
         }
 
         if (state.lastErrorMessage != null) {
-            prefs[Keys.LAST_ERROR_MESSAGE] = state.lastErrorMessage
+            prefs[Keys.LAST_ERROR_MESSAGE] = state.lastErrorMessage!!
         } else {
             prefs.remove(Keys.LAST_ERROR_MESSAGE)
         }
 
         if (state.lastTestFailedReason != null) {
-            prefs[Keys.LAST_TEST_FAILED_REASON] = state.lastTestFailedReason
+            prefs[Keys.LAST_TEST_FAILED_REASON] = state.lastTestFailedReason!!
         } else {
             prefs.remove(Keys.LAST_TEST_FAILED_REASON)
         }
@@ -312,19 +312,19 @@ class DataStorePreferencesRepository(
         prefs[Keys.OBSERVED_CANDIDATES] = state.observedCandidatePackages
 
         if (state.lastLoggedMissingHealthSignature != null) {
-            prefs[Keys.LAST_LOGGED_MISSING_HEALTH] = state.lastLoggedMissingHealthSignature
+            prefs[Keys.LAST_LOGGED_MISSING_HEALTH] = state.lastLoggedMissingHealthSignature!!
         } else {
             prefs.remove(Keys.LAST_LOGGED_MISSING_HEALTH)
         }
 
         if (state.lastLoggedCooldownBlockedAtMillis != null) {
-            prefs[Keys.LAST_LOGGED_COOLDOWN_BLOCKED_AT] = state.lastLoggedCooldownBlockedAtMillis
+            prefs[Keys.LAST_LOGGED_COOLDOWN_BLOCKED_AT] = state.lastLoggedCooldownBlockedAtMillis!!
         } else {
             prefs.remove(Keys.LAST_LOGGED_COOLDOWN_BLOCKED_AT)
         }
 
         if (state.lastLoggedExpiredCleanupAtMillis != null) {
-            prefs[Keys.LAST_LOGGED_EXPIRED_CLEANUP_AT] = state.lastLoggedExpiredCleanupAtMillis
+            prefs[Keys.LAST_LOGGED_EXPIRED_CLEANUP_AT] = state.lastLoggedExpiredCleanupAtMillis!!
         } else {
             prefs.remove(Keys.LAST_LOGGED_EXPIRED_CLEANUP_AT)
         }
