@@ -277,8 +277,12 @@
     <string name="settings_battery_title">Keep working in background</string>
     <string name="settings_battery_unrestricted">Allowed ✓</string>
     <string name="settings_battery_optimized">Battery may stop it — tap to allow</string>
-    <string name="setup_step5_battery_tip">Allow background work, so battery does not stop protection.</string>
-    <string name="setup_step5_battery_button">Allow in background</string>
+    <string name="setup_step5_battery_tip">Allow UrgentCall to work in background, so urgent calls never miss.</string>
+    <string name="setup_step5_battery_button">Allow background</string>
+    <string name="setup_background_line">Allow UrgentCall to work in background, so urgent calls never miss when the app is closed.</string>
+    <string name="setup_force_stop_note">Note: if you force-stop UrgentCall in Android settings, protection stops until you open the app again.</string>
+    <string name="settings_autostart_title">Allow auto-start</string>
+    <string name="settings_autostart_value">Your phone may stop background apps — tap and allow UrgentCall</string>
 
     <string name="setup_welcome_title">Urgent calls ring loud</string>
     <string name="setup_welcome_body">1. Phone on Silent\n2. %1$d missed calls in %2$d minutes\n3. Phone rings loud</string>

@@ -114,6 +114,17 @@ class AndroidEmergencyNotifier(
 
     override fun showProtectionStatusNotification(missedCallsRequired: Int, windowMinutes: Int) {
         if (!canPostNotifications()) return
+        runCatching {
+            NotificationManagerCompat.from(context)
+                .notify(NOTIF_ID_STATUS, buildProtectionStatusNotification(missedCallsRequired, windowMinutes))
+        }
+    }
+
+    /** Same quiet status notification, built for the foreground service. */
+    fun buildProtectionStatusNotification(
+        missedCallsRequired: Int,
+        windowMinutes: Int
+    ): android.app.Notification {
         ensureChannels()
         val loc = LocaleHelper.localizedContext(context)
         val openIntent = Intent(context, MainActivity::class.java).apply {
@@ -124,7 +135,7 @@ class AndroidEmergencyNotifier(
             PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE
         )
         val body = loc.getString(R.string.notif_protection_on_body, missedCallsRequired, windowMinutes)
-        val notification = NotificationCompat.Builder(context, CHANNEL_STATUS_ID)
+        return NotificationCompat.Builder(context, CHANNEL_STATUS_ID)
             .setSmallIcon(R.drawable.ic_launcher_foreground)
             .setContentTitle(loc.getString(R.string.notif_protection_on_title))
             .setContentText(body)
@@ -135,9 +146,6 @@ class AndroidEmergencyNotifier(
             .setSilent(true)
             .setContentIntent(pending)
             .build()
-        runCatching {
-            NotificationManagerCompat.from(context).notify(NOTIF_ID_STATUS, notification)
-        }
     }
 
     override fun dismissProtectionStatusNotification() {
@@ -439,7 +447,7 @@ class AndroidEmergencyNotifier(
         private const val NOTIF_ID_EMERGENCY = 1001
         private const val NOTIF_ID_WARNING = 1002
         private const val NOTIF_ID_ESCALATION = 1003
-        private const val NOTIF_ID_STATUS = 1004
+        const val NOTIF_ID_STATUS = 1004
         private const val REQ_OPEN_MAIN = 2001
         private const val REQ_END_EMERGENCY = 2002
         private const val REQ_OPEN_ALERTS = 2003

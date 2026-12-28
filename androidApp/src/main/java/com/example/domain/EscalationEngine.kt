@@ -21,6 +21,8 @@ import com.example.notification.EmergencyNotifier
 import com.example.notification.MissedCallTextRules
 import com.example.notification.NotificationCallClassifier
 import com.example.notification.NotificationDeduplicator
+import com.example.worker.NoOpProtectionServiceControl
+import com.example.worker.ProtectionServiceControl
 import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
 import java.util.UUID
@@ -36,7 +38,8 @@ class EscalationEngine(
     private val emergencyNotifier: EmergencyNotifier,
     private val timeProvider: TimeProvider,
     private val classifier: NotificationCallClassifier = NotificationCallClassifier(),
-    private val deduplicator: NotificationDeduplicator = NotificationDeduplicator()
+    private val deduplicator: NotificationDeduplicator = NotificationDeduplicator(),
+    private val protectionService: ProtectionServiceControl = NoOpProtectionServiceControl
 ) {
     private val mutex = Mutex()
     private val logger = HistoryLogger(historyRepository, timeProvider)
@@ -871,6 +874,7 @@ class EscalationEngine(
                         cooldownEndAtMillis = null
                     )
                 }
+                protectionService.stop()
                 emergencyNotifier.dismissProtectionStatusNotification()
                 logger.log(
                     category = HistoryCategory.USER_ACTION,
@@ -903,9 +907,7 @@ class EscalationEngine(
                         lastErrorMessage = null
                     )
                 }
-                emergencyNotifier.showProtectionStatusNotification(
-                    settings.missedCallsRequired, settings.detectionWindowMinutes
-                )
+                protectionService.start()
                 logger.log(
                     category = HistoryCategory.USER_ACTION,
                     eventType = "PROTECTION_ENABLED",
@@ -1047,9 +1049,9 @@ class EscalationEngine(
                 )
             }
             if (enableMonitoring) {
-                emergencyNotifier.showProtectionStatusNotification(
-                    settings.missedCallsRequired, settings.detectionWindowMinutes
-                )
+                protectionService.start()
+            } else {
+                protectionService.stop()
             }
             logger.log(
                 category = HistoryCategory.SETUP,
@@ -1177,6 +1179,17 @@ class EscalationEngine(
             } else if (!health.selectedDialerInstalled) {
                 add("DIALER_UNAVAILABLE:${settings.selectedDialerPackage}")
             }
+            if (!health.batteryOptimizationIgnored) add("BATTERY_RESTRICTED")
+        }
+        // Watchdog: protection ON but listener unbound or battery revoked ->
+        // try to heal (rebind + FGS restart); health notification below
+        // warns the user if it stays broken.
+        if (ProtectionServicePolicy.shouldRunForegroundService(
+                settings.setupCompleted, state.monitoringEnabled
+            ) && (!health.listenerConnected || !health.batteryOptimizationIgnored)
+        ) {
+            protectionService.requestListenerRebind()
+            protectionService.start()
         }
         val healthIssues = AlertPolicy.healthIssues(health)
         val signature = AlertPolicy.signature(healthIssues)
@@ -1296,10 +1309,12 @@ class EscalationEngine(
                 settings.additionalTrustedPackages
             )
 
-            if (state.monitoringEnabled) {
-                emergencyNotifier.showProtectionStatusNotification(
-                    settings.missedCallsRequired, settings.detectionWindowMinutes
+            if (ProtectionServicePolicy.shouldRunForegroundService(
+                    settings.setupCompleted, state.monitoringEnabled
                 )
+            ) {
+                protectionService.start()
+                protectionService.requestListenerRebind()
             }
             // 1. Clean expired deduplication records & expired rolling-window events
             val prunedDedup = deduplicator.pruneOnly(state.processedNotifications, nowMillis)

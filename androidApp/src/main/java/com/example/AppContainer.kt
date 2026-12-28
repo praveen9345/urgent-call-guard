@@ -20,6 +20,7 @@ import com.example.notification.AndroidDialerCandidateDetector
 import com.example.notification.AndroidEmergencyNotifier
 import com.example.notification.DialerDetector
 import com.example.notification.EmergencyNotifier
+import com.example.worker.AndroidProtectionServiceControl
 import kotlinx.coroutines.flow.MutableSharedFlow
 import kotlinx.coroutines.flow.SharedFlow
 import kotlinx.coroutines.flow.asSharedFlow
@@ -52,7 +53,8 @@ class AppContainer(context: Context) {
         dialerDetector = dialerDetector,
         restorationScheduler = restorationScheduler,
         emergencyNotifier = emergencyNotifier,
-        timeProvider = timeProvider
+        timeProvider = timeProvider,
+        protectionService = AndroidProtectionServiceControl(appContext)
     )
 
     val testProtectionRunner: TestProtectionRunner = TestProtectionRunner(

@@ -11,21 +11,29 @@ object AlertPolicy {
         RINGER_ACCESS,
         PHONE_APP_MISSING,
         PHONE_APP_UNAVAILABLE,
-        BATTERY_RESTRICTED
+        BATTERY_RESTRICTED,
+        LISTENER_DISCONNECTED
     }
 
-    /** Essentials without which protection cannot work at all. */
+    /**
+     * Essentials without which protection cannot work at all. Battery
+     * exemption is STRICT (user 2026-12-28): without it Android/OEM battery
+     * savers kill the app when closed and urgent calls are missed, so setup
+     * must not finish and protection must not claim ON.
+     */
     fun setupEssentialsReady(health: PermissionHealth): Boolean =
         health.notificationAccessGranted &&
             health.dndAccessGranted &&
             !health.selectedDialerPackage.isNullOrBlank() &&
-            health.selectedDialerInstalled
+            health.selectedDialerInstalled &&
+            health.batteryOptimizationIgnored
 
     /** First setup step that still needs fixing (1-based), or null when ready. */
     fun firstMissingSetupStep(health: PermissionHealth): Int? = when {
         !health.notificationAccessGranted -> 1
         !health.dndAccessGranted -> 2
         health.selectedDialerPackage.isNullOrBlank() || !health.selectedDialerInstalled -> 3
+        !health.batteryOptimizationIgnored -> 5
         else -> null
     }
 
@@ -38,6 +46,7 @@ object AlertPolicy {
             add(HealthIssue.PHONE_APP_UNAVAILABLE)
         }
         if (!health.batteryOptimizationIgnored) add(HealthIssue.BATTERY_RESTRICTED)
+        if (!health.listenerConnected) add(HealthIssue.LISTENER_DISCONNECTED)
     }
 
     /**

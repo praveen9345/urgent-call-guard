@@ -43,6 +43,52 @@ object SystemSettingsNavigator {
         openAppInfoSettings(context)
     }
 
+    /**
+     * Direct system dialog: "Allow UrgentCall to run in background?"
+     * Strict setup gate (user 2026-12-28) — one tap, no list hunting.
+     */
+    fun requestIgnoreBatteryOptimizations(context: Context) {
+        val direct = Intent(
+            Settings.ACTION_REQUEST_IGNORE_BATTERY_OPTIMIZATIONS,
+            Uri.parse("package:" + context.packageName)
+        )
+        if (tryStartActivity(context, direct)) return
+        openBatteryOptimizationSettings(context)
+    }
+
+    /**
+     * OEM autostart screens (Xiaomi/Oppo/Vivo/Huawei/...). Android cannot
+     * read this switch, so it is a warning + deep link, never a gate.
+     * Falls back to app info (Motorola/Samsung: battery setting lives there).
+     */
+    fun openAutostartSettings(context: Context) {
+        val candidates = listOf(
+            "com.miui.securitycenter" to
+                "com.miui.permcenter.autostart.AutoStartManagementActivity",
+            "com.coloros.safecenter" to
+                "com.coloros.safecenter.permission.startup.StartupAppListActivity",
+            "com.oppo.safe" to
+                "com.oppo.safe.permission.startup.StartupAppListActivity",
+            "com.vivo.permissionmanager" to
+                "com.vivo.permissionmanager.activity.BgStartUpManagerActivity",
+            "com.huawei.systemmanager" to
+                "com.huawei.systemmanager.startupmgr.ui.StartupNormalAppListActivity",
+            "com.hihonor.systemmanager" to
+                "com.hihonor.systemmanager.startupmgr.ui.StartupNormalAppListActivity",
+            "com.oneplus.security" to
+                "com.oneplus.security.chainlaunch.view.ChainLaunchAppListActivity",
+            "com.asus.mobilemanager" to
+                "com.asus.mobilemanager.autostart.AutoStartActivity",
+            "com.samsung.android.lool" to
+                "com.samsung.android.sm.ui.battery.BatteryActivity"
+        )
+        for ((pkg, cls) in candidates) {
+            val intent = Intent().setComponent(ComponentName(pkg, cls))
+            if (tryStartActivity(context, intent)) return
+        }
+        openAppInfoSettings(context)
+    }
+
     private fun tryStartActivity(context: Context, intent: Intent): Boolean {
         return runCatching {
             context.startActivity(intent)

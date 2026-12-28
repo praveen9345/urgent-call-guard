@@ -1,0 +1,143 @@
+package com.example.worker
+
+import android.app.Service
+import android.content.Context
+import android.content.Intent
+import android.content.pm.ServiceInfo
+import android.os.Build
+import android.os.IBinder
+import androidx.core.content.ContextCompat
+import com.example.UrgentCallGuardApp
+import com.example.domain.ProtectionServicePolicy
+import com.example.notification.AndroidEmergencyNotifier
+import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.SupervisorJob
+import kotlinx.coroutines.cancel
+import kotlinx.coroutines.launch
+
+/** Engine-facing control so unit tests can fake start/stop decisions. */
+interface ProtectionServiceControl {
+    fun start()
+    fun stop()
+    /** Ask Android to rebind the notification listener (swipe-away survival). */
+    fun requestListenerRebind() = Unit
+}
+
+object NoOpProtectionServiceControl : ProtectionServiceControl {
+    override fun start() = Unit
+    override fun stop() = Unit
+}
+
+class AndroidProtectionServiceControl(
+    private val context: Context
+) : ProtectionServiceControl {
+    override fun start() = ProtectionForegroundService.start(context)
+    override fun stop() = ProtectionForegroundService.stop(context)
+    override fun requestListenerRebind() {
+        runCatching {
+            android.service.notification.NotificationListenerService.requestRebind(
+                android.content.ComponentName(
+                    context,
+                    com.example.notification.MissedCallNotificationListener::class.java
+                )
+            )
+        }
+    }
+}
+
+/**
+ * Keeps the process (and therefore the notification listener) alive while
+ * protection is ON, so repeated missed calls are never missed when the
+ * app is closed or in the background (user 2026-12-28, strict).
+ *
+ * FGS type: specialUse. phoneCall type requires the telecom default-dialer
+ * role, which UrgentCall must not take; connectedDevice does not fit.
+ * Play Console declaration at release: specialUse subtype in the manifest
+ * explains the missed-call protection use case.
+ */
+class ProtectionForegroundService : Service() {
+
+    private val scope = CoroutineScope(SupervisorJob() + Dispatchers.IO)
+
+    override fun onBind(intent: Intent?): IBinder? = null
+
+    override fun onStartCommand(intent: Intent?, flags: Int, startId: Int): Int {
+        expectedRunning = true
+        // Foreground immediately (system deadline), real numbers below.
+        startForegroundWith(missedCallsRequired = 2, windowMinutes = 15)
+        val app = application as? UrgentCallGuardApp
+        if (app == null) {
+            stopSelf()
+            return START_NOT_STICKY
+        }
+        scope.launch {
+            val settings = app.container.preferencesRepository.getSettings()
+            val state = app.container.preferencesRepository.getState()
+            if (!ProtectionServicePolicy.shouldRunForegroundService(
+                    settings.setupCompleted, state.monitoringEnabled
+                )
+            ) {
+                expectedRunning = false
+                stopSelf()
+                return@launch
+            }
+            startForegroundWith(settings.missedCallsRequired, settings.detectionWindowMinutes)
+            // Listener may have been unbound while the process was dead.
+            app.container.escalationEngine.onStateRecovery("Protection service start")
+        }
+        return START_STICKY
+    }
+
+    private fun startForegroundWith(missedCallsRequired: Int, windowMinutes: Int) {
+        val notifier = AndroidEmergencyNotifier(this)
+        val notification =
+            notifier.buildProtectionStatusNotification(missedCallsRequired, windowMinutes)
+        runCatching {
+            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.UPSIDE_DOWN_CAKE) {
+                startForeground(
+                    AndroidEmergencyNotifier.NOTIF_ID_STATUS,
+                    notification,
+                    ServiceInfo.FOREGROUND_SERVICE_TYPE_SPECIAL_USE
+                )
+            } else {
+                startForeground(AndroidEmergencyNotifier.NOTIF_ID_STATUS, notification)
+            }
+        }
+    }
+
+    override fun onDestroy() {
+        scope.cancel()
+        if (expectedRunning) {
+            // Killed while protection ON: warn the user with a fix path and
+            // let the health job / next app open restart the service.
+            val app = application as? UrgentCallGuardApp
+            runCatching { app?.container?.emergencyNotifier?.showHealthAttentionNotification() }
+            runCatching { app?.container?.restorationScheduler?.schedulePeriodicHealthCheck() }
+        }
+        super.onDestroy()
+    }
+
+    companion object {
+        @Volatile
+        var expectedRunning: Boolean = false
+            private set
+
+        fun start(context: Context) {
+            expectedRunning = true
+            runCatching {
+                ContextCompat.startForegroundService(
+                    context,
+                    Intent(context, ProtectionForegroundService::class.java)
+                )
+            }
+        }
+
+        fun stop(context: Context) {
+            expectedRunning = false
+            runCatching {
+                context.stopService(Intent(context, ProtectionForegroundService::class.java))
+            }
+        }
+    }
+}

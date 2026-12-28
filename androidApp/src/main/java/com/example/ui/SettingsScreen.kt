@@ -218,6 +218,29 @@ fun SettingsScreen(
                     }
                 }
 
+                if (com.example.domain.ProtectionServicePolicy.needsAutostartWarning(
+                        android.os.Build.MANUFACTURER,
+                        uiState.settings.setupCompleted,
+                        uiState.appState.monitoringEnabled
+                    )
+                ) {
+                    Card(
+                        shape = RoundedCornerShape(18.dp),
+                        colors = CardDefaults.cardColors(
+                            containerColor = MaterialTheme.colorScheme.surfaceContainerLow
+                        )
+                    ) {
+                        SettingItemRow(
+                            title = stringResource(R.string.settings_autostart_title),
+                            value = stringResource(R.string.settings_autostart_value),
+                            onClick = {
+                                SystemSettingsNavigator.openAutostartSettings(context)
+                            },
+                            modifier = Modifier.testTag("setting_autostart_warning")
+                        )
+                    }
+                }
+
                 SectionHeader(stringResource(R.string.nav_share_label))
                 Button(
                     onClick = {
@@ -345,7 +368,11 @@ fun SettingsScreen(
                                     stringResource(R.string.settings_battery_optimized)
                                 },
                                 onClick = {
-                                    SystemSettingsNavigator.openBatteryOptimizationSettings(context)
+                                    if (uiState.permissionHealth.batteryOptimizationIgnored) {
+                                        SystemSettingsNavigator.openBatteryOptimizationSettings(context)
+                                    } else {
+                                        SystemSettingsNavigator.requestIgnoreBatteryOptimizations(context)
+                                    }
                                 },
                                 modifier = Modifier.testTag("setting_battery_optimization")
                             )

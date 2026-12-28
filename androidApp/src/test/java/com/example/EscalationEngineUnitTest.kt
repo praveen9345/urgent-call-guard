@@ -947,6 +947,73 @@ class EscalationEngineUnitTest {
         assertEquals(
             listOf(com.example.domain.AlertPolicy.HealthIssue.BATTERY_RESTRICTED), issues
         )
+        // Strict background gate: battery restricted = setup NOT ready.
+        assertEquals(
+            false,
+            com.example.domain.AlertPolicy.setupEssentialsReady(
+                ready.copy(batteryOptimizationIgnored = false)
+            )
+        )
+        assertEquals(
+            5,
+            com.example.domain.AlertPolicy.firstMissingSetupStep(
+                ready.copy(batteryOptimizationIgnored = false)
+            )
+        )
+    }
+
+    @Test
+    fun `45 setup cannot complete while battery restricted`() = runTest {
+        prefs.updateSettings { it.copy(setupCompleted = false) }
+        prefs.updateState { it.copy(monitoringEnabled = false) }
+        permissions.batteryOptimizationIgnored = false
+        engine.completeSetup(enableMonitoring = true)
+        assertEquals(false, prefs.getSettings().setupCompleted)
+        assertEquals(false, prefs.getState().monitoringEnabled)
+        permissions.batteryOptimizationIgnored = true
+        engine.completeSetup(enableMonitoring = true)
+        assertEquals(true, prefs.getSettings().setupCompleted)
+        assertEquals(true, prefs.getState().monitoringEnabled)
+    }
+
+    @Test
+    fun `46 protection cannot turn on while battery restricted`() = runTest {
+        prefs.updateState { it.copy(monitoringEnabled = false) }
+        permissions.batteryOptimizationIgnored = false
+        engine.setMonitoringEnabled(true)
+        assertEquals(false, prefs.getState().monitoringEnabled)
+        permissions.batteryOptimizationIgnored = true
+        engine.setMonitoringEnabled(true)
+        assertEquals(true, prefs.getState().monitoringEnabled)
+    }
+
+    @Test
+    fun `47 foreground service and boot restart policy`() {
+        val policy = com.example.domain.ProtectionServicePolicy
+        assertEquals(true, policy.shouldRunForegroundService(true, true))
+        assertEquals(false, policy.shouldRunForegroundService(true, false))
+        assertEquals(false, policy.shouldRunForegroundService(false, true))
+        assertEquals(
+            true,
+            policy.shouldRestartOnSystemEvent(policy.ACTION_BOOT_COMPLETED, true, true)
+        )
+        assertEquals(
+            true,
+            policy.shouldRestartOnSystemEvent(policy.ACTION_MY_PACKAGE_REPLACED, true, true)
+        )
+        assertEquals(
+            false,
+            policy.shouldRestartOnSystemEvent("android.intent.action.TIME_SET", true, true)
+        )
+        assertEquals(
+            false,
+            policy.shouldRestartOnSystemEvent(policy.ACTION_BOOT_COMPLETED, true, false)
+        )
+        assertEquals(true, policy.isAggressiveOem("Xiaomi"))
+        assertEquals(true, policy.isAggressiveOem("motorola"))
+        assertEquals(false, policy.isAggressiveOem("Google"))
+        assertEquals(true, policy.needsAutostartWarning("OPPO", true, true))
+        assertEquals(false, policy.needsAutostartWarning("OPPO", true, false))
     }
 
     private class FakeTimeProvider(private var current: Long) : TimeProvider {
@@ -1095,6 +1162,8 @@ class EscalationEngineUnitTest {
     private class FakePermissionChecker : PermissionStatusChecker {
         var notificationAccessGranted = true
         var dndAccessGranted = true
+        var batteryOptimizationIgnored = true
+        var listenerConnectedOverride: Boolean? = null
         override fun checkHealth(
             selectedDialerPackage: String?,
             listenerConnected: Boolean,
@@ -1105,7 +1174,8 @@ class EscalationEngineUnitTest {
             postNotificationsGranted = true,
             selectedDialerInstalled = !selectedDialerPackage.isNullOrBlank() || additionalTrustedPackages.isNotEmpty(),
             selectedDialerPackage = selectedDialerPackage ?: additionalTrustedPackages.firstOrNull(),
-            listenerConnected = listenerConnected
+            listenerConnected = listenerConnectedOverride ?: listenerConnected,
+            batteryOptimizationIgnored = batteryOptimizationIgnored
         )
     }
 

@@ -25,6 +25,16 @@ class SystemEventRecoveryReceiver : BroadcastReceiver() {
             try {
                 app.container.restorationScheduler.schedulePeriodicHistoryCleanup()
                 app.container.escalationEngine.onStateRecovery(source = action.substringAfterLast('.'))
+                // Strict background: protection ON before reboot/update must
+                // come back by itself, app closed or not.
+                val settings = app.container.preferencesRepository.getSettings()
+                val state = app.container.preferencesRepository.getState()
+                if (com.example.domain.ProtectionServicePolicy.shouldRestartOnSystemEvent(
+                        action, settings.setupCompleted, state.monitoringEnabled
+                    )
+                ) {
+                    ProtectionForegroundService.start(context)
+                }
             } finally {
                 pendingResult.finish()
             }

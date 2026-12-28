@@ -102,10 +102,12 @@ fun SetupScreen(
     // Reaching Ready with essentials granted turns protection ON automatically:
     // abandoning the final screen must not leave a set-up app switched off.
     LaunchedEffect(step, uiState.permissionHealth.notificationAccessGranted,
-        uiState.permissionHealth.dndAccessGranted, dialerSelected) {
+        uiState.permissionHealth.dndAccessGranted, dialerSelected,
+        uiState.permissionHealth.batteryOptimizationIgnored) {
         if (step == 5 && !autoEnabled && !uiState.settings.setupCompleted &&
             uiState.permissionHealth.notificationAccessGranted &&
-            uiState.permissionHealth.dndAccessGranted && dialerSelected
+            uiState.permissionHealth.dndAccessGranted && dialerSelected &&
+            uiState.permissionHealth.batteryOptimizationIgnored
         ) {
             autoEnabled = true
             onCompleteSetup(true)
@@ -510,7 +512,13 @@ fun SetupScreen(
                     5 -> {
                         val allEssentialsReady = uiState.permissionHealth.notificationAccessGranted &&
                             uiState.permissionHealth.dndAccessGranted &&
-                            dialerSelected
+                            dialerSelected &&
+                            uiState.permissionHealth.batteryOptimizationIgnored
+                        val onlyBackgroundMissing =
+                            uiState.permissionHealth.notificationAccessGranted &&
+                                uiState.permissionHealth.dndAccessGranted &&
+                                dialerSelected &&
+                                !uiState.permissionHealth.batteryOptimizationIgnored
                         Column(verticalArrangement = Arrangement.spacedBy(16.dp)) {
                             Icon(
                                 imageVector = Icons.Filled.CheckCircle,
@@ -540,22 +548,31 @@ fun SetupScreen(
                                     style = MaterialTheme.typography.bodyLarge,
                                     color = MaterialTheme.colorScheme.tertiary
                                 )
-                                if (!uiState.permissionHealth.batteryOptimizationIgnored) {
+                                Text(
+                                    text = stringResource(R.string.setup_force_stop_note),
+                                    style = MaterialTheme.typography.bodyMedium,
+                                    color = MaterialTheme.colorScheme.onSurfaceVariant
+                                )
+                            } else if (onlyBackgroundMissing) {
+                                // Strict gate: no Turn ON until background
+                                // work is allowed — closed app must not miss.
+                                Text(
+                                    text = stringResource(R.string.setup_background_line),
+                                    style = MaterialTheme.typography.bodyLarge
+                                )
+                                Button(
+                                    onClick = {
+                                        SystemSettingsNavigator
+                                            .requestIgnoreBatteryOptimizations(context)
+                                    },
+                                    modifier = Modifier.fillMaxWidth()
+                                        .heightIn(min = 64.dp)
+                                        .testTag("setup_open_battery_settings")
+                                ) {
                                     Text(
-                                        text = stringResource(R.string.setup_step5_battery_tip),
-                                        style = MaterialTheme.typography.bodyLarge,
-                                        color = MaterialTheme.colorScheme.onSurfaceVariant
+                                        stringResource(R.string.setup_step5_battery_button),
+                                        style = MaterialTheme.typography.titleMedium
                                     )
-                                    OutlinedButton(
-                                        onClick = {
-                                            SystemSettingsNavigator.openBatteryOptimizationSettings(context)
-                                        },
-                                        modifier = Modifier.fillMaxWidth()
-                                            .heightIn(min = 56.dp)
-                                            .testTag("setup_open_battery_settings")
-                                    ) {
-                                        Text(stringResource(R.string.setup_step5_battery_button))
-                                    }
                                 }
                             } else {
                                 Text(
@@ -571,7 +588,12 @@ fun SetupScreen(
                 Spacer(modifier = Modifier.height(8.dp))
                 if (step in 1..5) {
                     val essentialsReady = uiState.permissionHealth.notificationAccessGranted &&
-                        uiState.permissionHealth.dndAccessGranted && dialerSelected
+                        uiState.permissionHealth.dndAccessGranted && dialerSelected &&
+                        uiState.permissionHealth.batteryOptimizationIgnored
+                    val onlyBackgroundMissing =
+                        uiState.permissionHealth.notificationAccessGranted &&
+                            uiState.permissionHealth.dndAccessGranted && dialerSelected &&
+                            !uiState.permissionHealth.batteryOptimizationIgnored
                     Button(
                         onClick = {
                             when {
@@ -581,6 +603,9 @@ fun SetupScreen(
                                     SystemSettingsNavigator.openDndAccessSettings(context)
                                 step < 5 -> step += 1
                                 essentialsReady -> onCompleteSetup(true)
+                                onlyBackgroundMissing ->
+                                    SystemSettingsNavigator
+                                        .requestIgnoreBatteryOptimizations(context)
                                 else -> step = when {
                                     !uiState.permissionHealth.notificationAccessGranted -> 1
                                     !uiState.permissionHealth.dndAccessGranted -> 2
@@ -604,6 +629,7 @@ fun SetupScreen(
                                         R.string.setup_step2_button
                                     step < 5 -> R.string.setup_next_button
                                     essentialsReady -> R.string.setup_step5_enable_button
+                                    onlyBackgroundMissing -> R.string.setup_step5_battery_button
                                     else -> R.string.setup_finish_missing_button
                                 }
                             ),

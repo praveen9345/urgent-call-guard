@@ -24,7 +24,8 @@ data class PermissionHealth(
 
     val isFullyConfigured: Boolean
         get() = notificationAccessGranted && dndAccessGranted &&
-            !selectedDialerPackage.isNullOrBlank() && selectedDialerInstalled
+            !selectedDialerPackage.isNullOrBlank() && selectedDialerInstalled &&
+            batteryOptimizationIgnored
 }
 
 enum class WarningType {

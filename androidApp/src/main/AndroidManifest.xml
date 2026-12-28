@@ -10,6 +10,18 @@
     <!-- Minimal permission to recover active emergency/cooldown state and reschedule restoration after reboot -->
     <uses-permission android:name="android.permission.RECEIVE_BOOT_COMPLETED" />
 
+    <!--
+      Strict background protection (user 2026-12-28): setup cannot finish
+      until battery exemption is granted, and a foreground service keeps
+      protection alive when the app is closed. Play policy: core-function
+      exemption for a call-alert app whose only job is detecting repeated
+      missed calls in the background; declare REQUEST_IGNORE_BATTERY_
+      OPTIMIZATIONS + specialUse FGS in Play Console at release.
+    -->
+    <uses-permission android:name="android.permission.REQUEST_IGNORE_BATTERY_OPTIMIZATIONS" />
+    <uses-permission android:name="android.permission.FOREGROUND_SERVICE" />
+    <uses-permission android:name="android.permission.FOREGROUND_SERVICE_SPECIAL_USE" />
+
     <!-- Escalation alert vibration + camera flash (normal, install-time permissions) -->
     <uses-permission android:name="android.permission.VIBRATE" />
     <uses-permission android:name="android.permission.FLASHLIGHT" />
@@ -81,6 +93,15 @@
                 <action android:name="android.intent.action.TIMEZONE_CHANGED" />
             </intent-filter>
         </receiver>
+
+        <service
+            android:name=".worker.ProtectionForegroundService"
+            android:exported="false"
+            android:foregroundServiceType="specialUse">
+            <property
+                android:name="android.app.PROPERTY_SPECIAL_USE_FGS_SUBTYPE"
+                android:value="Keeps missed-call protection running so repeated urgent calls ring loud when the phone is on Silent and the app is closed" />
+        </service>
 
         <service
             android:name=".worker.HealthCheckJobService"

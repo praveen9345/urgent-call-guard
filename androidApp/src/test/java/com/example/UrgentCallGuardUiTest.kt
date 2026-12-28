@@ -618,7 +618,8 @@ class UrgentCallGuardUiTest {
     }
 
     @Test
-    fun setupScreen_showsBatteryTipOnReadyScreenWhenOptimized() {
+    fun setupScreen_batteryGateBlocksReadyWhenOptimized() {
+        var setupCompletedWithEnable: Boolean? = null
         composeRule.setContent {
             UrgentCallGuardTheme {
                 SetupScreen(
@@ -642,7 +643,7 @@ class UrgentCallGuardUiTest {
                     onSelectDialer = {},
                     onRefreshEnvironment = {},
                     onOpenTestProtection = {},
-                    onCompleteSetup = {},
+                    onCompleteSetup = { setupCompletedWithEnable = it },
                     onBack = {}
                 )
             }
@@ -651,7 +652,10 @@ class UrgentCallGuardUiTest {
         composeRule.onNodeWithTag("setup_welcome_button").performClick()
         composeRule.onNodeWithTag("setup_run_test_button").performScrollTo().assertIsDisplayed()
         composeRule.onNodeWithTag("setup_continue_button").performScrollTo().performClick()
+        // Strict gate: Allow background shown, protection NOT auto-enabled.
         composeRule.onNodeWithTag("setup_open_battery_settings").performScrollTo().assertIsDisplayed()
+        composeRule.onNodeWithText("Not ready yet").performScrollTo().assertIsDisplayed()
+        assertEquals(null, setupCompletedWithEnable)
     }
 
     @Test
