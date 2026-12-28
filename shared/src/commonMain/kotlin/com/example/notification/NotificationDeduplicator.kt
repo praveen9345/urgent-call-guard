@@ -1,7 +1,6 @@
 package com.example.notification
 
 import com.example.model.ProcessedNotificationRecord
-import java.security.MessageDigest
 
 data class DeduplicationOutcome(
     val isDuplicate: Boolean,
@@ -12,11 +11,7 @@ data class DeduplicationOutcome(
 
 class NotificationDeduplicator {
 
-    fun hashNotificationKey(rawKey: String): String {
-        val digest = MessageDigest.getInstance("SHA-256")
-            .digest(rawKey.toByteArray(Charsets.UTF_8))
-        return digest.take(16).joinToString("") { byte -> "%02x".format(byte) }
-    }
+    fun hashNotificationKey(rawKey: String): String = sha256HexPrefix(rawKey)
 
     fun checkAndRecord(
         existingRecords: List<ProcessedNotificationRecord>,

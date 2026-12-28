@@ -341,27 +341,27 @@ object MissedCallTextRules {
 
     fun matchesMissedCall(combinedText: String): Boolean {
         if (combinedText.isBlank()) return false
-        val lower = combinedText.lowercase(java.util.Locale.ROOT)
+        val lower = combinedText.lowercase()
         if (matchesExcluded(lower) || matchesActiveCall(lower)) return false
         return missedCallPhrases.any { phrase -> lower.contains(phrase) }
     }
 
     fun matchesExcluded(combinedText: String): Boolean {
         if (combinedText.isBlank()) return false
-        val lower = combinedText.lowercase(java.util.Locale.ROOT)
+        val lower = combinedText.lowercase()
         return excludedPhrases.any { phrase -> lower.contains(phrase) }
     }
 
     fun matchesActiveCall(combinedText: String): Boolean {
         if (combinedText.isBlank()) return false
-        val lower = combinedText.lowercase(java.util.Locale.ROOT)
+        val lower = combinedText.lowercase()
         return activeCallPhrases.any { phrase -> lower.contains(phrase) }
     }
 
     fun hasActiveCallAction(actionTitles: List<String>): Boolean {
         if (actionTitles.isEmpty()) return false
         return actionTitles.any { title ->
-            val lower = title.lowercase(java.util.Locale.ROOT)
+            val lower = title.lowercase()
             activeCallActionKeywords.any { kw -> lower.contains(kw) }
         }
     }
@@ -369,7 +369,7 @@ object MissedCallTextRules {
     fun hasMissedCallAction(actionTitles: List<String>): Boolean {
         if (actionTitles.isEmpty()) return false
         return actionTitles.any { title ->
-            val lower = title.lowercase(java.util.Locale.ROOT)
+            val lower = title.lowercase()
             missedCallActionKeywords.any { kw -> lower.contains(kw) }
         }
     }
