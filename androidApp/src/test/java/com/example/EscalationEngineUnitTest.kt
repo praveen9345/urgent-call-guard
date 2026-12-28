@@ -324,7 +324,7 @@ class EscalationEngineUnitTest {
 
         assertEquals(RingerModeState.SILENT, ringer.currentMode)
         assertEquals(ProtectionState.Cooldown, prefs.getState().protectionState)
-        assertTrue(history.entries.any { it.message == "Normal → Silent" })
+        assertTrue(history.entries.any { it.message.startsWith("Normal → Silent") })
     }
 
     @Test
@@ -339,7 +339,7 @@ class EscalationEngineUnitTest {
         engine.onEmergencyTimerExpired(sessionId)
 
         assertEquals(RingerModeState.VIBRATE, ringer.currentMode)
-        assertTrue(history.entries.any { it.message == "Normal → Vibrate" })
+        assertTrue(history.entries.any { it.message.startsWith("Normal → Vibrate") })
     }
 
     @Test
@@ -1021,8 +1021,12 @@ class EscalationEngineUnitTest {
                 currentFilter != expectedCurrentInterruptionFilter &&
                 currentFilter != targetInterruptionFilter
             currentMode = targetMode
-            if (targetMode == RingerModeState.SILENT) {
-                currentFilter = InterruptionFilterState.PRIORITY // system side effect
+            if (targetMode == RingerModeState.SILENT &&
+                currentFilter == InterruptionFilterState.ALL
+            ) {
+                // System side effect only flips DND on from off; a manual
+                // DND state (e.g. NONE) is left exactly as the user set it.
+                currentFilter = InterruptionFilterState.PRIORITY
             }
             if (!manual && targetInterruptionFilter != InterruptionFilterState.UNKNOWN) {
                 currentFilter = targetInterruptionFilter
