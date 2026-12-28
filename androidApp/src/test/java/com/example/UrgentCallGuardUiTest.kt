@@ -47,6 +47,16 @@ class UrgentCallGuardUiTest {
             UrgentCallGuardTheme {
                 SetupScreen(
                     uiState = MainUiState(
+                        settings = AppSettings(
+                            selectedDialerPackage = "com.google.android.dialer",
+                            selectedDialerLabel = "Phone"
+                        ),
+                        permissionHealth = PermissionHealth(
+                            notificationAccessGranted = true,
+                            dndAccessGranted = true,
+                            selectedDialerInstalled = true,
+                            selectedDialerPackage = "com.google.android.dialer"
+                        ),
                         candidateDialers = listOf(
                             DialerCandidate("com.google.android.dialer", "Phone", isSuggestedDefault = true)
                         )
@@ -61,13 +71,15 @@ class UrgentCallGuardUiTest {
             }
         }
         composeRule.waitForIdle()
-        composeRule.onNodeWithText("Allow call detection").assertIsDisplayed()
+        composeRule.onNodeWithText("Never miss an urgent call").assertIsDisplayed()
+        composeRule.onNodeWithTag("setup_welcome_button").performClick()
+        composeRule.onNodeWithText("See missed calls").assertIsDisplayed()
         composeRule.onNodeWithTag("setup_continue_button").performClick()
-        composeRule.onNodeWithText("Allow emergency ringing").assertIsDisplayed()
+        composeRule.onNodeWithText("Turn ringing back on").assertIsDisplayed()
         composeRule.onNodeWithTag("setup_continue_button").performClick()
-        composeRule.onNodeWithText("Choose call sources").assertIsDisplayed()
+        composeRule.onNodeWithText("Which apps count?").assertIsDisplayed()
         composeRule.onNodeWithTag("setup_continue_button").performClick()
-        composeRule.onNodeWithText("Test protection").assertIsDisplayed()
+        composeRule.onNodeWithText("Try it now").assertIsDisplayed()
         composeRule.onNodeWithTag("setup_continue_button").performScrollTo().performClick()
         composeRule.onNodeWithTag("setup_enable_protection").performScrollTo().performClick()
         assertEquals(true, setupCompletedWithEnable)
@@ -100,7 +112,7 @@ class UrgentCallGuardUiTest {
         }
         composeRule.waitForIdle()
         composeRule.onNodeWithTag("warning_card_notification_access_missing").assertIsDisplayed()
-        composeRule.onNodeWithText("Notification access missing").assertIsDisplayed()
+        composeRule.onNodeWithText("Can't see missed calls").assertIsDisplayed()
     }
 
     @Test
@@ -143,9 +155,10 @@ class UrgentCallGuardUiTest {
             }
         }
         composeRule.waitForIdle()
-        composeRule.onNodeWithText("Ready").assertIsDisplayed()
+        composeRule.onNodeWithText("Protected").assertIsDisplayed()
         composeRule.onNodeWithText("2 missed calls within 15 minutes").assertIsDisplayed()
-        composeRule.onNodeWithTag("progress_waiting_text").assertIsDisplayed()
+        composeRule.onNodeWithTag("home_plain_answer").assertIsDisplayed()
+        composeRule.onNodeWithText("ON").assertIsDisplayed()
     }
 
     @Test
@@ -230,7 +243,7 @@ class UrgentCallGuardUiTest {
         }
         composeRule.waitForIdle()
         composeRule.onNodeWithTag("emergency_mode_card").performScrollTo().assertIsDisplayed()
-        composeRule.onNodeWithText("Emergency ringing active").performScrollTo().assertIsDisplayed()
+        composeRule.onNodeWithText("Ringing loud now").performScrollTo().assertIsDisplayed()
         composeRule.onNodeWithTag("end_emergency_button").performScrollTo().performClick()
         assertTrue(ended)
     }
@@ -304,6 +317,7 @@ class UrgentCallGuardUiTest {
             }
         }
         composeRule.waitForIdle()
+        composeRule.onNodeWithTag("history_details_button").performClick()
         composeRule.onNodeWithTag("history_filter_calls").performClick()
         assertEquals(HistoryFilter.CALLS, selectedFilter)
 
@@ -393,6 +407,7 @@ class UrgentCallGuardUiTest {
             }
         }
         composeRule.waitForIdle()
+        composeRule.onNodeWithTag("setup_welcome_button").performClick()
         composeRule.onNodeWithText("Switch greyed out or blocked? (Android 13+)").performScrollTo().performClick()
         composeRule.onNodeWithTag("setup_open_app_info").performScrollTo().assertIsDisplayed()
 
@@ -401,7 +416,7 @@ class UrgentCallGuardUiTest {
         assertEquals("com.google.android.dialer", selected?.packageName)
 
         composeRule.onNodeWithTag("setup_step_chip_5").performScrollTo().performClick()
-        composeRule.onNodeWithText("Readiness Checklist").performScrollTo().assertIsDisplayed()
+        composeRule.onNodeWithText("Checklist").performScrollTo().assertIsDisplayed()
     }
 
     @Test
@@ -435,9 +450,11 @@ class UrgentCallGuardUiTest {
             }
         }
         composeRule.waitForIdle()
+        composeRule.onNodeWithTag("setup_welcome_button").performClick()
         composeRule.onNodeWithTag("setup_step_chip_3").performScrollTo().performClick()
+        composeRule.onNodeWithTag("setup_change_apps").performScrollTo().performClick()
         composeRule.onNodeWithTag("setup_quick_add_whatsapp").performScrollTo().performClick()
-        assertEquals(listOf("com.whatsapp"), toggled)
+        assertTrue(toggled.contains("com.whatsapp"))
     }
 
     @Test
@@ -464,7 +481,7 @@ class UrgentCallGuardUiTest {
         }
         composeRule.waitForIdle()
         composeRule.onNodeWithTag("setting_cooldown").performClick()
-        composeRule.onNodeWithTag("setting_option_Off (No cooldown)").performClick()
+        composeRule.onNodeWithTag("setting_option_Off (no quiet time)").performClick()
         assertEquals(0, updatedCooldown)
     }
 
@@ -509,8 +526,8 @@ class UrgentCallGuardUiTest {
         }
         composeRule.waitForIdle()
         composeRule.onNodeWithText(
-            "Phone is currently in Normal mode. Switch to Silent or Vibrate to arm urgent call rescue."
-        ).performScrollTo().assertIsDisplayed()
+            "Phone is already loud — protection not needed right now."
+        ).assertIsDisplayed()
         composeRule.onNodeWithTag("open_debug_panel_button").assertDoesNotExist()
     }
 
@@ -625,7 +642,9 @@ class UrgentCallGuardUiTest {
             }
         }
         composeRule.waitForIdle()
-        composeRule.onNodeWithText("Allow emergency ringing").assertIsDisplayed()
+        composeRule.onNodeWithTag("setup_welcome_button").performClick()
+        composeRule.onNodeWithTag("setup_continue_button").performClick()
+        composeRule.onNodeWithText("Turn ringing back on").assertIsDisplayed()
 
         composeRule.onNodeWithTag("setup_step_chip_5").performScrollTo().performClick()
         composeRule.onNodeWithTag("setup_open_battery_settings").performScrollTo().assertIsDisplayed()
@@ -656,7 +675,7 @@ class UrgentCallGuardUiTest {
         }
         composeRule.waitForIdle()
         composeRule.onNodeWithTag("setting_battery_optimization").performScrollTo().assertIsDisplayed()
-        composeRule.onNodeWithText("Battery optimized — tap to allow unrestricted")
+        composeRule.onNodeWithText("Battery may stop it — tap to allow")
             .performScrollTo()
             .assertIsDisplayed()
     }

@@ -770,6 +770,78 @@ class EscalationEngineUnitTest {
         assertNull(prefs.getSettings().appLanguageTag)
     }
 
+    @Test
+    fun `40 threshold shows loud escalation alert by default`() = runTest {
+        engine.processNotification(missedCallSnapshot("a1"))
+        clock.advanceMinutes(2)
+        engine.processNotification(missedCallSnapshot("a2"))
+        assertEquals(1, notifier.escalationShown)
+        assertEquals(false, notifier.escalationGentle)
+    }
+
+    @Test
+    fun `41 gentle mode and disabled alert are respected`() = runTest {
+        prefs.updateSettings { it.copy(escalationGentleMode = true) }
+        engine.processNotification(missedCallSnapshot("g1"))
+        clock.advanceMinutes(2)
+        engine.processNotification(missedCallSnapshot("g2"))
+        assertEquals(true, notifier.escalationGentle)
+
+        // Disabled: no further alert on a fresh threshold after cooldown end.
+        prefs.updateSettings { it.copy(escalationAlertEnabled = false, cooldownMinutes = 0) }
+        engine.endEmergencyModeManually()
+        val before = notifier.escalationShown
+        ringer.currentMode = RingerModeState.SILENT
+        engine.processNotification(missedCallSnapshot("g3"))
+        clock.advanceMinutes(2)
+        engine.processNotification(missedCallSnapshot("g4"))
+        assertEquals(before, notifier.escalationShown)
+    }
+
+    @Test
+    fun `42 setup cannot complete or enable while permission missing`() = runTest {
+        prefs.updateSettings { it.copy(setupCompleted = false) }
+        prefs.updateState { it.copy(monitoringEnabled = false, protectionState = ProtectionState.SetupRequired) }
+        permissions.notificationAccessGranted = false
+        engine.completeSetup(enableMonitoring = true)
+        assertEquals(false, prefs.getSettings().setupCompleted)
+        assertEquals(false, prefs.getState().monitoringEnabled)
+        engine.setMonitoringEnabled(true)
+        assertEquals(false, prefs.getState().monitoringEnabled)
+        assertEquals(ProtectionState.SetupRequired, prefs.getState().protectionState)
+    }
+
+    @Test
+    fun `43 health break notifies once per change only`() = runTest {
+        permissions.dndAccessGranted = false
+        engine.refreshPermissionAndDialerHealth()
+        engine.refreshPermissionAndDialerHealth()
+        assertEquals(1, notifier.healthShown)
+        permissions.dndAccessGranted = true
+        engine.refreshPermissionAndDialerHealth()
+        permissions.dndAccessGranted = false
+        engine.refreshPermissionAndDialerHealth()
+        assertEquals(2, notifier.healthShown)
+    }
+
+    @Test
+    fun `44 alert policy gating decisions`() {
+        val ready = com.example.model.PermissionHealth(
+            notificationAccessGranted = true, dndAccessGranted = true,
+            selectedDialerInstalled = true, selectedDialerPackage = trustedDialer
+        )
+        assertTrue(com.example.domain.AlertPolicy.setupEssentialsReady(ready))
+        assertEquals(null, com.example.domain.AlertPolicy.firstMissingSetupStep(ready))
+        val missing = ready.copy(notificationAccessGranted = false)
+        assertEquals(1, com.example.domain.AlertPolicy.firstMissingSetupStep(missing))
+        val issues = com.example.domain.AlertPolicy.healthIssues(
+            ready.copy(batteryOptimizationIgnored = false)
+        )
+        assertEquals(
+            listOf(com.example.domain.AlertPolicy.HealthIssue.BATTERY_RESTRICTED), issues
+        )
+    }
+
     private class FakeTimeProvider(private var current: Long) : TimeProvider {
         override fun nowMillis(): Long = current
         fun advanceMinutes(minutes: Int) {
@@ -922,10 +994,14 @@ class EscalationEngineUnitTest {
         }
 
         override fun schedulePeriodicHistoryCleanup() = Unit
+        override fun schedulePeriodicHealthCheck() = Unit
     }
 
     private class FakeNotifier : EmergencyNotifier {
         var emergencyShown = false
+        var escalationShown = 0
+        var escalationGentle: Boolean? = null
+        var healthShown = 0
         override fun ensureChannels() = Unit
         override fun showEmergencyActiveNotification(session: EmergencySession, missedCallCount: Int) {
             emergencyShown = true
@@ -937,5 +1013,11 @@ class EscalationEngineUnitTest {
 
         override fun showPermissionAttentionNotification() = Unit
         override fun dismissPermissionAttentionNotification() = Unit
+        override fun showEscalationAlert(missedCallCount: Int, gentle: Boolean) {
+            escalationShown++
+            escalationGentle = gentle
+        }
+        override fun dismissEscalationAlert() = Unit
+        override fun showHealthAttentionNotification() { healthShown++ }
     }
 }
