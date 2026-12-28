@@ -94,6 +94,19 @@ fun SetupScreen(
     var showRestrictedHelp by rememberSaveable { mutableStateOf(false) }
     var showChangeApps by rememberSaveable { mutableStateOf(false) }
     var autoTickedApps by rememberSaveable { mutableStateOf(false) }
+    var autoEnabled by rememberSaveable { mutableStateOf(false) }
+    // Reaching Ready with essentials granted turns protection ON automatically:
+    // abandoning the final screen must not leave a set-up app switched off.
+    LaunchedEffect(step, uiState.permissionHealth.notificationAccessGranted,
+        uiState.permissionHealth.dndAccessGranted, dialerSelected) {
+        if (step == 5 && !autoEnabled && !uiState.settings.setupCompleted &&
+            uiState.permissionHealth.notificationAccessGranted &&
+            uiState.permissionHealth.dndAccessGranted && dialerSelected
+        ) {
+            autoEnabled = true
+            onCompleteSetup(true)
+        }
+    }
 
     // Auto-advance when a permission is newly granted on return from Settings.
     var prevNotifGranted by remember { mutableStateOf(uiState.permissionHealth.notificationAccessGranted) }
@@ -246,9 +259,6 @@ fun SetupScreen(
                             isGranted = uiState.permissionHealth.notificationAccessGranted,
                             grantedNote = stringResource(R.string.setup_step1_granted_note),
                             onOpenSettings = {
-                                if (isAndroid13OrAbove) {
-                                    showRestrictedHelp = true
-                                }
                                 SystemSettingsNavigator.openNotificationListenerSettings(context)
                             },
                             extraContent = if (!uiState.permissionHealth.notificationAccessGranted && isAndroid13OrAbove) {
@@ -548,6 +558,10 @@ fun SetupScreen(
                     Button(
                         onClick = {
                             when {
+                                step == 1 && !uiState.permissionHealth.notificationAccessGranted ->
+                                    SystemSettingsNavigator.openNotificationListenerSettings(context)
+                                step == 2 && !uiState.permissionHealth.dndAccessGranted ->
+                                    SystemSettingsNavigator.openDndAccessSettings(context)
                                 step < 5 -> step += 1
                                 essentialsReady -> onCompleteSetup(true)
                                 else -> step = when {
@@ -567,6 +581,10 @@ fun SetupScreen(
                         Text(
                             stringResource(
                                 when {
+                                    step == 1 && !uiState.permissionHealth.notificationAccessGranted ->
+                                        R.string.setup_step1_button
+                                    step == 2 && !uiState.permissionHealth.dndAccessGranted ->
+                                        R.string.setup_step2_button
                                     step < 5 -> R.string.setup_next_button
                                     essentialsReady -> R.string.setup_step5_enable_button
                                     else -> R.string.setup_finish_missing_button

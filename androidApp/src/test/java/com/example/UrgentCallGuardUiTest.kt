@@ -76,7 +76,8 @@ class UrgentCallGuardUiTest {
         // Permissions granted + apps pre-ticked: setup auto-advances to the test.
         composeRule.onNodeWithTag("setup_run_test_button").performScrollTo().assertIsDisplayed()
         composeRule.onNodeWithTag("setup_continue_button").performScrollTo().performClick()
-        composeRule.onNodeWithTag("setup_enable_protection").performScrollTo().performClick()
+        // Ready auto-enables protection; no final Turn ON tap to abandon.
+        composeRule.waitForIdle()
         assertEquals(true, setupCompletedWithEnable)
     }
 
@@ -406,15 +407,11 @@ class UrgentCallGuardUiTest {
         composeRule.onNodeWithText("Switch greyed out or blocked? (Android 13+)").performScrollTo().performClick()
         composeRule.onNodeWithTag("setup_open_app_info").performScrollTo().assertIsDisplayed()
 
+        // Continue cannot skip an ungranted permission: it re-opens Settings
+        // and stays on step 1 (no skip-ahead dead end at the Ready screen).
         composeRule.onNodeWithTag("setup_continue_button").performScrollTo().performClick()
-        composeRule.onNodeWithTag("setup_continue_button").performScrollTo().performClick()
-        composeRule.onNodeWithTag("setup_quick_pick_dialer").performScrollTo().performClick()
-        assertEquals("com.google.android.dialer", selected?.packageName)
-
-        composeRule.onNodeWithTag("setup_continue_button").performScrollTo().performClick()
-        composeRule.onNodeWithTag("setup_continue_button").performScrollTo().performClick()
-        composeRule.onNodeWithText("Not ready yet").performScrollTo().assertIsDisplayed()
-        composeRule.onNodeWithTag("setup_enable_protection").performScrollTo().assertIsDisplayed()
+        composeRule.onNodeWithText("See missed calls").performScrollTo().assertIsDisplayed()
+        composeRule.onNodeWithTag("setup_enable_protection").assertDoesNotExist()
     }
 
     @Test
