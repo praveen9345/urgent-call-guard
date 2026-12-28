@@ -71,14 +71,9 @@ class UrgentCallGuardUiTest {
             }
         }
         composeRule.waitForIdle()
-        composeRule.onNodeWithText("Phone on silent? Urgent calls still ring.").performScrollTo().assertIsDisplayed()
+        composeRule.onNodeWithText("Urgent calls ring loud").performScrollTo().assertIsDisplayed()
         composeRule.onNodeWithTag("setup_welcome_button").performScrollTo().performClick()
-        composeRule.onNodeWithText("See missed calls").performScrollTo().assertIsDisplayed()
-        composeRule.onNodeWithTag("setup_continue_button").performScrollTo().performClick()
-        composeRule.onNodeWithText("Turn ringing back on").performScrollTo().assertIsDisplayed()
-        composeRule.onNodeWithTag("setup_continue_button").performScrollTo().performClick()
-        composeRule.onNodeWithText("Which apps count?").performScrollTo().assertIsDisplayed()
-        composeRule.onNodeWithTag("setup_continue_button").performScrollTo().performClick()
+        // Permissions granted + apps pre-ticked: setup auto-advances to the test.
         composeRule.onNodeWithTag("setup_run_test_button").performScrollTo().assertIsDisplayed()
         composeRule.onNodeWithTag("setup_continue_button").performScrollTo().performClick()
         composeRule.onNodeWithTag("setup_enable_protection").performScrollTo().performClick()
@@ -156,7 +151,7 @@ class UrgentCallGuardUiTest {
         }
         composeRule.waitForIdle()
         composeRule.onNodeWithText("Protected").assertIsDisplayed()
-        composeRule.onNodeWithText("2 missed calls within 15 minutes").assertIsDisplayed()
+        composeRule.onNodeWithText("Phone is Vibrate. 2 missed calls in 15 min → rings loud.").assertIsDisplayed()
         composeRule.onNodeWithTag("home_plain_answer").assertIsDisplayed()
         composeRule.onNodeWithText("ON").assertIsDisplayed()
     }
@@ -387,7 +382,7 @@ class UrgentCallGuardUiTest {
     }
 
     @Test
-    fun setupScreen_supportsStepChipsQuickDialerAndReadinessChecklist() {
+    fun setupScreen_supportsQuickDialerAndSimpleReadyScreen() {
         var selected: DialerCandidate? = null
         composeRule.setContent {
             UrgentCallGuardTheme {
@@ -411,16 +406,19 @@ class UrgentCallGuardUiTest {
         composeRule.onNodeWithText("Switch greyed out or blocked? (Android 13+)").performScrollTo().performClick()
         composeRule.onNodeWithTag("setup_open_app_info").performScrollTo().assertIsDisplayed()
 
-        composeRule.onNodeWithTag("setup_step_chip_3").performScrollTo().performClick()
+        composeRule.onNodeWithTag("setup_continue_button").performScrollTo().performClick()
+        composeRule.onNodeWithTag("setup_continue_button").performScrollTo().performClick()
         composeRule.onNodeWithTag("setup_quick_pick_dialer").performScrollTo().performClick()
         assertEquals("com.google.android.dialer", selected?.packageName)
 
-        composeRule.onNodeWithTag("setup_step_chip_5").performScrollTo().performClick()
-        composeRule.onNodeWithText("Checklist").performScrollTo().assertIsDisplayed()
+        composeRule.onNodeWithTag("setup_continue_button").performScrollTo().performClick()
+        composeRule.onNodeWithTag("setup_continue_button").performScrollTo().performClick()
+        composeRule.onNodeWithText("Not ready yet").performScrollTo().assertIsDisplayed()
+        composeRule.onNodeWithTag("setup_enable_protection").performScrollTo().assertIsDisplayed()
     }
 
     @Test
-    fun setupScreen_supportsAddingWhatsappAlongsidePhone() {
+    fun setupScreen_autoTicksWhatsappAndSkipsAppsStep() {
         val toggled = mutableListOf<String>()
         composeRule.setContent {
             UrgentCallGuardTheme {
@@ -431,6 +429,8 @@ class UrgentCallGuardUiTest {
                             selectedDialerLabel = "Phone"
                         ),
                         permissionHealth = PermissionHealth(
+                            notificationAccessGranted = true,
+                            dndAccessGranted = true,
                             selectedDialerInstalled = true,
                             selectedDialerPackage = "com.google.android.dialer"
                         ),
@@ -451,9 +451,8 @@ class UrgentCallGuardUiTest {
         }
         composeRule.waitForIdle()
         composeRule.onNodeWithTag("setup_welcome_button").performClick()
-        composeRule.onNodeWithTag("setup_step_chip_3").performScrollTo().performClick()
-        composeRule.onNodeWithTag("setup_change_apps").performScrollTo().performClick()
-        composeRule.onNodeWithTag("setup_quick_add_whatsapp").performScrollTo().performClick()
+        // WhatsApp auto-ticked; apps step skipped, test step shown.
+        composeRule.onNodeWithTag("setup_run_test_button").performScrollTo().assertIsDisplayed()
         assertTrue(toggled.contains("com.whatsapp"))
     }
 
@@ -480,7 +479,8 @@ class UrgentCallGuardUiTest {
             }
         }
         composeRule.waitForIdle()
-        composeRule.onNodeWithTag("setting_cooldown").performClick()
+        composeRule.onNodeWithTag("settings_more_toggle").performScrollTo().performClick()
+        composeRule.onNodeWithTag("setting_cooldown").performScrollTo().performClick()
         composeRule.onNodeWithTag("setting_option_Off (no quiet time)").performClick()
         assertEquals(0, updatedCooldown)
     }
@@ -555,6 +555,7 @@ class UrgentCallGuardUiTest {
             }
         }
         composeRule.waitForIdle()
+        composeRule.onNodeWithTag("settings_more_toggle").performScrollTo().performClick()
         composeRule.onNodeWithTag("setting_language").performScrollTo().performClick()
         composeRule.onNodeWithTag("setting_option_Deutsch").performScrollTo().performClick()
         assertEquals("de", selectedLanguageTag)
@@ -584,6 +585,7 @@ class UrgentCallGuardUiTest {
             }
         }
         composeRule.waitForIdle()
+        composeRule.onNodeWithTag("settings_more_toggle").performScrollTo().performClick()
         composeRule.onNodeWithTag("setting_language").performScrollTo().performClick()
         composeRule.onNodeWithTag("setting_option_नेपाली").performScrollTo().performClick()
         assertEquals("ne", selectedLanguageTag)
@@ -621,15 +623,24 @@ class UrgentCallGuardUiTest {
     }
 
     @Test
-    fun setupScreen_autoJumpsToFirstIncompleteStepAndShowsBatteryTipWhenOptimized() {
+    fun setupScreen_showsBatteryTipOnReadyScreenWhenOptimized() {
         composeRule.setContent {
             UrgentCallGuardTheme {
                 SetupScreen(
                     uiState = MainUiState(
+                        settings = AppSettings(
+                            selectedDialerPackage = "com.google.android.dialer",
+                            selectedDialerLabel = "Phone"
+                        ),
                         permissionHealth = PermissionHealth(
                             notificationAccessGranted = true,
-                            dndAccessGranted = false,
+                            dndAccessGranted = true,
+                            selectedDialerInstalled = true,
+                            selectedDialerPackage = "com.google.android.dialer",
                             batteryOptimizationIgnored = false
+                        ),
+                        candidateDialers = listOf(
+                            DialerCandidate("com.google.android.dialer", "Phone", isSuggestedDefault = true)
                         )
                     ),
                     loadDialerIcon = { null },
@@ -643,10 +654,8 @@ class UrgentCallGuardUiTest {
         }
         composeRule.waitForIdle()
         composeRule.onNodeWithTag("setup_welcome_button").performClick()
-        composeRule.onNodeWithTag("setup_continue_button").performClick()
-        composeRule.onNodeWithText("Turn ringing back on").assertIsDisplayed()
-
-        composeRule.onNodeWithTag("setup_step_chip_5").performScrollTo().performClick()
+        composeRule.onNodeWithTag("setup_run_test_button").performScrollTo().assertIsDisplayed()
+        composeRule.onNodeWithTag("setup_continue_button").performScrollTo().performClick()
         composeRule.onNodeWithTag("setup_open_battery_settings").performScrollTo().assertIsDisplayed()
     }
 
@@ -674,6 +683,7 @@ class UrgentCallGuardUiTest {
             }
         }
         composeRule.waitForIdle()
+        composeRule.onNodeWithTag("settings_more_toggle").performScrollTo().performClick()
         composeRule.onNodeWithTag("setting_battery_optimization").performScrollTo().assertIsDisplayed()
         composeRule.onNodeWithText("Battery may stop it — tap to allow")
             .performScrollTo()

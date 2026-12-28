@@ -1,6 +1,11 @@
 package com.example.ui
 
+import android.Manifest
 import android.app.Activity
+import android.content.Intent
+import android.os.Build
+import androidx.activity.compose.rememberLauncherForActivityResult
+import androidx.activity.result.contract.ActivityResultContracts
 import android.graphics.drawable.Drawable
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
@@ -20,8 +25,11 @@ import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material.icons.automirrored.filled.KeyboardArrowRight
+import androidx.compose.material.icons.filled.ExpandLess
+import androidx.compose.material.icons.filled.ExpandMore
 import androidx.compose.material.icons.filled.Lock
 import androidx.compose.material3.AlertDialog
+import androidx.compose.material3.Button
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.ExperimentalMaterial3Api
@@ -89,6 +97,10 @@ fun SettingsScreen(
 ) {
     val context = LocalContext.current
     var activeDialog by remember { mutableStateOf<ActiveSettingsDialog?>(null) }
+    var showMore by remember { mutableStateOf(false) }
+    val postNotificationsLauncher = rememberLauncherForActivityResult(
+        contract = ActivityResultContracts.RequestPermission()
+    ) { }
 
     Scaffold(
         contentWindowInsets = WindowInsets.safeDrawing,
@@ -148,54 +160,6 @@ fun SettingsScreen(
                             onClick = { activeDialog = ActiveSettingsDialog.WINDOW },
                             modifier = Modifier.testTag("setting_detection_window")
                         )
-                        HorizontalDivider()
-                        SettingItemRow(
-                            title = stringResource(R.string.settings_duration_title),
-                            value = if (uiState.settings.isUntilManuallyEnded) {
-                                stringResource(R.string.settings_duration_manual)
-                            } else {
-                                stringResource(
-                                    R.string.settings_minutes_value,
-                                    uiState.settings.emergencyRingDurationMinutes
-                                )
-                            },
-                            onClick = { activeDialog = ActiveSettingsDialog.DURATION },
-                            modifier = Modifier.testTag("setting_emergency_duration")
-                        )
-                        HorizontalDivider()
-                        SettingItemRow(
-                            title = stringResource(R.string.settings_cooldown_title),
-                            value = cooldownLabel(uiState.settings.cooldownMinutes),
-                            onClick = { activeDialog = ActiveSettingsDialog.COOLDOWN },
-                            modifier = Modifier.testTag("setting_cooldown")
-                        )
-                        HorizontalDivider()
-                        Row(
-                            modifier = Modifier
-                                .fillMaxWidth()
-                                .padding(horizontal = 16.dp, vertical = 14.dp),
-                            verticalAlignment = Alignment.CenterVertically,
-                            horizontalArrangement = Arrangement.SpaceBetween
-                        ) {
-                            Column(modifier = Modifier.weight(1f).padding(end = 12.dp)) {
-                                Text(
-                                    text = stringResource(R.string.settings_restore_title),
-                                    style = MaterialTheme.typography.bodyLarge
-                                )
-                                Text(
-                                    text = stringResource(R.string.settings_restore_subtitle),
-                                    style = MaterialTheme.typography.bodySmall,
-                                    color = MaterialTheme.colorScheme.onSurfaceVariant
-                                )
-                            }
-                            Switch(
-                                checked = uiState.settings.restorePreviousMode,
-                                onCheckedChange = onUpdateRestorePreviousMode,
-                                modifier = Modifier
-                                    .minimumInteractiveComponentSize()
-                                    .testTag("setting_restore_switch")
-                            )
-                        }
                     }
                 }
 
@@ -228,135 +192,230 @@ fun SettingsScreen(
                             onCheckedChange = onUpdateHealthAlerts,
                             testTag = "setting_health_alerts"
                         )
-                    }
-                }
-
-                SectionHeader(stringResource(R.string.settings_section_source_and_test))
-                Card(
-                    shape = RoundedCornerShape(18.dp),
-                    colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceContainerLow)
-                ) {
-                    Column {
-                        SettingItemRow(
-                            title = stringResource(R.string.settings_call_source_title),
-                            value = uiState.settings.trustedSourceSummary
-                                ?: stringResource(R.string.settings_call_source_none),
-                            onClick = {
-                                onRefreshDialers()
-                                activeDialog = ActiveSettingsDialog.DIALER
-                            },
-                            modifier = Modifier.testTag("setting_call_source")
-                        )
-                        HorizontalDivider()
-                        SettingItemRow(
-                            title = stringResource(R.string.settings_test_protection_title),
-                            value = stringResource(R.string.settings_test_protection_subtitle),
-                            onClick = onOpenTestProtection,
-                            modifier = Modifier.testTag("setting_test_protection")
-                        )
-                        HorizontalDivider()
-                        SettingItemRow(
-                            title = stringResource(R.string.settings_battery_title),
-                            value = if (uiState.permissionHealth.batteryOptimizationIgnored) {
-                                stringResource(R.string.settings_battery_unrestricted)
-                            } else {
-                                stringResource(R.string.settings_battery_optimized)
-                            },
-                            onClick = {
-                                SystemSettingsNavigator.openBatteryOptimizationSettings(context)
-                            },
-                            modifier = Modifier.testTag("setting_battery_optimization")
-                        )
-                        HorizontalDivider()
-                        SettingItemRow(
-                            title = stringResource(R.string.settings_rerun_setup),
-                            value = "",
-                            onClick = onOpenSetup,
-                            modifier = Modifier.testTag("setting_rerun_setup")
-                        )
-                    }
-                }
-
-                SectionHeader(stringResource(R.string.settings_section_history))
-                Card(
-                    shape = RoundedCornerShape(18.dp),
-                    colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceContainerLow)
-                ) {
-                    SettingItemRow(
-                        title = stringResource(R.string.settings_retention_title),
-                        value = retentionLabel(uiState.settings.historyRetentionDays),
-                        onClick = { activeDialog = ActiveSettingsDialog.RETENTION },
-                        modifier = Modifier.testTag("setting_retention")
-                    )
-                }
-
-                SectionHeader(stringResource(R.string.settings_section_language))
-                Card(
-                    shape = RoundedCornerShape(18.dp),
-                    colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceContainerLow)
-                ) {
-                    SettingItemRow(
-                        title = stringResource(R.string.settings_language_title),
-                        value = LocaleHelper.nativeNameFor(uiState.settings.appLanguageTag)
-                            ?: stringResource(R.string.settings_language_system),
-                        onClick = { activeDialog = ActiveSettingsDialog.LANGUAGE },
-                        modifier = Modifier.testTag("setting_language")
-                    )
-                }
-
-                SectionHeader(stringResource(R.string.settings_section_privacy))
-                Card(
-                    shape = RoundedCornerShape(18.dp),
-                    colors = CardDefaults.cardColors(
-                        containerColor = MaterialTheme.colorScheme.primaryContainer.copy(alpha = 0.35f)
-                    )
-                ) {
-                    Column(
-                        modifier = Modifier
-                            .fillMaxWidth()
-                            .padding(16.dp),
-                        verticalArrangement = Arrangement.spacedBy(8.dp)
-                    ) {
-                        Row(
-                            verticalAlignment = Alignment.CenterVertically,
-                            horizontalArrangement = Arrangement.spacedBy(8.dp)
+                        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU &&
+                            !uiState.permissionHealth.postNotificationsGranted
                         ) {
-                            Icon(
-                                imageVector = Icons.Filled.Lock,
-                                contentDescription = null,
-                                tint = MaterialTheme.colorScheme.primary
-                            )
-                            Text(
-                                text = stringResource(R.string.settings_section_privacy),
-                                style = MaterialTheme.typography.titleSmall
+                            HorizontalDivider()
+                            SettingItemRow(
+                                title = stringResource(R.string.setup_step5_allow_notifications),
+                                value = "",
+                                onClick = {
+                                    postNotificationsLauncher.launch(
+                                        Manifest.permission.POST_NOTIFICATIONS
+                                    )
+                                },
+                                modifier = Modifier.testTag("setting_allow_alerts")
                             )
                         }
-                        Text(
-                            text = stringResource(R.string.privacy_statement),
-                            style = MaterialTheme.typography.bodyMedium
-                        )
-                        Text(
-                            text = stringResource(R.string.privacy_details),
-                            style = MaterialTheme.typography.bodySmall,
-                            color = MaterialTheme.colorScheme.onSurfaceVariant
-                        )
                     }
                 }
 
-                Text(
-                    text = stringResource(
-                        R.string.settings_version_format,
-                        BuildConfig.VERSION_NAME,
-                        BuildConfig.VERSION_CODE
-                    ),
-                    style = MaterialTheme.typography.labelMedium,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant,
-                    textAlign = TextAlign.Center,
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .padding(top = 4.dp, bottom = 12.dp)
-                        .testTag("settings_app_version")
-                )
+                SectionHeader(stringResource(R.string.nav_share_label))
+                Button(
+                    onClick = {
+                        val shareText = context.getString(
+                            R.string.share_family_text,
+                            uiState.settings.detectionWindowMinutes
+                        )
+                        val sendIntent = Intent(Intent.ACTION_SEND).apply {
+                            type = "text/plain"
+                            putExtra(Intent.EXTRA_TEXT, shareText)
+                        }
+                        context.startActivity(
+                            Intent.createChooser(
+                                sendIntent,
+                                context.getString(R.string.share_family_title)
+                            )
+                        )
+                    },
+                    modifier = Modifier.fillMaxWidth()
+                        .heightIn(min = 64.dp)
+                        .testTag("setting_share_family")
+                ) {
+                    Text(
+                        text = stringResource(R.string.setup_share_family_button),
+                        style = MaterialTheme.typography.titleMedium
+                    )
+                }
+
+                Row(
+                    modifier = Modifier.fillMaxWidth()
+                        .clickable { showMore = !showMore }
+                        .heightIn(min = 56.dp)
+                        .testTag("settings_more_toggle"),
+                    verticalAlignment = Alignment.CenterVertically,
+                    horizontalArrangement = Arrangement.SpaceBetween
+                ) {
+                    Text(
+                        text = stringResource(R.string.settings_more_title),
+                        style = MaterialTheme.typography.titleMedium,
+                        color = MaterialTheme.colorScheme.primary
+                    )
+                    Icon(
+                        imageVector = if (showMore) Icons.Filled.ExpandLess
+                        else Icons.Filled.ExpandMore,
+                        contentDescription = stringResource(R.string.cd_expand_details),
+                        tint = MaterialTheme.colorScheme.primary
+                    )
+                }
+
+                if (showMore) {
+                    Card(
+                        shape = RoundedCornerShape(18.dp),
+                        colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceContainerLow)
+                    ) {
+                        Column {
+                            SettingItemRow(
+                                title = stringResource(R.string.settings_duration_title),
+                                value = if (uiState.settings.isUntilManuallyEnded) {
+                                    stringResource(R.string.settings_duration_manual)
+                                } else {
+                                    stringResource(
+                                        R.string.settings_minutes_value,
+                                        uiState.settings.emergencyRingDurationMinutes
+                                    )
+                                },
+                                onClick = { activeDialog = ActiveSettingsDialog.DURATION },
+                                modifier = Modifier.testTag("setting_emergency_duration")
+                            )
+                            HorizontalDivider()
+                            SettingItemRow(
+                                title = stringResource(R.string.settings_cooldown_title),
+                                value = cooldownLabel(uiState.settings.cooldownMinutes),
+                                onClick = { activeDialog = ActiveSettingsDialog.COOLDOWN },
+                                modifier = Modifier.testTag("setting_cooldown")
+                            )
+                            HorizontalDivider()
+                            Row(
+                                modifier = Modifier.fillMaxWidth()
+                                    .padding(horizontal = 16.dp, vertical = 14.dp),
+                                verticalAlignment = Alignment.CenterVertically,
+                                horizontalArrangement = Arrangement.SpaceBetween
+                            ) {
+                                Column(modifier = Modifier.weight(1f).padding(end = 12.dp)) {
+                                    Text(
+                                        text = stringResource(R.string.settings_restore_title),
+                                        style = MaterialTheme.typography.bodyLarge
+                                    )
+                                    Text(
+                                        text = stringResource(R.string.settings_restore_subtitle),
+                                        style = MaterialTheme.typography.bodySmall,
+                                        color = MaterialTheme.colorScheme.onSurfaceVariant
+                                    )
+                                }
+                                Switch(
+                                    checked = uiState.settings.restorePreviousMode,
+                                    onCheckedChange = onUpdateRestorePreviousMode,
+                                    modifier = Modifier.minimumInteractiveComponentSize()
+                                        .testTag("setting_restore_switch")
+                                )
+                            }
+                            HorizontalDivider()
+                            SettingItemRow(
+                                title = stringResource(R.string.settings_call_source_title),
+                                value = uiState.settings.trustedSourceSummary
+                                    ?: stringResource(R.string.settings_call_source_none),
+                                onClick = {
+                                    onRefreshDialers()
+                                    activeDialog = ActiveSettingsDialog.DIALER
+                                },
+                                modifier = Modifier.testTag("setting_call_source")
+                            )
+                            HorizontalDivider()
+                            SettingItemRow(
+                                title = stringResource(R.string.settings_test_protection_title),
+                                value = stringResource(R.string.settings_test_protection_subtitle),
+                                onClick = onOpenTestProtection,
+                                modifier = Modifier.testTag("setting_test_protection")
+                            )
+                            HorizontalDivider()
+                            SettingItemRow(
+                                title = stringResource(R.string.settings_battery_title),
+                                value = if (uiState.permissionHealth.batteryOptimizationIgnored) {
+                                    stringResource(R.string.settings_battery_unrestricted)
+                                } else {
+                                    stringResource(R.string.settings_battery_optimized)
+                                },
+                                onClick = {
+                                    SystemSettingsNavigator.openBatteryOptimizationSettings(context)
+                                },
+                                modifier = Modifier.testTag("setting_battery_optimization")
+                            )
+                            HorizontalDivider()
+                            SettingItemRow(
+                                title = stringResource(R.string.settings_retention_title),
+                                value = retentionLabel(uiState.settings.historyRetentionDays),
+                                onClick = { activeDialog = ActiveSettingsDialog.RETENTION },
+                                modifier = Modifier.testTag("setting_retention")
+                            )
+                            HorizontalDivider()
+                            SettingItemRow(
+                                title = stringResource(R.string.settings_language_title),
+                                value = LocaleHelper.nativeNameFor(uiState.settings.appLanguageTag)
+                                    ?: stringResource(R.string.settings_language_system),
+                                onClick = { activeDialog = ActiveSettingsDialog.LANGUAGE },
+                                modifier = Modifier.testTag("setting_language")
+                            )
+                            HorizontalDivider()
+                            SettingItemRow(
+                                title = stringResource(R.string.settings_rerun_setup),
+                                value = "",
+                                onClick = onOpenSetup,
+                                modifier = Modifier.testTag("setting_rerun_setup")
+                            )
+                        }
+                    }
+
+                    Card(
+                        shape = RoundedCornerShape(18.dp),
+                        colors = CardDefaults.cardColors(
+                            containerColor = MaterialTheme.colorScheme.primaryContainer.copy(alpha = 0.35f)
+                        )
+                    ) {
+                        Column(
+                            modifier = Modifier.fillMaxWidth().padding(16.dp),
+                            verticalArrangement = Arrangement.spacedBy(8.dp)
+                        ) {
+                            Row(
+                                verticalAlignment = Alignment.CenterVertically,
+                                horizontalArrangement = Arrangement.spacedBy(8.dp)
+                            ) {
+                                Icon(
+                                    imageVector = Icons.Filled.Lock,
+                                    contentDescription = null,
+                                    tint = MaterialTheme.colorScheme.primary
+                                )
+                                Text(
+                                    text = stringResource(R.string.settings_section_privacy),
+                                    style = MaterialTheme.typography.titleSmall
+                                )
+                            }
+                            Text(
+                                text = stringResource(R.string.privacy_statement),
+                                style = MaterialTheme.typography.bodyMedium
+                            )
+                            Text(
+                                text = stringResource(R.string.privacy_details),
+                                style = MaterialTheme.typography.bodySmall,
+                                color = MaterialTheme.colorScheme.onSurfaceVariant
+                            )
+                        }
+                    }
+
+                    Text(
+                        text = stringResource(
+                            R.string.settings_version_format,
+                            BuildConfig.VERSION_NAME,
+                            BuildConfig.VERSION_CODE
+                        ),
+                        style = MaterialTheme.typography.labelMedium,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                        textAlign = TextAlign.Center,
+                        modifier = Modifier.fillMaxWidth()
+                            .padding(top = 4.dp, bottom = 12.dp)
+                            .testTag("settings_app_version")
+                    )
+                }
             }
         }
     }
@@ -541,12 +600,12 @@ private fun SettingItemRow(
         Column(modifier = Modifier.weight(1f).padding(end = 12.dp)) {
             Text(
                 text = title,
-                style = MaterialTheme.typography.bodyLarge
+                style = MaterialTheme.typography.titleMedium
             )
             if (value.isNotEmpty()) {
                 Text(
                     text = value,
-                    style = MaterialTheme.typography.bodySmall,
+                    style = MaterialTheme.typography.bodyMedium,
                     color = MaterialTheme.colorScheme.onSurfaceVariant
                 )
             }

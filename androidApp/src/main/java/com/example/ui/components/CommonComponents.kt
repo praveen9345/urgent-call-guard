@@ -32,14 +32,12 @@ import androidx.compose.material.icons.filled.NotificationsActive
 import androidx.compose.material.icons.filled.PauseCircle
 import androidx.compose.material.icons.filled.PhoneCallback
 import androidx.compose.material.icons.filled.PhoneInTalk
-import androidx.compose.material.icons.filled.RadioButtonUnchecked
 import androidx.compose.material.icons.filled.Refresh
 import androidx.compose.material.icons.filled.Security
 import androidx.compose.material.icons.filled.SettingsSuggest
 import androidx.compose.material.icons.filled.Warning
 import androidx.compose.material.icons.outlined.Phone
 import androidx.compose.material3.AlertDialog
-import androidx.compose.material3.AssistChip
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.Card
@@ -248,8 +246,8 @@ fun StatusHeroCard(
                                         settings.detectionWindowMinutes
                                     )
                                 },
-                                style = MaterialTheme.typography.bodyMedium,
-                                color = contentTint.copy(alpha = 0.9f),
+                                style = MaterialTheme.typography.bodyLarge,
+                                color = contentTint.copy(alpha = 0.95f),
                                 modifier = Modifier.testTag("home_plain_answer")
                             )
                         }
@@ -261,7 +259,7 @@ fun StatusHeroCard(
                                 if (monitoringEnabled) R.string.home_on_text
                                 else R.string.home_off_text
                             ),
-                            style = MaterialTheme.typography.labelLarge,
+                            style = MaterialTheme.typography.titleLarge,
                             color = contentTint
                         )
                         Switch(
@@ -285,41 +283,6 @@ fun StatusHeroCard(
                     }
                 }
 
-                Surface(
-                    shape = RoundedCornerShape(16.dp),
-                    color = MaterialTheme.colorScheme.surface.copy(alpha = 0.72f)
-                ) {
-                    Column(
-                        modifier = Modifier
-                            .fillMaxWidth()
-                            .padding(14.dp),
-                        verticalArrangement = Arrangement.spacedBy(4.dp)
-                    ) {
-                        Text(
-                            text = stringResource(R.string.configured_rule_label),
-                            style = MaterialTheme.typography.labelMedium,
-                            color = MaterialTheme.colorScheme.onSurfaceVariant
-                        )
-                        Text(
-                            text = stringResource(
-                                R.string.configured_rule_format,
-                                settings.missedCallsRequired,
-                                settings.detectionWindowMinutes
-                            ),
-                            style = MaterialTheme.typography.titleMedium,
-                            color = MaterialTheme.colorScheme.onSurface
-                        )
-                        Text(
-                            text = if (settings.isUntilManuallyEnded) {
-                                stringResource(R.string.resulting_action_until_manual)
-                            } else {
-                                stringResource(R.string.resulting_action_timed, settings.emergencyRingDurationMinutes)
-                            },
-                            style = MaterialTheme.typography.bodyMedium,
-                            color = MaterialTheme.colorScheme.onSurfaceVariant
-                        )
-                    }
-                }
             }
         }
     }
@@ -391,53 +354,7 @@ fun ProgressCard(
                     color = MaterialTheme.colorScheme.primary,
                     modifier = Modifier.testTag("progress_count_text")
                 )
-                val latest = activeEvents.maxByOrNull { it.timestampMillis }
-                val earliest = activeEvents.minByOrNull { it.timestampMillis }
-                if (latest != null) {
-                    Text(
-                        text = stringResource(
-                            R.string.progress_last_event_time,
-                            formatTimeShort(latest.timestampMillis)
-                        ),
-                        style = MaterialTheme.typography.bodyMedium,
-                        color = MaterialTheme.colorScheme.onSurfaceVariant
-                    )
-                }
-                if (earliest != null) {
-                    val expiresAt = earliest.timestampMillis + windowMinutes * 60_000L
-                    Text(
-                        text = stringResource(
-                            R.string.progress_expires_at,
-                            formatTimeShort(expiresAt)
-                        ),
-                        style = MaterialTheme.typography.bodyMedium,
-                        color = MaterialTheme.colorScheme.onSurfaceVariant
-                    )
-                }
             }
-
-            Spacer(modifier = Modifier.height(2.dp))
-            Text(
-                text = stringResource(R.string.progress_current_mode, ringerModeLabel(currentRingerMode)),
-                style = MaterialTheme.typography.bodyMedium,
-                color = MaterialTheme.colorScheme.onSurfaceVariant
-            )
-            if (currentRingerMode == RingerModeState.NORMAL && activeEvents.isEmpty()) {
-                Text(
-                    text = stringResource(R.string.progress_normal_mode_hint),
-                    style = MaterialTheme.typography.bodySmall,
-                    color = MaterialTheme.colorScheme.primary
-                )
-            }
-            Text(
-                text = stringResource(
-                    if (trustedSourceCount > 1) R.string.progress_trusted_sources else R.string.progress_trusted_source,
-                    selectedDialerLabel ?: stringResource(R.string.progress_no_source)
-                ),
-                style = MaterialTheme.typography.bodyMedium,
-                color = MaterialTheme.colorScheme.onSurfaceVariant
-            )
-
             if (activeEvents.isNotEmpty()) {
                 Row(
                     modifier = Modifier.fillMaxWidth(),
@@ -512,17 +429,6 @@ fun EmergencyModeCard(
                 )
             }
 
-            Text(
-                text = stringResource(R.string.emergency_previous_mode, ringerModeLabel(previousMode)),
-                style = MaterialTheme.typography.bodyMedium,
-                color = MaterialTheme.colorScheme.onErrorContainer
-            )
-            Text(
-                text = stringResource(R.string.emergency_current_mode, ringerModeLabel(currentMode)),
-                style = MaterialTheme.typography.bodyMedium,
-                color = MaterialTheme.colorScheme.onErrorContainer
-            )
-
             Button(
                 onClick = onEndEmergencyMode,
                 colors = ButtonDefaults.buttonColors(
@@ -588,23 +494,6 @@ fun CooldownCard(
                 )
             }
 
-            if (cooldownEndAtMillis != null && cooldownEndAtMillis > 0L) {
-                Text(
-                    text = stringResource(
-                        R.string.cooldown_resumes_at,
-                        formatTimeShort(cooldownEndAtMillis)
-                    ),
-                    style = MaterialTheme.typography.labelLarge,
-                    color = MaterialTheme.colorScheme.onSecondaryContainer
-                )
-            }
-
-            Text(
-                text = stringResource(R.string.cooldown_explanation),
-                style = MaterialTheme.typography.bodyMedium,
-                color = MaterialTheme.colorScheme.onSecondaryContainer
-            )
-
             OutlinedButton(
                 onClick = onEndCooldownEarly,
                 modifier = Modifier
@@ -627,134 +516,18 @@ fun QuickSetupSummaryCard(
     modifier: Modifier = Modifier,
     onOpenStep: ((Int) -> Unit)? = null
 ) {
-    val completedCount = listOf(
-        notificationAccessGranted,
-        dndAccessGranted,
-        dialerSelected
-    ).count { it }
-
-    Card(
+    Button(
+        onClick = onOpenSetup,
+        contentPadding = PaddingValues(vertical = 16.dp, horizontal = 20.dp),
         modifier = modifier
             .fillMaxWidth()
-            .testTag("quick_setup_card"),
-        shape = RoundedCornerShape(20.dp),
-        colors = CardDefaults.cardColors(
-            containerColor = MaterialTheme.colorScheme.primaryContainer.copy(alpha = 0.45f)
+            .minimumInteractiveComponentSize()
+            .testTag("quick_setup_card")
+    ) {
+        Text(
+            text = stringResource(R.string.finish_setup_button),
+            style = MaterialTheme.typography.titleMedium
         )
-    ) {
-        Column(
-            modifier = Modifier
-                .fillMaxWidth()
-                .padding(16.dp),
-            verticalArrangement = Arrangement.spacedBy(10.dp)
-        ) {
-            Row(
-                modifier = Modifier.fillMaxWidth(),
-                horizontalArrangement = Arrangement.SpaceBetween,
-                verticalAlignment = Alignment.CenterVertically
-            ) {
-                Text(
-                    text = stringResource(R.string.quick_setup_card_title),
-                    style = MaterialTheme.typography.titleMedium,
-                    color = MaterialTheme.colorScheme.onSurface
-                )
-                Text(
-                    text = stringResource(R.string.quick_setup_card_progress, completedCount),
-                    style = MaterialTheme.typography.labelMedium,
-                    color = MaterialTheme.colorScheme.primary
-                )
-            }
-
-            Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
-                QuickChecklistLine(
-                    label = stringResource(R.string.quick_setup_item_notifications),
-                    done = notificationAccessGranted,
-                    onClick = if (!notificationAccessGranted && onOpenStep != null) {
-                        { onOpenStep(1) }
-                    } else {
-                        null
-                    }
-                )
-                QuickChecklistLine(
-                    label = stringResource(R.string.quick_setup_item_dnd),
-                    done = dndAccessGranted,
-                    onClick = if (!dndAccessGranted && onOpenStep != null) {
-                        { onOpenStep(2) }
-                    } else {
-                        null
-                    }
-                )
-                QuickChecklistLine(
-                    label = stringResource(R.string.quick_setup_item_dialer),
-                    done = dialerSelected,
-                    onClick = if (!dialerSelected && onOpenStep != null) {
-                        { onOpenStep(3) }
-                    } else {
-                        null
-                    }
-                )
-            }
-
-            Button(
-                onClick = onOpenSetup,
-                contentPadding = PaddingValues(vertical = 12.dp, horizontal = 20.dp),
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .minimumInteractiveComponentSize()
-                    .testTag("complete_setup_button")
-            ) {
-                Text(stringResource(R.string.finish_setup_button))
-            }
-        }
-    }
-}
-
-@Composable
-private fun QuickChecklistLine(
-    label: String,
-    done: Boolean,
-    onClick: (() -> Unit)? = null
-) {
-    Row(
-        modifier = if (onClick != null) {
-            Modifier
-                .fillMaxWidth()
-                .clip(RoundedCornerShape(10.dp))
-                .clickable(onClick = onClick)
-                .minimumInteractiveComponentSize()
-                .padding(horizontal = 6.dp, vertical = 4.dp)
-        } else {
-            Modifier
-                .fillMaxWidth()
-                .padding(horizontal = 6.dp, vertical = 4.dp)
-        },
-        verticalAlignment = Alignment.CenterVertically,
-        horizontalArrangement = Arrangement.SpaceBetween
-    ) {
-        Row(
-            modifier = Modifier.weight(1f),
-            verticalAlignment = Alignment.CenterVertically,
-            horizontalArrangement = Arrangement.spacedBy(8.dp)
-        ) {
-            Icon(
-                imageVector = if (done) Icons.Filled.CheckCircle else Icons.Filled.RadioButtonUnchecked,
-                contentDescription = null,
-                tint = if (done) MaterialTheme.colorScheme.tertiary else MaterialTheme.colorScheme.onSurfaceVariant,
-                modifier = Modifier.size(18.dp)
-            )
-            Text(
-                text = label,
-                style = MaterialTheme.typography.bodyMedium,
-                color = if (done) MaterialTheme.colorScheme.onSurface else MaterialTheme.colorScheme.onSurfaceVariant
-            )
-        }
-        if (onClick != null) {
-            Text(
-                text = stringResource(R.string.setup_step5_tap_to_fix),
-                style = MaterialTheme.typography.labelMedium,
-                color = MaterialTheme.colorScheme.primary
-            )
-        }
     }
 }
 
@@ -1010,34 +783,6 @@ fun DialerRow(
                     style = MaterialTheme.typography.bodyLarge,
                     fontWeight = FontWeight.Medium
                 )
-                Text(
-                    text = candidate.packageName,
-                    style = MaterialTheme.typography.labelSmall,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant
-                )
-                if (candidate.isSuggestedDefault || candidate.isObservedCallSource || candidate.isVoipCallSource) {
-                    Spacer(modifier = Modifier.height(4.dp))
-                    Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
-                        if (candidate.isSuggestedDefault) {
-                            AssistChip(
-                                onClick = onClick,
-                                label = { Text(stringResource(R.string.setup_step3_suggested_badge)) }
-                            )
-                        }
-                        if (candidate.isVoipCallSource) {
-                            AssistChip(
-                                onClick = onClick,
-                                label = { Text(stringResource(R.string.setup_step3_voip_badge)) }
-                            )
-                        }
-                        if (candidate.isObservedCallSource) {
-                            AssistChip(
-                                onClick = onClick,
-                                label = { Text(stringResource(R.string.setup_step3_observed_badge)) }
-                            )
-                        }
-                    }
-                }
             }
 
             Checkbox(

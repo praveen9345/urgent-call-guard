@@ -31,7 +31,7 @@
     <string name="configured_rule_format">%1$d missed calls within %2$d minutes</string>
     <string name="resulting_action_until_manual">Phone rings loud until you stop it</string>
     <string name="resulting_action_timed">Phone rings loud for up to %1$d minutes</string>
-    <string name="finish_setup_button">Complete Setup</string>
+    <string name="finish_setup_button">Finish setup</string>
 
     <!-- Progress Card -->
     <string name="progress_card_title">Missed calls so far</string>
@@ -47,18 +47,18 @@
     <string name="reset_progress_button">Clear count</string>
 
     <!-- Emergency Card -->
-    <string name="emergency_card_title">Emergency ringing active</string>
+    <string name="emergency_card_title">Emergency ringing</string>
     <string name="emergency_countdown_format">Ends automatically in %1$s</string>
     <string name="emergency_until_manual_note">Stays active until ended manually</string>
     <string name="emergency_previous_mode">Previous mode: %1$s</string>
     <string name="emergency_current_mode">Current mode: %1$s</string>
-    <string name="end_emergency_button">End Emergency Mode</string>
+    <string name="end_emergency_button">Stop ringing</string>
 
     <!-- Cooldown Card -->
     <string name="cooldown_card_title">Cooldown active</string>
     <string name="cooldown_remaining_format">Remaining time: %1$s</string>
     <string name="cooldown_resumes_at">Resumes automatically at %1$s</string>
-    <string name="cooldown_explanation">Automatic ringing is temporarily paused after restoring quiet mode so repeat calls do not re-trigger right away.</string>
+    <string name="cooldown_explanation">Protection pauses a short time after ringing.</string>
     <string name="end_cooldown_early_button">End quiet time</string>
     <string name="end_cooldown_dialog_title">End quiet time early?</string>
     <string name="end_cooldown_dialog_body">Protection will watch for repeated missed calls again right away. Continue?</string>
@@ -67,15 +67,15 @@
 
     <!-- Warnings -->
     <string name="warning_notification_access_title">Allow seeing missed calls</string>
-    <string name="warning_notification_access_body">Urgent Call cannot see missed calls yet. Tap Fix and allow it.</string>
+    <string name="warning_notification_access_body">Tap Fix and allow it.</string>
     <string name="warning_restricted_toggle_prompt">Switch greyed out or blocked? (Android 13+)</string>
     <string name="warning_restricted_title">Unlock Restricted Setting (for downloaded APKs)</string>
     <string name="warning_restricted_steps">1. Tap Open App Info below.\n2. Tap the ⋮ menu (top-right) and choose Allow restricted settings.\n3. Return here and tap Fix to turn on Allow notification access.</string>
     <string name="open_app_info_button">Open App Info</string>
     <string name="warning_dnd_access_title">Allow ringing loud</string>
-    <string name="warning_dnd_access_body">Urgent Call cannot switch Silent to Loud yet. Tap Fix and allow it.</string>
+    <string name="warning_dnd_access_body">Tap Fix and allow it.</string>
     <string name="warning_call_source_missing_title">Choose your phone app</string>
-    <string name="warning_call_source_missing_body">Pick your Phone app and WhatsApp so only their missed calls count.</string>
+    <string name="warning_call_source_missing_body">Choose Phone and WhatsApp.</string>
     <string name="warning_call_source_unavailable_title">Phone app needs attention</string>
     <string name="warning_call_source_unavailable_body">The chosen phone app (%1$s) was removed or turned off. Choose a new one.</string>
     <string name="warning_test_failed_title">Test needs attention</string>
@@ -92,12 +92,12 @@
     <string name="ringer_mode_unknown">Unknown</string>
 
     <!-- Setup Flow -->
-    <string name="quick_setup_card_title">Finish setup</string>
+    <string name="quick_setup_card_title">Finish setup first</string>
     <string name="quick_setup_card_progress">%1$d of 3 essentials ready</string>
     <string name="quick_setup_item_notifications">See missed calls</string>
     <string name="quick_setup_item_dnd">Turn ringing back on</string>
     <string name="quick_setup_item_dialer">Phone &amp; WhatsApp</string>
-    <string name="setup_title">Set up Urgent Call</string>
+    <string name="setup_title">Set up UrgentCall</string>
     <string name="setup_step_indicator">Step %1$d of %2$d</string>
     <string name="setup_nav_step1">1. See calls</string>
     <string name="setup_nav_step2">2. Ring loud</string>
@@ -105,39 +105,39 @@
     <string name="setup_nav_step4">4. Try it</string>
     <string name="setup_nav_step5">5. Done</string>
     <string name="setup_step1_title">See missed calls</string>
-    <string name="setup_step1_body">Android asks once. We only look for missed-call alerts from your Phone app and WhatsApp. Works offline. No numbers stored. Nothing leaves this phone.</string>
+    <string name="setup_step1_body">We only see missed calls from Phone and WhatsApp. No numbers stored.</string>
     <string name="setup_step1_button">Allow</string>
-    <string name="setup_step1_granted_note">Done. Tap Continue.</string>
+    <string name="setup_step1_granted_note">✓ Done</string>
     <string name="setup_step2_title">Turn ringing back on</string>
-    <string name="setup_step2_body">Allow Urgent Call to switch Silent to Loud after repeated missed calls, then back to Silent. Android calls this “Do Not Disturb access”.</string>
+    <string name="setup_step2_body">After repeated missed calls, Silent becomes Loud. Then back to Silent.</string>
     <string name="setup_step2_button">Allow</string>
-    <string name="setup_step2_granted_note">Done. Urgent Call can turn ringing on when needed.</string>
+    <string name="setup_step2_granted_note">✓ Done</string>
     <string name="setup_step3_title">Which apps count?</string>
-    <string name="setup_step3_body">Phone and WhatsApp are pre-ticked. Only missed calls from these apps count.</string>
+    <string name="setup_step3_body">Phone and WhatsApp are ready. Tap Change only if needed.</string>
     <string name="setup_step3_suggested_badge">Suggested</string>
     <string name="setup_step3_observed_badge">Seen calling</string>
     <string name="setup_step3_voip_badge">Calls</string>
     <string name="setup_step3_quick_pick">Use %1$s</string>
     <string name="setup_step3_also_add_whatsapp">Add %1$s</string>
-    <string name="setup_step3_selected_banner">Counting: %1$s</string>
+    <string name="setup_step3_selected_banner">✓ %1$s</string>
     <string name="setup_step3_no_dialers">No phone app found yet. Install a Phone app or WhatsApp, then tap Refresh.</string>
     <string name="setup_step3_refresh">Refresh</string>
     <string name="setup_step4_title">Try it now</string>
-    <string name="setup_step4_body">Safe 10-second test: your phone rings loud, then goes back to Silent.</string>
+    <string name="setup_step4_body">Phone rings loud for 10 seconds. Then back to Silent.</string>
     <string name="setup_step4_dnd_required_note">Step 2 is still missing. Allow ringing first, then test.</string>
-    <string name="setup_step4_passed_note">✓ It works. Your phone rang and went back to Silent.</string>
-    <string name="setup_step4_skip">Skip for now</string>
-    <string name="setup_step5_title">You are protected</string>
-    <string name="setup_step5_summary_timed">%1$d missed calls within %2$d minutes → phone rings loud for up to %3$d minutes.</string>
-    <string name="setup_step5_summary_manual">%1$d missed calls within %2$d minutes → phone rings loud until you stop it.</string>
+    <string name="setup_step4_passed_note">✓ It works.</string>
+    <string name="setup_step4_skip">Skip</string>
+    <string name="setup_step5_title">✓ Ready</string>
+    <string name="setup_step5_summary_timed">%1$d missed calls in %2$d minutes → phone rings loud.</string>
+    <string name="setup_step5_summary_manual">%1$d missed calls in %2$d minutes → phone rings loud.</string>
     <string name="setup_step5_checklist_title">Checklist</string>
-    <string name="setup_step5_all_ready">All steps done.</string>
+    <string name="setup_step5_all_ready">All steps done ✓</string>
     <string name="setup_step5_tap_to_fix">Fix now</string>
     <string name="setup_step5_notification_note">Allow alerts so Urgent Call can warn you loudly and tell you if protection breaks.</string>
     <string name="setup_step5_allow_notifications">Allow alerts</string>
     <string name="setup_step5_notifications_granted">Alerts allowed</string>
     <string name="setup_step5_notifications_denied">Alerts off (call detection still works)</string>
-    <string name="setup_step5_enable_button">Turn protection ON</string>
+    <string name="setup_step5_enable_button">Turn ON</string>
     <string name="setup_granted_badge">Done</string>
     <string name="setup_missing_badge">Missing</string>
     <string name="setup_next_button">Continue</string>
@@ -146,16 +146,16 @@
     <!-- Settings Screen -->
     <string name="settings_title">Settings</string>
     <string name="settings_section_rule">Your rule</string>
-    <string name="settings_missed_calls_title">Missed calls required</string>
+    <string name="settings_missed_calls_title">Calls needed</string>
     <string name="settings_missed_calls_value">%1$d calls</string>
-    <string name="settings_window_title">Time limit</string>
+    <string name="settings_window_title">Within</string>
     <string name="settings_minutes_value">%1$d minutes</string>
     <string name="settings_duration_title">How long it stays loud</string>
     <string name="settings_duration_manual">Until I stop it</string>
     <string name="settings_cooldown_title">Quiet time after ringing</string>
     <string name="settings_cooldown_off">Off (no quiet time)</string>
     <string name="settings_restore_title">Go back to Silent after</string>
-    <string name="settings_restore_subtitle">After ringing, return to Silent or Vibrate — unless you changed it yourself</string>
+    <string name="settings_restore_subtitle">Return to Silent or Vibrate after ringing.</string>
     <string name="settings_section_source_and_test">Apps &amp; test</string>
     <string name="settings_call_source_title">Which apps count?</string>
     <string name="settings_call_source_none">Not chosen yet</string>
@@ -167,8 +167,8 @@
     <string name="settings_retention_year">1 year</string>
     <string name="settings_retention_forever">Forever</string>
     <string name="settings_section_privacy">Privacy</string>
-    <string name="privacy_statement">All call detection and activity history stay on this device. Urgent Call does not upload notification or call information.</string>
-    <string name="privacy_details">Urgent Call does not request internet access, contacts, call logs, phone state, or location. No phone numbers, caller names, or notification message text are ever stored.</string>
+    <string name="privacy_statement">Everything stays on this phone. Nothing is uploaded.</string>
+    <string name="privacy_details">No internet, contacts, call log or location. No numbers stored.</string>
     <string name="settings_rerun_setup">Set up again</string>
     <string name="settings_section_language">Language</string>
     <string name="settings_language_title">App language</string>
@@ -178,14 +178,14 @@
     <!-- Test Protection Screen -->
     <string name="test_title">Try it now</string>
     <string name="test_explanation_title">Safe 10-second test</string>
-    <string name="test_explanation_body">Your phone rings loud for 10 seconds, then goes back to Silent. Nothing else changes.</string>
+    <string name="test_explanation_body">Phone rings loud for 10 seconds. Then back to Silent.</string>
     <string name="test_start_button">Start test</string>
     <string name="test_cancel_button">Cancel</string>
     <string name="test_running_title">Test running</string>
     <string name="test_countdown_format">Back to Silent in %1$d seconds…</string>
     <string name="test_original_mode_format">Was: %1$s</string>
     <string name="test_passed_title">✓ It works</string>
-    <string name="test_passed_body">Your phone rang loud and went back to Silent safely.</string>
+    <string name="test_passed_body">✓ It works.</string>
     <string name="test_failed_title">Test did not pass</string>
     <string name="test_confirm_title">Run the 10-second test?</string>
     <string name="test_confirm_body">Your phone will ring loud for 10 seconds, then go back to Silent.</string>
@@ -277,25 +277,25 @@
     <string name="settings_battery_title">Keep working in background</string>
     <string name="settings_battery_unrestricted">Allowed ✓</string>
     <string name="settings_battery_optimized">Battery may stop it — tap to allow</string>
-    <string name="setup_step5_battery_tip">Your phone may pause this app to save battery. Allow it to keep working in background.</string>
+    <string name="setup_step5_battery_tip">Allow background work, so battery does not stop protection.</string>
     <string name="setup_step5_battery_button">Allow in background</string>
 
-    <string name="setup_welcome_title">Phone on silent? Urgent calls still ring.</string>
-    <string name="setup_welcome_body">%1$d missed calls in %2$d minutes → your phone rings loud. Works offline. No numbers stored.</string>
-    <string name="setup_welcome_button">Set up — 1 minute</string>
+    <string name="setup_welcome_title">Urgent calls ring loud</string>
+    <string name="setup_welcome_body">1. Phone on Silent\n2. %1$d missed calls in %2$d minutes\n3. Phone rings loud</string>
+    <string name="setup_welcome_button">Start — 1 minute</string>
     <string name="setup_privacy_line">Offline · No numbers stored · Only Phone &amp; WhatsApp missed calls</string>
     <string name="setup_finish_missing_button">Fix missing step</string>
-    <string name="setup_not_protected_yet">Not protected yet — one step is missing.</string>
+    <string name="setup_not_protected_yet">Not ready yet</string>
     <string name="setup_done_text">Done</string>
     <string name="setup_missing_text">Missing</string>
     <string name="setup_change_apps">Change</string>
     <string name="setup_share_family_button">Tell family: call twice</string>
-    <string name="share_family_text">Urgent? Call me twice within %1$d minutes — my phone will ring loud even on silent. I use Urgent Call: https://urgentcall.pages.dev/get</string>
+    <string name="share_family_text">Urgent? Call me twice within %1$d minutes — my phone will ring loud even on silent. I use UrgentCall: https://urgentcall.pages.dev/get</string>
     <string name="share_family_title">Tell family</string>
     <string name="home_answer_silent">Phone is %1$s. %2$d missed calls in %3$d min → rings loud.</string>
     <string name="home_answer_loud">Phone is already loud — protection not needed right now.</string>
-    <string name="home_answer_off">Protection is OFF. Repeated missed calls will not ring loud.</string>
-    <string name="home_answer_setup">Finish setup first — protection cannot work yet.</string>
+    <string name="home_answer_off">OFF. Repeated missed calls will not ring loud.</string>
+    <string name="home_answer_setup">Finish setup first.</string>
     <string name="home_on_text">ON</string>
     <string name="home_off_text">OFF</string>
     <string name="home_finish_setup_first">Finish setup first</string>
@@ -305,12 +305,12 @@
     <string name="history_details_button">Details</string>
     <string name="history_simple_rang">Phone rang loud ✓</string>
     <string name="settings_section_alerts">Alerts</string>
-    <string name="settings_escalation_title">Loud alert when it rings</string>
-    <string name="settings_escalation_subtitle">Alarm sound, vibration and flash so you notice, with Stop and Snooze</string>
+    <string name="settings_escalation_title">Loud alert</string>
+    <string name="settings_escalation_subtitle">Sound, vibration and flash.</string>
     <string name="settings_gentle_title">Gentle alert</string>
-    <string name="settings_gentle_subtitle">Soft sound and vibration only, no flash</string>
+    <string name="settings_gentle_subtitle">Soft sound only. No flash.</string>
     <string name="settings_health_title">Warn me if protection breaks</string>
-    <string name="settings_health_subtitle">Notification if a permission or battery setting stops protection</string>
+    <string name="settings_health_subtitle">Tell me if protection stops working.</string>
     <string name="settings_recommended">★ Recommended</string>
     <string name="settings_danger_manual">Phone stays loud until you stop it — easy to forget.</string>
     <string name="settings_danger_cooldown_off">It can ring loud again straight away.</string>
@@ -327,4 +327,7 @@
     <string name="notif_escalation_snooze">Snooze alert</string>
     <string name="notif_health_title">Protection needs fixing</string>
     <string name="notif_health_body">Urgent Call may not ring loud. Open the app and tap Fix.</string>
+    <string name="nav_share_label">Tell family</string>
+    <string name="settings_more_title">More settings</string>
+    <string name="setup_missing_line">One step is missing. Tap Fix.</string>
 </resources>

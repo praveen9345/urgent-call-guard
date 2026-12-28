@@ -9,18 +9,14 @@ import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.safeDrawing
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.History
-import androidx.compose.material.icons.filled.Settings
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Button
 import androidx.compose.material3.ExperimentalMaterial3Api
-import androidx.compose.material3.Icon
-import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
@@ -83,41 +79,10 @@ fun MainScreen(
         topBar = {
             TopAppBar(
                 title = {
-                    Column {
-                        Text(
-                            text = stringResource(R.string.app_name),
-                            style = MaterialTheme.typography.titleLarge
-                        )
-                        Text(
-                            text = stringResource(R.string.app_tagline),
-                            style = MaterialTheme.typography.bodySmall,
-                            color = MaterialTheme.colorScheme.onSurfaceVariant
-                        )
-                    }
-                },
-                actions = {
-                    IconButton(
-                        onClick = onOpenHistory,
-                        modifier = Modifier
-                            .minimumInteractiveComponentSize()
-                            .testTag("nav_history_button")
-                    ) {
-                        Icon(
-                            imageVector = Icons.Filled.History,
-                            contentDescription = stringResource(R.string.cd_history_action)
-                        )
-                    }
-                    IconButton(
-                        onClick = onOpenSettings,
-                        modifier = Modifier
-                            .minimumInteractiveComponentSize()
-                            .testTag("nav_settings_button")
-                    ) {
-                        Icon(
-                            imageVector = Icons.Filled.Settings,
-                            contentDescription = stringResource(R.string.cd_settings_action)
-                        )
-                    }
+                    Text(
+                        text = stringResource(R.string.app_name),
+                        style = MaterialTheme.typography.titleLarge
+                    )
                 },
                 colors = TopAppBarDefaults.topAppBarColors(
                     containerColor = MaterialTheme.colorScheme.surface
@@ -238,18 +203,40 @@ fun MainScreen(
                     )
                 }
 
+                Button(
+                    onClick = onOpenTestProtection,
+                    modifier = Modifier.fillMaxWidth()
+                        .heightIn(min = 64.dp)
+                        .testTag("home_test_button")
+                ) {
+                    Text(
+                        text = stringResource(R.string.settings_test_protection_title),
+                        style = MaterialTheme.typography.titleMedium
+                    )
+                }
                 Row(
                     modifier = Modifier.fillMaxWidth(),
                     horizontalArrangement = Arrangement.SpaceEvenly
                 ) {
-                    TextButton(onClick = onOpenHistory) {
-                        Text(stringResource(R.string.nav_history_label))
+                    TextButton(
+                        onClick = onOpenHistory,
+                        modifier = Modifier.heightIn(min = 56.dp)
+                            .testTag("nav_history_button")
+                    ) {
+                        Text(
+                            text = stringResource(R.string.nav_history_label),
+                            style = MaterialTheme.typography.titleMedium
+                        )
                     }
-                    TextButton(onClick = onOpenTestProtection) {
-                        Text(stringResource(R.string.nav_test_label))
-                    }
-                    TextButton(onClick = onOpenSettings) {
-                        Text(stringResource(R.string.nav_settings_label))
+                    TextButton(
+                        onClick = onOpenSettings,
+                        modifier = Modifier.heightIn(min = 56.dp)
+                            .testTag("nav_settings_button")
+                    ) {
+                        Text(
+                            text = stringResource(R.string.nav_settings_label),
+                            style = MaterialTheme.typography.titleMedium
+                        )
                     }
                 }
             }
