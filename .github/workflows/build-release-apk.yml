@@ -1,10 +1,10 @@
 name: Build Testing Release APK
 
+# Builds are MANUAL ONLY (user rule 2026-12-28): batch all fixes locally,
+# push once, then trigger this workflow once per finished batch.
+# Never a build per commit.
 on:
   workflow_dispatch:
-  push:
-    branches:
-      - 'kmp/**'
 
 jobs:
   build-release-apk:
