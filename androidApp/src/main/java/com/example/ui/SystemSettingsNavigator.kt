@@ -24,6 +24,25 @@ object SystemSettingsNavigator {
         tryStartActivity(context, Intent(Settings.ACTION_SETTINGS))
     }
 
+    /** App notification settings (permission permanently denied path). */
+    fun openAppNotificationSettings(context: Context) {
+        val intent = Intent(Settings.ACTION_APP_NOTIFICATION_SETTINGS).apply {
+            putExtra(Settings.EXTRA_APP_PACKAGE, context.packageName)
+        }
+        if (tryStartActivity(context, intent)) return
+        openAppInfoSettings(context)
+    }
+
+    /** One channel's settings, to switch a turned-off channel back on. */
+    fun openChannelSettings(context: Context, channelId: String) {
+        val intent = Intent(Settings.ACTION_CHANNEL_NOTIFICATION_SETTINGS).apply {
+            putExtra(Settings.EXTRA_APP_PACKAGE, context.packageName)
+            putExtra(Settings.EXTRA_CHANNEL_ID, channelId)
+        }
+        if (tryStartActivity(context, intent)) return
+        openAppNotificationSettings(context)
+    }
+
     fun openDndAccessSettings(context: Context) {
         if (tryStartActivity(context, Intent(Settings.ACTION_NOTIFICATION_POLICY_ACCESS_SETTINGS))) return
         tryStartActivity(context, Intent(Settings.ACTION_SETTINGS))

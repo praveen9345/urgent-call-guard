@@ -480,20 +480,29 @@ class EscalationEngine(
                     )
                     logger.log(
                         category = HistoryCategory.EMERGENCY_MODE,
-                        eventType = if (health.postNotificationsGranted) {
-                            "URGENT_ALERT_SHOWN"
-                        } else {
-                            "URGENT_ALERT_BLOCKED_NOTIFICATIONS_OFF"
+                        eventType = when (AlertPolicy.alertBlockReason(health)) {
+                            AlertPolicy.AlertBlockReason.NONE -> "URGENT_ALERT_SHOWN"
+                            AlertPolicy.AlertBlockReason.CHANNEL_OFF ->
+                                "URGENT_ALERT_BLOCKED_CHANNEL_OFF"
+                            else -> "URGENT_ALERT_BLOCKED_NOTIFICATIONS_OFF"
                         },
-                        message = if (health.postNotificationsGranted) {
-                            "Urgent alert shown, phone already ringing loud"
-                        } else {
-                            "Phone already ringing loud, but urgent alert " +
-                                "cannot show: notifications are off for UrgentCall"
+                        message = when (AlertPolicy.alertBlockReason(health)) {
+                            AlertPolicy.AlertBlockReason.NONE ->
+                                "Urgent alert shown, phone already ringing loud"
+                            AlertPolicy.AlertBlockReason.CHANNEL_OFF ->
+                                "Phone already ringing loud, but urgent alert " +
+                                    "cannot show: urgent alerts channel is off"
+                            else ->
+                                "Phone already ringing loud, but urgent alert " +
+                                    "cannot show: notifications are off for UrgentCall"
                         },
-                        result = if (health.postNotificationsGranted) "Shown" else "Blocked",
+                        result = if (AlertPolicy.alertBlockReason(health) ==
+                            AlertPolicy.AlertBlockReason.NONE
+                        ) "Shown" else "Blocked",
                         sourcePackage = snapshot.packageName,
-                        severity = if (health.postNotificationsGranted) {
+                        severity = if (AlertPolicy.alertBlockReason(health) ==
+                            AlertPolicy.AlertBlockReason.NONE
+                        ) {
                             HistorySeverity.INFO
                         } else {
                             HistorySeverity.WARNING
@@ -578,21 +587,30 @@ class EscalationEngine(
                         )
                         logger.log(
                             category = HistoryCategory.EMERGENCY_MODE,
-                            eventType = if (health.postNotificationsGranted) {
-                                "URGENT_ALERT_SHOWN"
-                            } else {
-                                "URGENT_ALERT_BLOCKED_NOTIFICATIONS_OFF"
+                            eventType = when (AlertPolicy.alertBlockReason(health)) {
+                                AlertPolicy.AlertBlockReason.NONE -> "URGENT_ALERT_SHOWN"
+                                AlertPolicy.AlertBlockReason.CHANNEL_OFF ->
+                                    "URGENT_ALERT_BLOCKED_CHANNEL_OFF"
+                                else -> "URGENT_ALERT_BLOCKED_NOTIFICATIONS_OFF"
                             },
-                            message = if (health.postNotificationsGranted) {
-                                "Urgent alert shown, phone ringing loud"
-                            } else {
-                                "Phone ringing loud, but urgent alert cannot " +
-                                    "show: notifications are off for UrgentCall"
+                            message = when (AlertPolicy.alertBlockReason(health)) {
+                                AlertPolicy.AlertBlockReason.NONE ->
+                                    "Urgent alert shown, phone ringing loud"
+                                AlertPolicy.AlertBlockReason.CHANNEL_OFF ->
+                                    "Phone ringing loud, but urgent alert cannot " +
+                                        "show: urgent alerts channel is off"
+                                else ->
+                                    "Phone ringing loud, but urgent alert cannot " +
+                                        "show: notifications are off for UrgentCall"
                             },
-                            result = if (health.postNotificationsGranted) "Shown" else "Blocked",
+                            result = if (AlertPolicy.alertBlockReason(health) ==
+                                AlertPolicy.AlertBlockReason.NONE
+                            ) "Shown" else "Blocked",
                             sourcePackage = snapshot.packageName,
                             emergencySessionId = sessionId,
-                            severity = if (health.postNotificationsGranted) {
+                            severity = if (AlertPolicy.alertBlockReason(health) ==
+                                AlertPolicy.AlertBlockReason.NONE
+                            ) {
                                 HistorySeverity.INFO
                             } else {
                                 HistorySeverity.WARNING
@@ -1416,6 +1434,8 @@ class EscalationEngine(
             } else if (!health.selectedDialerInstalled) {
                 add("DIALER_UNAVAILABLE:${settings.selectedDialerPackage}")
             }
+            if (!health.postNotificationsGranted) add("NOTIFICATIONS_OFF")
+            if (!health.urgentChannelEnabled) add("URGENT_CHANNEL_OFF")
             if (!health.batteryOptimizationIgnored) add("BATTERY_RESTRICTED")
         }
         // Watchdog: protection ON but listener unbound or battery revoked ->
@@ -1423,7 +1443,8 @@ class EscalationEngine(
         // warns the user if it stays broken.
         if (ProtectionServicePolicy.shouldRunForegroundService(
                 settings.setupCompleted, state.monitoringEnabled
-            ) && (!health.listenerConnected || !health.batteryOptimizationIgnored)
+            ) && (!health.listenerConnected || !health.batteryOptimizationIgnored ||
+                !health.postNotificationsGranted || !health.urgentChannelEnabled)
         ) {
             protectionService.requestListenerRebind()
             protectionService.start()
@@ -1444,6 +1465,25 @@ class EscalationEngine(
                         category = HistoryCategory.PERMISSION,
                         eventType = "NOTIFICATION_ACCESS_REVOKED",
                         message = "Notification access is missing or revoked",
+                        result = "Missing",
+                        severity = HistorySeverity.WARNING
+                    )
+                }
+                if (!health.postNotificationsGranted || !health.urgentChannelEnabled) {
+                    logger.log(
+                        category = HistoryCategory.PERMISSION,
+                        eventType = if (!health.postNotificationsGranted) {
+                            "NOTIFICATIONS_OFF"
+                        } else {
+                            "URGENT_CHANNEL_OFF"
+                        },
+                        message = if (!health.postNotificationsGranted) {
+                            "Notifications are off for UrgentCall: urgent " +
+                                "popup and Protection note cannot show"
+                        } else {
+                            "Urgent alerts channel is off: urgent popup " +
+                                "cannot show"
+                        },
                         result = "Missing",
                         severity = HistorySeverity.WARNING
                     )

@@ -631,6 +631,21 @@ fun WarningBannerCard(
             body = stringResource(R.string.warning_dnd_access_body)
             actionLabel = stringResource(R.string.fix_button)
         }
+        WarningType.NOTIFICATIONS_OFF -> {
+            title = stringResource(R.string.warning_notifications_off_title)
+            body = stringResource(R.string.warning_notifications_off_body)
+            actionLabel = stringResource(R.string.setup_notifications_button)
+        }
+        WarningType.URGENT_CHANNEL_OFF -> {
+            title = stringResource(R.string.warning_urgent_channel_off_title)
+            body = stringResource(R.string.warning_urgent_channel_off_body)
+            actionLabel = stringResource(R.string.fix_button)
+        }
+        WarningType.STATUS_CHANNEL_OFF -> {
+            title = stringResource(R.string.warning_status_channel_off_title)
+            body = stringResource(R.string.warning_status_channel_off_body)
+            actionLabel = stringResource(R.string.fix_button)
+        }
         WarningType.CALL_SOURCE_MISSING -> {
             title = stringResource(R.string.warning_call_source_missing_title)
             body = stringResource(R.string.warning_call_source_missing_body)

@@ -463,6 +463,15 @@ class MainViewModel(
         if (!health.dndAccessGranted) {
             add(WarningBanner(WarningType.DND_ACCESS_MISSING))
         }
+        // Notifications off cannot warn by notification: in-app banner.
+        if (!health.postNotificationsGranted) {
+            add(WarningBanner(WarningType.NOTIFICATIONS_OFF))
+        } else if (!health.urgentChannelEnabled) {
+            add(WarningBanner(WarningType.URGENT_CHANNEL_OFF))
+        }
+        if (health.postNotificationsGranted && !health.statusChannelEnabled) {
+            add(WarningBanner(WarningType.STATUS_CHANNEL_OFF))
+        }
         if (settings.trustedPackages.isEmpty()) {
             add(WarningBanner(WarningType.CALL_SOURCE_MISSING))
         } else if (!health.selectedDialerInstalled) {

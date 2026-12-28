@@ -211,17 +211,22 @@ fun SettingsScreen(
                             onCheckedChange = onUpdateHealthAlerts,
                             testTag = "setting_health_alerts"
                         )
-                        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU &&
-                            !uiState.permissionHealth.postNotificationsGranted
-                        ) {
+                        if (!uiState.permissionHealth.postNotificationsGranted) {
                             HorizontalDivider()
                             SettingItemRow(
                                 title = stringResource(R.string.setup_step5_allow_notifications),
                                 value = "",
                                 onClick = {
-                                    postNotificationsLauncher.launch(
-                                        Manifest.permission.POST_NOTIFICATIONS
-                                    )
+                                    if (Build.VERSION.SDK_INT >=
+                                        Build.VERSION_CODES.TIRAMISU
+                                    ) {
+                                        postNotificationsLauncher.launch(
+                                            Manifest.permission.POST_NOTIFICATIONS
+                                        )
+                                    } else {
+                                        SystemSettingsNavigator
+                                            .openAppNotificationSettings(context)
+                                    }
                                 },
                                 modifier = Modifier.testTag("setting_allow_alerts")
                             )

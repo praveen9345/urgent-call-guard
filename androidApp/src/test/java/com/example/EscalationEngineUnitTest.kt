@@ -1156,9 +1156,22 @@ class EscalationEngineUnitTest {
             )
         )
         assertEquals(
-            5,
+            6,
             com.example.domain.AlertPolicy.firstMissingSetupStep(
                 ready.copy(batteryOptimizationIgnored = false)
+            )
+        )
+        // Strict notifications gate: off = step 3, setup not ready.
+        assertEquals(
+            false,
+            com.example.domain.AlertPolicy.setupEssentialsReady(
+                ready.copy(postNotificationsGranted = false)
+            )
+        )
+        assertEquals(
+            3,
+            com.example.domain.AlertPolicy.firstMissingSetupStep(
+                ready.copy(postNotificationsGranted = false)
             )
         )
     }
@@ -1175,6 +1188,25 @@ class EscalationEngineUnitTest {
         engine.completeSetup(enableMonitoring = true)
         assertEquals(true, prefs.getSettings().setupCompleted)
         assertEquals(true, prefs.getState().monitoringEnabled)
+    }
+
+    @Test
+    fun `45b setup and turn on blocked while notifications off`() = runTest {
+        prefs.updateSettings { it.copy(setupCompleted = false) }
+        prefs.updateState { it.copy(monitoringEnabled = false) }
+        permissions.postNotificationsGranted = false
+        engine.completeSetup(enableMonitoring = true)
+        assertEquals(false, prefs.getSettings().setupCompleted)
+        assertEquals(false, prefs.getState().monitoringEnabled)
+        permissions.postNotificationsGranted = true
+        engine.completeSetup(enableMonitoring = true)
+        assertEquals(true, prefs.getSettings().setupCompleted)
+        assertEquals(true, prefs.getState().monitoringEnabled)
+        // Revoked later: turning ON again is blocked until fixed.
+        engine.setMonitoringEnabled(false)
+        permissions.postNotificationsGranted = false
+        engine.setMonitoringEnabled(true)
+        assertEquals(false, prefs.getState().monitoringEnabled)
     }
 
     @Test

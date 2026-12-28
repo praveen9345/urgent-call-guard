@@ -3,6 +3,7 @@ package com.example
 import com.example.domain.AlertPolicy
 import com.example.domain.AppSelectionPolicy
 import com.example.domain.InitOnceGate
+import com.example.domain.NotificationIds
 import com.example.domain.PerfPolicy
 import com.example.domain.ProtectionServicePolicy
 import com.example.model.DialerCandidate
@@ -126,14 +127,71 @@ class HardRequirementSuretyTest {
         val cases = listOf(
             readyHealth().copy(notificationAccessGranted = false) to 1,
             readyHealth().copy(dndAccessGranted = false) to 2,
-            readyHealth().copy(selectedDialerPackage = null) to 3,
-            readyHealth().copy(selectedDialerInstalled = false) to 3,
-            readyHealth().copy(batteryOptimizationIgnored = false) to 5
+            readyHealth().copy(postNotificationsGranted = false) to 3,
+            readyHealth().copy(urgentChannelEnabled = false) to 3,
+            readyHealth().copy(selectedDialerPackage = null) to 4,
+            readyHealth().copy(selectedDialerInstalled = false) to 4,
+            readyHealth().copy(batteryOptimizationIgnored = false) to 6
         )
         for ((health, step) in cases) {
             assertFalse("step $step must block", AlertPolicy.setupEssentialsReady(health))
             assertEquals(step, AlertPolicy.firstMissingSetupStep(health))
         }
+    }
+
+    @Test
+    fun `notifications off blocks setup and alert reason is plain`() {
+        val off = readyHealth().copy(postNotificationsGranted = false)
+        assertFalse(AlertPolicy.setupEssentialsReady(off))
+        assertFalse(off.isFullyConfigured)
+        assertEquals(
+            AlertPolicy.AlertBlockReason.PERMISSION_OFF,
+            AlertPolicy.alertBlockReason(off)
+        )
+        assertEquals(
+            listOf(AlertPolicy.HealthIssue.NOTIFICATIONS_OFF),
+            AlertPolicy.healthIssues(off)
+        )
+        // Health notification cannot warn about itself when off.
+        assertFalse(
+            AlertPolicy.shouldNotifyHealth(
+                com.example.model.AppSettings(
+                    setupCompleted = true, healthAlertsEnabled = true
+                ),
+                AlertPolicy.healthIssues(off), null
+            )
+        )
+    }
+
+    @Test
+    fun `urgent channel off blocks setup status channel only warns`() {
+        val channelOff = readyHealth().copy(urgentChannelEnabled = false)
+        assertFalse(AlertPolicy.setupEssentialsReady(channelOff))
+        assertEquals(
+            AlertPolicy.AlertBlockReason.CHANNEL_OFF,
+            AlertPolicy.alertBlockReason(channelOff)
+        )
+        val statusOff = readyHealth().copy(statusChannelEnabled = false)
+        assertTrue(AlertPolicy.setupEssentialsReady(statusOff))
+        assertEquals(
+            listOf(AlertPolicy.HealthIssue.STATUS_CHANNEL_OFF),
+            AlertPolicy.healthIssues(statusOff)
+        )
+        assertEquals(
+            AlertPolicy.AlertBlockReason.NONE,
+            AlertPolicy.alertBlockReason(readyHealth())
+        )
+        assertEquals(
+            AlertPolicy.AlertBlockReason.DISMISSED,
+            AlertPolicy.alertBlockReason(readyHealth(), alertDismissed = true)
+        )
+    }
+
+    @Test
+    fun `notification ids status never cancels urgent`() {
+        assertTrue(NotificationIds.STATUS != NotificationIds.URGENT)
+        assertTrue(NotificationIds.WARNING != NotificationIds.URGENT)
+        assertTrue(NotificationIds.WARNING != NotificationIds.STATUS)
     }
 
     // ---- App selection ----

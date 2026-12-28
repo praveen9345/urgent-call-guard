@@ -72,6 +72,12 @@
     <string name="warning_restricted_title">Unlock Restricted Setting (for downloaded APKs)</string>
     <string name="warning_restricted_steps">1. Tap Open App Info below.\n2. Tap the ⋮ menu (top-right) and choose Allow restricted settings.\n3. Return here and tap Fix to turn on Allow notification access.</string>
     <string name="open_app_info_button">Open App Info</string>
+    <string name="warning_notifications_off_title">Notifications are off</string>
+    <string name="warning_notifications_off_body">Urgent popup and Protection note cannot show. Tap Allow notifications.</string>
+    <string name="warning_urgent_channel_off_title">Urgent alerts are off</string>
+    <string name="warning_urgent_channel_off_body">Tap Fix and turn Urgent alerts on.</string>
+    <string name="warning_status_channel_off_title">Protection note is off</string>
+    <string name="warning_status_channel_off_body">Tap Fix and turn Protection status on.</string>
     <string name="warning_dnd_access_title">Allow ringing loud</string>
     <string name="warning_dnd_access_body">Tap Fix and allow it.</string>
     <string name="warning_call_source_missing_title">Choose your phone app</string>
@@ -112,6 +118,10 @@
     <string name="setup_step2_body">After repeated missed calls, Silent becomes Loud. Then back to Silent.</string>
     <string name="setup_step2_button">Allow</string>
     <string name="setup_step2_granted_note">✓ Done</string>
+    <string name="setup_notifications_title">Allow notifications</string>
+    <string name="setup_notifications_body">So urgent popup and Protection note can show. Without this, you see nothing.</string>
+    <string name="setup_notifications_button">Allow notifications</string>
+    <string name="setup_notifications_granted">✓ Done</string>
     <string name="setup_step3_title">Which apps count?</string>
     <string name="setup_step3_body">Tick the apps whose missed calls should ring loud. Phone and WhatsApp are already ticked.</string>
     <string name="setup_step3_pick_one">Tick at least one app to continue.</string>

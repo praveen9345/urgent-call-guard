@@ -1,9 +1,12 @@
 package com.example.ui
 
+import android.Manifest
 import android.app.Activity
 import android.graphics.drawable.Drawable
 import android.os.Build
 import androidx.activity.compose.BackHandler
+import androidx.activity.compose.rememberLauncherForActivityResult
+import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -86,27 +89,35 @@ fun SetupScreen(
     val dialerSelected = uiState.settings.trustedPackages.isNotEmpty() &&
         uiState.permissionHealth.selectedDialerInstalled
     val testPassed = uiState.testState is TestProtectionUiState.Passed
-    val computedInitialStep = initialStep?.coerceIn(0, 5) ?: when {
+    val computedInitialStep = initialStep?.coerceIn(0, 6) ?: when {
         !uiState.settings.setupCompleted -> 0
-        uiState.settings.setupCompleted -> 1
-        !uiState.permissionHealth.notificationAccessGranted -> 1
-        !uiState.permissionHealth.dndAccessGranted -> 2
-        !dialerSelected -> 3
-        else -> 5
+        else -> 1
     }
     var step by rememberSaveable { mutableIntStateOf(computedInitialStep) }
     var showRestrictedHelp by rememberSaveable { mutableStateOf(false) }
     var autoTickedApps by rememberSaveable { mutableStateOf(false) }
     var autoEnabled by rememberSaveable { mutableStateOf(false) }
     var showLanguagePicker by rememberSaveable { mutableStateOf(false) }
+    var notificationsDenied by rememberSaveable { mutableStateOf(false) }
+    // Direct system dialog for POST_NOTIFICATIONS (strict gate step 3).
+    val postNotificationsLauncher = rememberLauncherForActivityResult(
+        contract = ActivityResultContracts.RequestPermission()
+    ) { granted ->
+        if (!granted) notificationsDenied = true
+        onRefreshEnvironment()
+    }
     // Reaching Ready with essentials granted turns protection ON automatically:
     // abandoning the final screen must not leave a set-up app switched off.
     LaunchedEffect(step, uiState.permissionHealth.notificationAccessGranted,
         uiState.permissionHealth.dndAccessGranted, dialerSelected,
+        uiState.permissionHealth.postNotificationsGranted,
+        uiState.permissionHealth.urgentChannelEnabled,
         uiState.permissionHealth.batteryOptimizationIgnored) {
-        if (step == 5 && !autoEnabled && !uiState.settings.setupCompleted &&
+        if (step == 6 && !autoEnabled && !uiState.settings.setupCompleted &&
             uiState.permissionHealth.notificationAccessGranted &&
             uiState.permissionHealth.dndAccessGranted && dialerSelected &&
+            uiState.permissionHealth.postNotificationsGranted &&
+            uiState.permissionHealth.urgentChannelEnabled &&
             uiState.permissionHealth.batteryOptimizationIgnored
         ) {
             autoEnabled = true
@@ -126,6 +137,14 @@ fun SetupScreen(
         val granted = uiState.permissionHealth.dndAccessGranted
         if (granted && !prevDndGranted && step == 2) step = 3
         prevDndGranted = granted
+    }
+    var prevPostGranted by remember {
+        mutableStateOf(uiState.permissionHealth.postNotificationsGranted)
+    }
+    LaunchedEffect(uiState.permissionHealth.postNotificationsGranted) {
+        val granted = uiState.permissionHealth.postNotificationsGranted
+        if (granted && !prevPostGranted && step == 3) step = 4
+        prevPostGranted = granted
     }
     // Pre-tick Phone + WhatsApp (if installed) once during setup.
     LaunchedEffect(uiState.candidateDialers) {
@@ -157,13 +176,17 @@ fun SetupScreen(
     // Only auto-skip moving forward, so Back never bounces the user ahead.
     var prevStep by remember { mutableIntStateOf(step) }
     LaunchedEffect(step, uiState.permissionHealth.notificationAccessGranted,
-        uiState.permissionHealth.dndAccessGranted, dialerSelected) {
+        uiState.permissionHealth.dndAccessGranted,
+        uiState.permissionHealth.postNotificationsGranted,
+        uiState.permissionHealth.urgentChannelEnabled, dialerSelected) {
         val movingForward = step >= prevStep
         prevStep = step
         if (movingForward) {
             when {
                 step == 1 && uiState.permissionHealth.notificationAccessGranted -> step = 2
                 step == 2 && uiState.permissionHealth.dndAccessGranted -> step = 3
+                step == 3 && uiState.permissionHealth.postNotificationsGranted &&
+                    uiState.permissionHealth.urgentChannelEnabled -> step = 4
             }
         }
     }
@@ -215,14 +238,14 @@ fun SetupScreen(
                     verticalAlignment = Alignment.CenterVertically
                 ) {
                     Text(
-                        text = stringResource(R.string.setup_step_indicator, step, 5),
+                        text = stringResource(R.string.setup_step_indicator, step, 6),
                         style = MaterialTheme.typography.titleMedium,
                         color = MaterialTheme.colorScheme.primary
                     )
                 }
 
                 LinearProgressIndicator(
-                    progress = { step / 5f },
+                    progress = { step / 6f },
                     modifier = Modifier.fillMaxWidth()
                 )
                 }
@@ -308,7 +331,16 @@ fun SetupScreen(
                         grantedNote = stringResource(R.string.setup_step2_granted_note)
                     )
 
-                    3 -> {
+                    3 -> SetupPermissionStep(
+                        icon = Icons.Filled.Notifications,
+                        title = stringResource(R.string.setup_notifications_title),
+                        explanation = stringResource(R.string.setup_notifications_body),
+                        isGranted = uiState.permissionHealth.postNotificationsGranted &&
+                            uiState.permissionHealth.urgentChannelEnabled,
+                        grantedNote = stringResource(R.string.setup_notifications_granted)
+                    )
+
+                    4 -> {
                         Card(
                             shape = RoundedCornerShape(20.dp),
                             colors = CardDefaults.cardColors(
@@ -373,7 +405,7 @@ fun SetupScreen(
                         }
                     }
 
-                    4 -> {
+                    5 -> {
                         Column(verticalArrangement = Arrangement.spacedBy(16.dp)) {
                             when (val ts = uiState.testState) {
                                 is TestProtectionUiState.Running -> {
@@ -450,14 +482,18 @@ fun SetupScreen(
                         }
                     }
 
-                    5 -> {
+                    6 -> {
                         val allEssentialsReady = uiState.permissionHealth.notificationAccessGranted &&
                             uiState.permissionHealth.dndAccessGranted &&
+                            uiState.permissionHealth.postNotificationsGranted &&
+                            uiState.permissionHealth.urgentChannelEnabled &&
                             dialerSelected &&
                             uiState.permissionHealth.batteryOptimizationIgnored
                         val onlyBackgroundMissing =
                             uiState.permissionHealth.notificationAccessGranted &&
                                 uiState.permissionHealth.dndAccessGranted &&
+                                uiState.permissionHealth.postNotificationsGranted &&
+                                uiState.permissionHealth.urgentChannelEnabled &&
                                 dialerSelected &&
                                 !uiState.permissionHealth.batteryOptimizationIgnored
                         Column(verticalArrangement = Arrangement.spacedBy(16.dp)) {
@@ -523,13 +559,18 @@ fun SetupScreen(
                 }
 
                 Spacer(modifier = Modifier.height(8.dp))
-                if (step in 1..5) {
+                if (step in 1..6) {
+                    val notificationsReady =
+                        uiState.permissionHealth.postNotificationsGranted &&
+                            uiState.permissionHealth.urgentChannelEnabled
                     val essentialsReady = uiState.permissionHealth.notificationAccessGranted &&
-                        uiState.permissionHealth.dndAccessGranted && dialerSelected &&
+                        uiState.permissionHealth.dndAccessGranted && notificationsReady &&
+                        dialerSelected &&
                         uiState.permissionHealth.batteryOptimizationIgnored
                     val onlyBackgroundMissing =
                         uiState.permissionHealth.notificationAccessGranted &&
-                            uiState.permissionHealth.dndAccessGranted && dialerSelected &&
+                            uiState.permissionHealth.dndAccessGranted && notificationsReady &&
+                            dialerSelected &&
                             !uiState.permissionHealth.batteryOptimizationIgnored
                     Button(
                         onClick = {
@@ -538,8 +579,34 @@ fun SetupScreen(
                                     SystemSettingsNavigator.openNotificationListenerSettings(context)
                                 step == 2 && !uiState.permissionHealth.dndAccessGranted ->
                                     SystemSettingsNavigator.openDndAccessSettings(context)
-                                step == 3 && !dialerSelected -> Unit // tick one app first (hint shown)
-                                step < 5 -> step += 1
+                                step == 3 && !notificationsReady -> {
+                                    // One button, direct dialog. Permanently
+                                    // denied / channel off / pre-Android-13:
+                                    // straight to the right settings page.
+                                    val activity = context as? Activity
+                                    when {
+                                        !uiState.permissionHealth.urgentChannelEnabled &&
+                                            uiState.permissionHealth.postNotificationsGranted ->
+                                            SystemSettingsNavigator.openChannelSettings(
+                                                context, "escalation_alert"
+                                            )
+                                        Build.VERSION.SDK_INT <
+                                            Build.VERSION_CODES.TIRAMISU ->
+                                            SystemSettingsNavigator
+                                                .openAppNotificationSettings(context)
+                                        notificationsDenied && activity != null &&
+                                            !activity.shouldShowRequestPermissionRationale(
+                                                Manifest.permission.POST_NOTIFICATIONS
+                                            ) ->
+                                            SystemSettingsNavigator
+                                                .openAppNotificationSettings(context)
+                                        else -> postNotificationsLauncher.launch(
+                                            Manifest.permission.POST_NOTIFICATIONS
+                                        )
+                                    }
+                                }
+                                step == 4 && !dialerSelected -> Unit // tick one app first (hint shown)
+                                step < 6 -> step += 1
                                 essentialsReady -> onCompleteSetup(true)
                                 onlyBackgroundMissing ->
                                     SystemSettingsNavigator
@@ -547,7 +614,8 @@ fun SetupScreen(
                                 else -> step = when {
                                     !uiState.permissionHealth.notificationAccessGranted -> 1
                                     !uiState.permissionHealth.dndAccessGranted -> 2
-                                    else -> 3
+                                    !notificationsReady -> 3
+                                    else -> 4
                                 }
                             }
                         },
@@ -561,7 +629,9 @@ fun SetupScreen(
                                     step == 2 &&
                                         !uiState.permissionHealth.dndAccessGranted ->
                                         "setup_open_dnd_access"
-                                    step < 5 -> "setup_continue_button"
+                                    step == 3 && !notificationsReady ->
+                                        "setup_allow_notifications"
+                                    step < 6 -> "setup_continue_button"
                                     onlyBackgroundMissing -> "setup_open_battery_settings"
                                     else -> "setup_enable_protection"
                                 }
@@ -574,7 +644,9 @@ fun SetupScreen(
                                         R.string.setup_step1_button
                                     step == 2 && !uiState.permissionHealth.dndAccessGranted ->
                                         R.string.setup_step2_button
-                                    step < 5 -> R.string.setup_next_button
+                                    step == 3 && !notificationsReady ->
+                                        R.string.setup_notifications_button
+                                    step < 6 -> R.string.setup_next_button
                                     essentialsReady -> R.string.setup_step5_enable_button
                                     onlyBackgroundMissing -> R.string.setup_step5_battery_button
                                     else -> R.string.setup_finish_missing_button
@@ -593,9 +665,9 @@ fun SetupScreen(
                         ) {
                             Text(stringResource(R.string.setup_back_button))
                         }
-                        if (step == 4) {
+                        if (step == 5) {
                             TextButton(
-                                onClick = { step = 5 },
+                                onClick = { step = 6 },
                                 modifier = Modifier.heightIn(min = 48.dp)
                             ) {
                                 Text(stringResource(R.string.setup_step4_skip))

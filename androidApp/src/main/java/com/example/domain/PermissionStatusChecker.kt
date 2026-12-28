@@ -9,6 +9,7 @@ import android.os.PowerManager
 import androidx.core.app.NotificationManagerCompat
 import androidx.core.content.ContextCompat
 import com.example.model.PermissionHealth
+import com.example.notification.AndroidEmergencyNotifier
 import com.example.notification.DialerDetector
 
 interface PermissionStatusChecker {
@@ -50,6 +51,19 @@ class AndroidPermissionStatusChecker(
             NotificationManagerCompat.from(context).areNotificationsEnabled()
         }
 
+        // Channel switched off by user (importance NONE) silently
+        // drops every notify() even with permission granted.
+        // Null channel = not created yet = will be created enabled.
+        fun channelEnabled(id: String): Boolean = runCatching {
+            val channel = notificationManager.getNotificationChannel(id)
+            channel == null || channel.importance != NotificationManager.IMPORTANCE_NONE
+        }.getOrDefault(true)
+        val urgentChannelEnabled =
+            channelEnabled(AndroidEmergencyNotifier.CHANNEL_ESCALATION_ID) &&
+                channelEnabled(AndroidEmergencyNotifier.CHANNEL_EMERGENCY_ID)
+        val statusChannelEnabled =
+            channelEnabled(AndroidEmergencyNotifier.CHANNEL_STATUS_ID)
+
         val batteryOptimizationIgnored = runCatching {
             val powerManager = context.getSystemService(Context.POWER_SERVICE) as? PowerManager
             powerManager?.isIgnoringBatteryOptimizations(context.packageName) ?: true
@@ -70,7 +84,9 @@ class AndroidPermissionStatusChecker(
             selectedDialerPackage = selectedDialerPackage ?: allTrusted.firstOrNull(),
             listenerConnected = listenerConnected,
             unavailableTrustedPackages = unavailable,
-            batteryOptimizationIgnored = batteryOptimizationIgnored
+            batteryOptimizationIgnored = batteryOptimizationIgnored,
+            urgentChannelEnabled = urgentChannelEnabled,
+            statusChannelEnabled = statusChannelEnabled
         )
     }
 }

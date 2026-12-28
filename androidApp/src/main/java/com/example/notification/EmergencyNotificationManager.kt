@@ -21,6 +21,7 @@ import androidx.core.app.NotificationCompat
 import androidx.core.app.NotificationManagerCompat
 import androidx.core.content.ContextCompat
 import com.example.MainActivity
+import com.example.domain.NotificationIds
 import com.example.R
 import com.example.i18n.LocaleHelper
 import com.example.model.EmergencySession
@@ -152,6 +153,8 @@ class AndroidEmergencyNotifier(
 
     override fun showProtectionStatusNotification(missedCallsRequired: Int, windowMinutes: Int) {
         if (!canPostNotifications()) return
+        ensureChannels()
+        if (!channelEnabled(CHANNEL_STATUS_ID)) return
         runCatching {
             NotificationManagerCompat.from(context)
                 .notify(NOTIF_ID_STATUS, buildProtectionStatusNotification(missedCallsRequired, windowMinutes))
@@ -201,6 +204,7 @@ class AndroidEmergencyNotifier(
         if (alertSuppressed(session.sessionId)) return
         if (!canPostNotifications()) return
         ensureChannels()
+        if (!channelEnabled(CHANNEL_EMERGENCY_ID)) return
 
         // Tap = open app + dismiss permanently for this session;
         // swipe (deleteIntent) = dismiss permanently, never repost.
@@ -333,8 +337,9 @@ class AndroidEmergencyNotifier(
     override fun showEscalationAlert(missedCallCount: Int, gentle: Boolean, sessionId: String?) {
         if (alertSuppressed(sessionId)) return
         if (!canPostNotifications()) return
-        activeAlertSessionId = sessionId
         ensureChannels()
+        if (!channelEnabled(if (gentle) CHANNEL_GENTLE_ID else CHANNEL_ESCALATION_ID)) return
+        activeAlertSessionId = sessionId
         val loc = LocaleHelper.localizedContext(context)
         // Tap = open app + stop alert + dismiss (AlertLifecycle.Tap).
         fun actionPending(action: String, requestCode: Int): PendingIntent {
@@ -573,17 +578,25 @@ class AndroidEmergencyNotifier(
         }
     }
 
+    /** False when the user switched this channel off (importance NONE). */
+    private fun channelEnabled(id: String): Boolean = runCatching {
+        val channel = notificationManager.getNotificationChannel(id)
+        channel == null || channel.importance != NotificationManager.IMPORTANCE_NONE
+    }.getOrDefault(true)
+
     companion object {
         const val CHANNEL_EMERGENCY_ID = "emergency_ringing"
         const val CHANNEL_ALERTS_ID = "urgent_alerts"
         const val CHANNEL_ESCALATION_ID = "escalation_alert"
         const val CHANNEL_GENTLE_ID = "escalation_gentle"
         const val CHANNEL_STATUS_ID = "protection_status_v2"
-        private const val NOTIF_ID_EMERGENCY = 1001
-        private const val NOTIF_ID_WARNING = 1002
+        private const val NOTIF_ID_EMERGENCY = NotificationIds.URGENT
+        private const val NOTIF_ID_WARNING = NotificationIds.WARNING
         // Same ID as emergency-active: ONE urgent popup, never stacked.
-        private const val NOTIF_ID_ESCALATION = NOTIF_ID_EMERGENCY
-        const val NOTIF_ID_STATUS = 1004
+        // Status (Protection) is a different ID: posting/cancelling it
+        // can never cancel the urgent popup.
+        private const val NOTIF_ID_ESCALATION = NotificationIds.URGENT
+        const val NOTIF_ID_STATUS = NotificationIds.STATUS
         private const val REQ_OPEN_MAIN = 2001
         private const val REQ_END_EMERGENCY = 2002
         private const val REQ_OPEN_ALERTS = 2003

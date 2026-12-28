@@ -1,6 +1,10 @@
 package com.example.ui
 
+import android.Manifest
+import android.app.Activity
 import android.os.Build
+import androidx.activity.compose.rememberLauncherForActivityResult
+import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Row
@@ -72,6 +76,10 @@ fun MainScreen(
     var showCooldownDialog by remember { mutableStateOf(false) }
     var showDialerPicker by remember { mutableStateOf(false) }
     var showRestrictedHelp by rememberSaveable { mutableStateOf(false) }
+    var notificationsDenied by rememberSaveable { mutableStateOf(false) }
+    val postNotificationsLauncher = rememberLauncherForActivityResult(
+        contract = ActivityResultContracts.RequestPermission()
+    ) { granted -> if (!granted) notificationsDenied = true }
 
     Scaffold(
         contentWindowInsets = WindowInsets.safeDrawing,
@@ -139,6 +147,32 @@ fun MainScreen(
                                 }
                                 WarningType.DND_ACCESS_MISSING -> {
                                     SystemSettingsNavigator.openDndAccessSettings(context)
+                                }
+                                WarningType.NOTIFICATIONS_OFF -> {
+                                    val activity = context as? Activity
+                                    if (!isAndroid13OrAbove ||
+                                        (notificationsDenied && activity != null &&
+                                            !activity.shouldShowRequestPermissionRationale(
+                                                Manifest.permission.POST_NOTIFICATIONS
+                                            ))
+                                    ) {
+                                        SystemSettingsNavigator
+                                            .openAppNotificationSettings(context)
+                                    } else {
+                                        postNotificationsLauncher.launch(
+                                            Manifest.permission.POST_NOTIFICATIONS
+                                        )
+                                    }
+                                }
+                                WarningType.URGENT_CHANNEL_OFF -> {
+                                    SystemSettingsNavigator.openChannelSettings(
+                                        context, "escalation_alert"
+                                    )
+                                }
+                                WarningType.STATUS_CHANNEL_OFF -> {
+                                    SystemSettingsNavigator.openChannelSettings(
+                                        context, "protection_status_v2"
+                                    )
                                 }
                                 WarningType.CALL_SOURCE_MISSING,
                                 WarningType.CALL_SOURCE_UNAVAILABLE -> {

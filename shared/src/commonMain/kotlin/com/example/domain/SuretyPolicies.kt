@@ -98,3 +98,15 @@ object AppSelectionPolicy {
         }
     }
 }
+
+/**
+ * Notification IDs. Urgent popup and Protection status MUST stay
+ * separate: posting/cancelling the quiet status note must never
+ * cancel the urgent popup (and vice versa). One urgent popup only:
+ * escalation alert and emergency-active share [URGENT].
+ */
+object NotificationIds {
+    const val URGENT = 1001
+    const val WARNING = 1002
+    const val STATUS = 1004
+}

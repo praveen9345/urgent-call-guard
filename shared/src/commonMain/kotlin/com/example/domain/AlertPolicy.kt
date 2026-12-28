@@ -11,6 +11,9 @@ object AlertPolicy {
         RINGER_ACCESS,
         PHONE_APP_MISSING,
         PHONE_APP_UNAVAILABLE,
+        NOTIFICATIONS_OFF,
+        URGENT_CHANNEL_OFF,
+        STATUS_CHANNEL_OFF,
         BATTERY_RESTRICTED,
         LISTENER_DISCONNECTED
     }
@@ -21,20 +24,43 @@ object AlertPolicy {
      * savers kill the app when closed and urgent calls are missed, so setup
      * must not finish and protection must not claim ON.
      */
+    // POST_NOTIFICATIONS is STRICT too (user 2026-12-28 "everything
+    // works except no notification"): without it Android 13+ silently
+    // blocks the urgent popup AND the Protection notification, so
+    // setup must not finish and protection must not claim ON. Same
+    // for the urgent channel switched off in system settings.
     fun setupEssentialsReady(health: PermissionHealth): Boolean =
         health.notificationAccessGranted &&
             health.dndAccessGranted &&
+            health.postNotificationsGranted &&
+            health.urgentChannelEnabled &&
             !health.selectedDialerPackage.isNullOrBlank() &&
             health.selectedDialerInstalled &&
             health.batteryOptimizationIgnored
 
     /** First setup step that still needs fixing (1-based), or null when ready. */
+    // Steps: 1 see calls, 2 ring loud, 3 allow notifications,
+    // 4 which apps, 5 try it, 6 ready/background.
     fun firstMissingSetupStep(health: PermissionHealth): Int? = when {
         !health.notificationAccessGranted -> 1
         !health.dndAccessGranted -> 2
-        health.selectedDialerPackage.isNullOrBlank() || !health.selectedDialerInstalled -> 3
-        !health.batteryOptimizationIgnored -> 5
+        !health.postNotificationsGranted || !health.urgentChannelEnabled -> 3
+        health.selectedDialerPackage.isNullOrBlank() || !health.selectedDialerInstalled -> 4
+        !health.batteryOptimizationIgnored -> 6
         else -> null
+    }
+
+    /** Why the urgent popup cannot show, for plain History diagnostics. */
+    enum class AlertBlockReason { NONE, PERMISSION_OFF, CHANNEL_OFF, DISMISSED }
+
+    fun alertBlockReason(
+        health: PermissionHealth,
+        alertDismissed: Boolean = false
+    ): AlertBlockReason = when {
+        alertDismissed -> AlertBlockReason.DISMISSED
+        !health.postNotificationsGranted -> AlertBlockReason.PERMISSION_OFF
+        !health.urgentChannelEnabled -> AlertBlockReason.CHANNEL_OFF
+        else -> AlertBlockReason.NONE
     }
 
     fun healthIssues(health: PermissionHealth): List<HealthIssue> = buildList {
@@ -45,6 +71,9 @@ object AlertPolicy {
         } else if (!health.selectedDialerInstalled) {
             add(HealthIssue.PHONE_APP_UNAVAILABLE)
         }
+        if (!health.postNotificationsGranted) add(HealthIssue.NOTIFICATIONS_OFF)
+        if (!health.urgentChannelEnabled) add(HealthIssue.URGENT_CHANNEL_OFF)
+        if (!health.statusChannelEnabled) add(HealthIssue.STATUS_CHANNEL_OFF)
         if (!health.batteryOptimizationIgnored) add(HealthIssue.BATTERY_RESTRICTED)
         if (!health.listenerConnected) add(HealthIssue.LISTENER_DISCONNECTED)
     }
@@ -60,6 +89,9 @@ object AlertPolicy {
     ): Boolean {
         if (!settings.setupCompleted || !settings.healthAlertsEnabled) return false
         if (issues.isEmpty()) return false
+        // Notifications off: a health notification cannot warn about
+        // itself. The in-app Home banner is the surface for this.
+        if (HealthIssue.NOTIFICATIONS_OFF in issues) return false
         return signature(issues) != previousSignature
     }
 
