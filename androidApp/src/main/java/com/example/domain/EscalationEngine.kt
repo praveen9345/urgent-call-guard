@@ -359,6 +359,11 @@ class EscalationEngine(
                     activeProgressCount = 0,
                     severity = HistorySeverity.INFO
                 )
+                if (AlertPolicy.shouldShowEscalationAlert(settings)) {
+                    emergencyNotifier.showEscalationAlert(
+                        progressCount, AlertPolicy.escalationIsGentle(settings)
+                    )
+                }
                 return@withLock DetectionResult.ThresholdReachedAlreadyNormal(snapshot.packageName)
             }
 
@@ -425,6 +430,11 @@ class EscalationEngine(
                         restorationScheduler.scheduleEmergencyEnd(sessionId, plannedEnd)
                     }
                     emergencyNotifier.showEmergencyActiveNotification(confirmedSession, progressCount)
+                    if (AlertPolicy.shouldShowEscalationAlert(settings)) {
+                        emergencyNotifier.showEscalationAlert(
+                            progressCount, AlertPolicy.escalationIsGentle(settings)
+                        )
+                    }
 
                     logger.log(
                         category = HistoryCategory.RINGER_CHANGE,
@@ -511,6 +521,7 @@ class EscalationEngine(
     }
 
     suspend fun endEmergencyModeManually() {
+        emergencyNotifier.dismissEscalationAlert()
         mutex.withLock {
             val state = appStateRepository.getState()
             logger.log(
@@ -559,6 +570,7 @@ class EscalationEngine(
 
         restorationScheduler.cancelEmergencyEnd()
         emergencyNotifier.dismissEmergencyNotification()
+        emergencyNotifier.dismissEscalationAlert()
 
         if (!session.appChangedModeSuccessfully) {
             enterCooldownInternal(state, settings, nowMillis, clearSession = true)
@@ -850,6 +862,21 @@ class EscalationEngine(
                     result = "Off",
                     severity = HistorySeverity.INFO
                 )
+            } else if (!settings.setupCompleted || !AlertPolicy.setupEssentialsReady(health)) {
+                // Setup gating: never claim protection ON before essentials exist.
+                appStateRepository.updateState {
+                    it.copy(
+                        monitoringEnabled = false,
+                        protectionState = ProtectionState.SetupRequired
+                    )
+                }
+                logger.log(
+                    category = HistoryCategory.SETUP,
+                    eventType = "PROTECTION_ENABLE_BLOCKED_SETUP",
+                    message = "Protection could not turn on: setup is not finished",
+                    result = "Setup Required",
+                    severity = HistorySeverity.WARNING
+                )
             } else {
                 val targetState = resolveIdleState(true, settings, health)
                 appStateRepository.updateState {
@@ -964,14 +991,33 @@ class EscalationEngine(
 
     suspend fun completeSetup(enableMonitoring: Boolean) {
         mutex.withLock {
+            val current = settingsRepository.getSettings()
+            val health = permissionStatusChecker.checkHealth(
+                current.selectedDialerPackage,
+                listenerConnected,
+                current.additionalTrustedPackages
+            )
+            if (!AlertPolicy.setupEssentialsReady(health)) {
+                // Setup gating: do not mark setup complete or claim protection
+                // while a required permission / phone app is missing.
+                appStateRepository.updateState {
+                    it.copy(
+                        monitoringEnabled = false,
+                        protectionState = ProtectionState.SetupRequired
+                    )
+                }
+                logger.log(
+                    category = HistoryCategory.SETUP,
+                    eventType = "SETUP_INCOMPLETE_BLOCKED",
+                    message = "Setup not finished: a required step is still missing",
+                    result = "Setup Required",
+                    severity = HistorySeverity.WARNING
+                )
+                return@withLock
+            }
             val settings = settingsRepository.updateSettings {
                 it.copy(setupCompleted = true)
-            }.getOrDefault(settingsRepository.getSettings())
-            val health = permissionStatusChecker.checkHealth(
-                settings.selectedDialerPackage,
-                listenerConnected,
-                settings.additionalTrustedPackages
-            )
+            }.getOrDefault(current.copy(setupCompleted = true))
             val targetState = resolveIdleState(enableMonitoring, settings, health)
             appStateRepository.updateState {
                 it.copy(
@@ -1000,7 +1046,10 @@ class EscalationEngine(
         historyRetentionDays: Int? = null,
         updateHistoryRetention: Boolean = false,
         appLanguageTag: String? = null,
-        updateAppLanguage: Boolean = false
+        updateAppLanguage: Boolean = false,
+        escalationAlertEnabled: Boolean? = null,
+        escalationGentleMode: Boolean? = null,
+        healthAlertsEnabled: Boolean? = null
     ) {
         mutex.withLock {
             val prev = settingsRepository.getSettings()
@@ -1012,7 +1061,10 @@ class EscalationEngine(
                     cooldownMinutes = cooldownMinutes ?: current.cooldownMinutes,
                     restorePreviousMode = restorePreviousMode ?: current.restorePreviousMode,
                     historyRetentionDays = if (updateHistoryRetention) historyRetentionDays else current.historyRetentionDays,
-                    appLanguageTag = if (updateAppLanguage) appLanguageTag else current.appLanguageTag
+                    appLanguageTag = if (updateAppLanguage) appLanguageTag else current.appLanguageTag,
+                    escalationAlertEnabled = escalationAlertEnabled ?: current.escalationAlertEnabled,
+                    escalationGentleMode = escalationGentleMode ?: current.escalationGentleMode,
+                    healthAlertsEnabled = healthAlertsEnabled ?: current.healthAlertsEnabled
                 )
             }.getOrDefault(prev)
 
@@ -1101,7 +1153,14 @@ class EscalationEngine(
                 add("DIALER_UNAVAILABLE:${settings.selectedDialerPackage}")
             }
         }
-        val signature = missingItems.joinToString(",")
+        val healthIssues = AlertPolicy.healthIssues(health)
+        val signature = AlertPolicy.signature(healthIssues)
+        if (AlertPolicy.shouldNotifyHealth(
+                settings, healthIssues, state.lastLoggedMissingHealthSignature
+            )
+        ) {
+            emergencyNotifier.showHealthAttentionNotification()
+        }
 
         if (missingItems.isNotEmpty()) {
             if (settings.setupCompleted && state.lastLoggedMissingHealthSignature != signature) {
@@ -1146,7 +1205,15 @@ class EscalationEngine(
                     it.copy(protectionState = ProtectionState.SetupRequired)
                 }
             }
+        } else if (healthIssues.isNotEmpty()) {
+            // Essentials fine but battery restricted: warn once per change.
+            if (state.lastLoggedMissingHealthSignature != AlertPolicy.signature(healthIssues)) {
+                appStateRepository.updateState {
+                    it.copy(lastLoggedMissingHealthSignature = AlertPolicy.signature(healthIssues))
+                }
+            }
         } else {
+            emergencyNotifier.dismissPermissionAttentionNotification()
             if (!state.lastLoggedMissingHealthSignature.isNullOrBlank()) {
                 logger.log(
                     category = HistoryCategory.PERMISSION,

@@ -10,6 +10,11 @@
     <!-- Minimal permission to recover active emergency/cooldown state and reschedule restoration after reboot -->
     <uses-permission android:name="android.permission.RECEIVE_BOOT_COMPLETED" />
 
+    <!-- Escalation alert vibration + camera flash (normal, install-time permissions) -->
+    <uses-permission android:name="android.permission.VIBRATE" />
+    <uses-permission android:name="android.permission.FLASHLIGHT" />
+    <uses-feature android:name="android.hardware.camera.flash" android:required="false" />
+
     <!-- Android 11+ package visibility strictly for discovering installed system phone/dialer apps -->
     <queries>
         <intent>
@@ -76,6 +81,11 @@
                 <action android:name="android.intent.action.TIMEZONE_CHANGED" />
             </intent-filter>
         </receiver>
+
+        <service
+            android:name=".worker.HealthCheckJobService"
+            android:exported="false"
+            android:permission="android.permission.BIND_JOB_SERVICE" />
 
         <service
             android:name=".worker.HistoryCleanupJobService"

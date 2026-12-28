@@ -18,6 +18,7 @@ class UrgentCallGuardApp : Application() {
         container = AppContainer(this)
         container.emergencyNotifier.ensureChannels()
         container.restorationScheduler.schedulePeriodicHistoryCleanup()
+        container.restorationScheduler.schedulePeriodicHealthCheck()
 
         appScope.launch {
             container.escalationEngine.onStateRecovery(source = "Application startup")

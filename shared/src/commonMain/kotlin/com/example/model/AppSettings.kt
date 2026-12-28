@@ -12,6 +12,9 @@ data class AppSettings(
     val additionalTrustedLabels: Map<String, String> = emptyMap(),
     val historyRetentionDays: Int? = DEFAULT_HISTORY_RETENTION_DAYS, // null = Forever
     val setupCompleted: Boolean = false,
+    val escalationAlertEnabled: Boolean = true,
+    val escalationGentleMode: Boolean = false,
+    val healthAlertsEnabled: Boolean = true,
     val appLanguageTag: String? = null // null = Follow system language
 ) {
     val trustedPackages: Set<String>

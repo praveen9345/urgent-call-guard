@@ -28,6 +28,14 @@ class RestorationReceiver : BroadcastReceiver() {
                     ACTION_END_EMERGENCY_MANUAL -> {
                         app.container.escalationEngine.endEmergencyModeManually()
                     }
+                    ACTION_STOP_ESCALATION -> {
+                        app.container.emergencyNotifier.dismissEscalationAlert()
+                        app.container.escalationEngine.endEmergencyModeManually()
+                    }
+                    ACTION_SNOOZE_ESCALATION -> {
+                        // Silence the alert only; phone stays loud, restore timer keeps running.
+                        app.container.emergencyNotifier.dismissEscalationAlert()
+                    }
                 }
             } finally {
                 pendingResult.finish()
@@ -39,6 +47,8 @@ class RestorationReceiver : BroadcastReceiver() {
         const val ACTION_RESTORE_EMERGENCY = "com.example.action.RESTORE_EMERGENCY"
         const val ACTION_COOLDOWN_END = "com.example.action.COOLDOWN_END"
         const val ACTION_END_EMERGENCY_MANUAL = "com.example.action.END_EMERGENCY_MANUAL"
+        const val ACTION_STOP_ESCALATION = "com.example.action.STOP_ESCALATION"
+        const val ACTION_SNOOZE_ESCALATION = "com.example.action.SNOOZE_ESCALATION"
         const val EXTRA_SESSION_ID = "extra_session_id"
     }
 }

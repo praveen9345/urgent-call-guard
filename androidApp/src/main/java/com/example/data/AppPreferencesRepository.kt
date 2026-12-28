@@ -59,6 +59,9 @@ class DataStorePreferencesRepository(
         val HISTORY_RETENTION_DAYS = intPreferencesKey("history_retention_days")
         val SETUP_COMPLETED = booleanPreferencesKey("setup_completed")
         val APP_LANGUAGE_TAG = stringPreferencesKey("app_language_tag")
+        val ESCALATION_ALERT_ENABLED = booleanPreferencesKey("escalation_alert_enabled")
+        val ESCALATION_GENTLE_MODE = booleanPreferencesKey("escalation_gentle_mode")
+        val HEALTH_ALERTS_ENABLED = booleanPreferencesKey("health_alerts_enabled")
 
         val MONITORING_ENABLED = booleanPreferencesKey("monitoring_enabled")
         val PROTECTION_STATE = stringPreferencesKey("protection_state")
@@ -133,6 +136,9 @@ class DataStorePreferencesRepository(
             }
             prefs[Keys.HISTORY_RETENTION_DAYS] = updated.historyRetentionDays ?: -1
             prefs[Keys.SETUP_COMPLETED] = updated.setupCompleted
+            prefs[Keys.ESCALATION_ALERT_ENABLED] = updated.escalationAlertEnabled
+            prefs[Keys.ESCALATION_GENTLE_MODE] = updated.escalationGentleMode
+            prefs[Keys.HEALTH_ALERTS_ENABLED] = updated.healthAlertsEnabled
             if (updated.appLanguageTag != null) {
                 prefs[Keys.APP_LANGUAGE_TAG] = updated.appLanguageTag!!
             } else {
@@ -194,6 +200,9 @@ class DataStorePreferencesRepository(
                 additionalTrustedLabels = decodeLabelMap(prefs[Keys.ADDITIONAL_TRUSTED_LABELS]),
                 historyRetentionDays = retentionDays,
                 setupCompleted = prefs[Keys.SETUP_COMPLETED] ?: false,
+                escalationAlertEnabled = prefs[Keys.ESCALATION_ALERT_ENABLED] ?: true,
+                escalationGentleMode = prefs[Keys.ESCALATION_GENTLE_MODE] ?: false,
+                healthAlertsEnabled = prefs[Keys.HEALTH_ALERTS_ENABLED] ?: true,
                 appLanguageTag = LocaleHelper.sanitizeTag(prefs[Keys.APP_LANGUAGE_TAG])
             )
         )

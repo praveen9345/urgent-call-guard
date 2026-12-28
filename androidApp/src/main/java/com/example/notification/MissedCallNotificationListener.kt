@@ -46,13 +46,28 @@ class MissedCallNotificationListener : NotificationListenerService() {
         if (pkg == packageName) return
 
         val key = sbn.key ?: "${pkg}:${sbn.id}:${sbn.postTime}"
-        val extras = notification.extras
         val flags = notification.flags
         val isOngoing = (flags and Notification.FLAG_ONGOING_EVENT) != 0
         val isForegroundService = (flags and Notification.FLAG_FOREGROUND_SERVICE) != 0
         val isGroupSummary = (flags and Notification.FLAG_GROUP_SUMMARY) != 0
         val hasFullScreenIntent = notification.fullScreenIntent != null
-        val callType = if (extras != null) {
+        val isCallCategory = notification.category == Notification.CATEGORY_CALL ||
+            notification.category == NotificationCallClassifier.CATEGORY_MISSED_CALL
+        val lowerChannel = notification.channelId?.lowercase().orEmpty()
+        val wasPreviouslyActive = activeCallKeys.contains(key)
+
+        // Filter first (performance + privacy): never read title/text of
+        // notifications that cannot be a missed call from a call app.
+        val couldBeCall = isCallCategory ||
+            lowerChannel.contains("missed") ||
+            lowerChannel.contains("voip") ||
+            pkg in AndroidDialerCandidateDetector.KNOWN_DIALER_PACKAGES ||
+            AndroidDialerCandidateDetector.isWhatsAppPackage(pkg) ||
+            wasPreviouslyActive
+        if (!couldBeCall) return
+
+        val extras = notification.extras
+        val callType = if (extras != null && isCallCategory) {
             val keyName = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.UPSIDE_DOWN_CAKE) {
                 Notification.EXTRA_CALL_TYPE
             } else {
@@ -62,10 +77,6 @@ class MissedCallNotificationListener : NotificationListenerService() {
                 extras.getInt(keyName)
             } else null
         } else null
-
-        val isCallCategory = notification.category == Notification.CATEGORY_CALL ||
-            notification.category == NotificationCallClassifier.CATEGORY_MISSED_CALL
-        val wasPreviouslyActive = activeCallKeys.contains(key)
 
         val looksLikeActiveCall = notification.category == Notification.CATEGORY_CALL && (
             isOngoing ||
@@ -96,7 +107,6 @@ class MissedCallNotificationListener : NotificationListenerService() {
             notification.actions?.mapNotNull { it?.title?.toString() }.orEmpty()
         }.getOrDefault(emptyList())
 
-        val lowerChannel = notification.channelId?.lowercase().orEmpty()
         val combinedPreviewText = listOfNotNull(title, text).joinToString(" ")
         if (!looksLikeActiveCall && wasPreviouslyActive &&
             (lowerChannel.contains("missed") || MissedCallTextRules.matchesMissedCall(combinedPreviewText))
