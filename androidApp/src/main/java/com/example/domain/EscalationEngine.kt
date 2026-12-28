@@ -8,7 +8,6 @@ import com.example.model.DetectionResult
 import com.example.model.EmergencySession
 import com.example.model.HistoryCategory
 import com.example.model.HistorySeverity
-import com.example.model.InterruptionFilterState
 import com.example.model.MissedCallEvent
 import com.example.model.PermissionHealth
 import com.example.model.PersistedAppState

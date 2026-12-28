@@ -126,12 +126,18 @@ fun SetupScreen(
     }
 
     // Fewest steps: granted permissions and pre-ticked apps need no screen.
+    // Only auto-skip moving forward, so Back never bounces the user ahead.
+    var prevStep by remember { mutableIntStateOf(step) }
     LaunchedEffect(step, uiState.permissionHealth.notificationAccessGranted,
         uiState.permissionHealth.dndAccessGranted, dialerSelected) {
-        when {
-            step == 1 && uiState.permissionHealth.notificationAccessGranted -> step = 2
-            step == 2 && uiState.permissionHealth.dndAccessGranted -> step = 3
-            step == 3 && dialerSelected && !showChangeApps -> step = 4
+        val movingForward = step >= prevStep
+        prevStep = step
+        if (movingForward) {
+            when {
+                step == 1 && uiState.permissionHealth.notificationAccessGranted -> step = 2
+                step == 2 && uiState.permissionHealth.dndAccessGranted -> step = 3
+                step == 3 && dialerSelected && !showChangeApps -> step = 4
+            }
         }
     }
 
