@@ -5,6 +5,12 @@ package com.example.notification
  * would not go away on tap/close, phone felt hung). Every way out of
  * [State.Alerting] must end dismissed + silent; only the 60s timeout
  * downgrades to a quiet, dismissible summary instead of vanishing.
+ *
+ * Swipe = permanent for that emergency session (user 2026-12-28:
+ * "swipe of notification should close the pop up never come up
+ * again"): once dismissed, timeout must not post the summary and
+ * recovery/watchdog must not repost the urgent popup. Only a NEW
+ * emergency session (new threshold sequence) may popup again.
  */
 object AlertLifecycle {
 
@@ -37,6 +43,13 @@ object AlertLifecycle {
             Outcome(state, dismissNotification = false, silenceAlert = true)
         }
     }
+
+    /**
+     * May the urgent popup be posted for a session? Never after the
+     * user dismissed it (swipe/tap/Stop/Snooze) in that session.
+     */
+    fun mayPostUrgentPopup(sessionAlertDismissed: Boolean): Boolean =
+        !sessionAlertDismissed
 
     /** Max time the loud popup may stay up before downgrading. */
     const val ALERT_TIMEOUT_MILLIS = 60_000L

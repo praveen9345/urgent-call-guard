@@ -30,12 +30,17 @@ class RestorationReceiver : BroadcastReceiver() {
                         app.container.escalationEngine.endEmergencyModeManually()
                     }
                     ACTION_STOP_ESCALATION -> {
-                        app.container.emergencyNotifier.dismissEscalationAlert()
+                        app.container.escalationEngine.onAlertDismissed(
+                            intent.getStringExtra(EXTRA_SESSION_ID)
+                        )
                         app.container.escalationEngine.endEmergencyModeManually()
                     }
                     ACTION_TAP_ESCALATION -> {
-                        // Tap popup: stop alert, dismiss, open app.
-                        app.container.emergencyNotifier.dismissEscalationAlert()
+                        // Tap popup: stop alert, dismiss permanently
+                        // for this session, open app. Never reposts.
+                        app.container.escalationEngine.onAlertDismissed(
+                            intent.getStringExtra(EXTRA_SESSION_ID)
+                        )
                         runCatching {
                             context.startActivity(
                                 Intent(context, MainActivity::class.java).apply {
@@ -46,8 +51,18 @@ class RestorationReceiver : BroadcastReceiver() {
                         }
                     }
                     ACTION_SNOOZE_ESCALATION -> {
-                        // Silence the alert only; phone stays loud, restore timer keeps running.
-                        app.container.emergencyNotifier.dismissEscalationAlert()
+                        // Dismiss now, no repeat popup this session;
+                        // phone stays loud, restore timer keeps running.
+                        app.container.escalationEngine.onAlertDismissed(
+                            intent.getStringExtra(EXTRA_SESSION_ID)
+                        )
+                    }
+                    ACTION_SWIPE_ESCALATION -> {
+                        // Swipe = close popup, never come up again
+                        // for this emergency session.
+                        app.container.escalationEngine.onAlertDismissed(
+                            intent.getStringExtra(EXTRA_SESSION_ID)
+                        )
                     }
                 }
             } finally {
@@ -63,6 +78,7 @@ class RestorationReceiver : BroadcastReceiver() {
         const val ACTION_STOP_ESCALATION = "com.example.action.STOP_ESCALATION"
         const val ACTION_SNOOZE_ESCALATION = "com.example.action.SNOOZE_ESCALATION"
         const val ACTION_TAP_ESCALATION = "com.example.action.TAP_ESCALATION"
+        const val ACTION_SWIPE_ESCALATION = "com.example.action.SWIPE_ESCALATION"
         const val EXTRA_SESSION_ID = "extra_session_id"
     }
 }

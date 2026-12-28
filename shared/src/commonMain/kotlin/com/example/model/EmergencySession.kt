@@ -28,5 +28,9 @@ data class EmergencySession(
     // DND state before the app switched the ringer to Normal, and the DND
     // state right after that switch (used to detect manual DND changes).
     val previousInterruptionFilter: InterruptionFilterState = InterruptionFilterState.UNKNOWN,
-    val appliedInterruptionFilter: InterruptionFilterState = InterruptionFilterState.UNKNOWN
+    val appliedInterruptionFilter: InterruptionFilterState = InterruptionFilterState.UNKNOWN,
+    // User swiped/tapped/Stopped/Snoozed the urgent popup: it must never
+    // come back for THIS session (timeout summary, recovery and watchdog
+    // reposts included). Only a new emergency session may popup again.
+    val alertDismissed: Boolean = false
 )

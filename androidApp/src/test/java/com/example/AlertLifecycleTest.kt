@@ -45,6 +45,26 @@ class AlertLifecycleTest {
     }
 
     @Test
+    fun `swipe then timeout never posts summary`() {
+        val swiped = AlertLifecycle.onEvent(
+            AlertLifecycle.State.Alerting, AlertLifecycle.Event.Swipe
+        )
+        assertEquals(AlertLifecycle.State.Dismissed, swiped.state)
+        val timeout = AlertLifecycle.onEvent(
+            swiped.state, AlertLifecycle.Event.Timeout
+        )
+        assertEquals(AlertLifecycle.State.Dismissed, timeout.state)
+        assertFalse(timeout.showSummary)
+    }
+
+    @Test
+    fun `dismissed session may never post urgent popup again`() {
+        assertFalse(AlertLifecycle.mayPostUrgentPopup(sessionAlertDismissed = true))
+        // A new session starts not-dismissed: popup allowed.
+        assertTrue(AlertLifecycle.mayPostUrgentPopup(sessionAlertDismissed = false))
+    }
+
+    @Test
     fun `start enters alerting without dismissing`() {
         val outcome = AlertLifecycle.onEvent(
             AlertLifecycle.State.Idle, AlertLifecycle.Event.Start

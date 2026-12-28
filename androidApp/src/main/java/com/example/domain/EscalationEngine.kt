@@ -378,7 +378,8 @@ class EscalationEngine(
                 )
                 if (AlertPolicy.shouldShowEscalationAlert(settings)) {
                     emergencyNotifier.showEscalationAlert(
-                        progressCount, AlertPolicy.escalationIsGentle(settings)
+                        progressCount, AlertPolicy.escalationIsGentle(settings),
+                        sessionId = "already-normal-$nowMillis"
                     )
                 }
                 return@withLock DetectionResult.ThresholdReachedAlreadyNormal(snapshot.packageName)
@@ -454,7 +455,8 @@ class EscalationEngine(
                     emergencyNotifier.showEmergencyActiveNotification(confirmedSession, progressCount)
                     if (AlertPolicy.shouldShowEscalationAlert(settings)) {
                         emergencyNotifier.showEscalationAlert(
-                            progressCount, AlertPolicy.escalationIsGentle(settings)
+                            progressCount, AlertPolicy.escalationIsGentle(settings),
+                            sessionId = sessionId
                         )
                     }
 
@@ -532,6 +534,41 @@ class EscalationEngine(
                 }
             }
         }
+
+    /**
+     * User swiped/tapped/Stopped/Snoozed the urgent popup: dismiss it
+     * and persist alertDismissed so timeout summary, recovery and
+     * watchdog never repost it for this session. Only a NEW emergency
+     * session may popup again. Ringer/restore timer are untouched
+     * (Snooze semantics: phone stays loud).
+     */
+    suspend fun onAlertDismissed(sessionId: String?) {
+        emergencyNotifier.dismissEscalationAlert(sessionId)
+        emergencyNotifier.dismissEmergencyNotification()
+        mutex.withLock {
+            val state = appStateRepository.getState()
+            val session = state.emergencySession ?: return@withLock
+            if (sessionId != null && session.sessionId != sessionId) {
+                return@withLock
+            }
+            if (!session.alertDismissed) {
+                appStateRepository.updateState {
+                    it.copy(
+                        emergencySession = session.copy(alertDismissed = true)
+                    )
+                }
+                logger.log(
+                    category = HistoryCategory.USER_ACTION,
+                    eventType = "ALERT_DISMISSED_PERMANENT",
+                    message = "Urgent popup dismissed; will not show again " +
+                        "for this emergency",
+                    result = "Dismissed",
+                    emergencySessionId = session.sessionId,
+                    severity = HistorySeverity.INFO
+                )
+            }
+        }
+    }
 
     suspend fun onEmergencyTimerExpired(sessionId: String?) {
         mutex.withLock {
@@ -1450,7 +1487,13 @@ class EscalationEngine(
                     if (plannedEnd != null) {
                         restorationScheduler.scheduleEmergencyEnd(session.sessionId, plannedEnd)
                     }
-                    emergencyNotifier.showEmergencyActiveNotification(session, settings.missedCallsRequired)
+                    // Swipe = never again this session: recovery must
+                    // not bring the urgent popup back.
+                    if (!session.alertDismissed) {
+                        emergencyNotifier.showEmergencyActiveNotification(
+                            session, settings.missedCallsRequired
+                        )
+                    }
                     logger.log(
                         category = HistoryCategory.RECOVERY,
                         eventType = "RECOVERY_ACTIVE_EMERGENCY",

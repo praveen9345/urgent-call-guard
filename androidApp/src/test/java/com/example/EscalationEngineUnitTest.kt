@@ -494,6 +494,57 @@ class EscalationEngineUnitTest {
     }
 
     @Test
+    fun `21a swipe dismiss never reposts popup for same session`() = runTest {
+        engine.processNotification(missedCallSnapshot("k1"))
+        clock.advanceMinutes(1)
+        engine.processNotification(missedCallSnapshot("k2"))
+        val sessionId = prefs.getState().emergencySession!!.sessionId
+        assertEquals(sessionId, notifier.lastEscalationSessionId)
+        val emergencyPosts = notifier.emergencyShownCount
+        val escalationPosts = notifier.escalationShown
+
+        // Swipe: permanent for this session, persisted.
+        engine.onAlertDismissed(sessionId)
+        assertTrue(prefs.getState().emergencySession!!.alertDismissed)
+        // Ringer stays loud (snooze semantics), session still active.
+        assertEquals(RingerModeState.NORMAL, ringer.currentMode)
+        assertEquals(
+            ProtectionState.EmergencyRinging, prefs.getState().protectionState
+        )
+
+        // Recovery/watchdog must not bring the popup back.
+        engine.onStateRecovery("Process restart")
+        engine.refreshPermissionAndDialerHealth()
+        assertEquals(emergencyPosts, notifier.emergencyShownCount)
+        assertEquals(escalationPosts, notifier.escalationShown)
+    }
+
+    @Test
+    fun `21a2 new emergency session may popup again after swipe`() = runTest {
+        engine.processNotification(missedCallSnapshot("k1"))
+        clock.advanceMinutes(1)
+        engine.processNotification(missedCallSnapshot("k2"))
+        val firstSessionId = prefs.getState().emergencySession!!.sessionId
+        engine.onAlertDismissed(firstSessionId)
+        val escalationPosts = notifier.escalationShown
+
+        clock.advanceMinutes(10)
+        engine.onEmergencyTimerExpired(firstSessionId)
+        assertEquals(ProtectionState.Cooldown, prefs.getState().protectionState)
+
+        // Fresh repeat sequence = NEW session: popup allowed again.
+        clock.advanceMinutes(5)
+        engine.processNotification(missedCallSnapshot("k3"))
+        val result = engine.processNotification(missedCallSnapshot("k4"))
+        assertTrue(result is DetectionResult.EmergencyStarted)
+        val secondSessionId = prefs.getState().emergencySession!!.sessionId
+        assertTrue(secondSessionId != firstSessionId)
+        assertFalse(prefs.getState().emergencySession!!.alertDismissed)
+        assertEquals(escalationPosts + 1, notifier.escalationShown)
+        assertEquals(secondSessionId, notifier.lastEscalationSessionId)
+    }
+
+    @Test
     fun `21b voip missed call notifications accepted for selected apps`() = runTest {
         val classifier = NotificationCallClassifier()
         val cases = listOf(
@@ -1272,12 +1323,15 @@ class EscalationEngineUnitTest {
 
     private class FakeNotifier : EmergencyNotifier {
         var emergencyShown = false
+        var emergencyShownCount = 0
         var escalationShown = 0
         var escalationGentle: Boolean? = null
+        var lastEscalationSessionId: String? = null
         var healthShown = 0
         override fun ensureChannels() = Unit
         override fun showEmergencyActiveNotification(session: EmergencySession, missedCallCount: Int) {
             emergencyShown = true
+            emergencyShownCount++
         }
 
         override fun dismissEmergencyNotification() {
@@ -1286,11 +1340,14 @@ class EscalationEngineUnitTest {
 
         override fun showPermissionAttentionNotification() = Unit
         override fun dismissPermissionAttentionNotification() = Unit
-        override fun showEscalationAlert(missedCallCount: Int, gentle: Boolean) {
+        override fun showEscalationAlert(
+            missedCallCount: Int, gentle: Boolean, sessionId: String?
+        ) {
             escalationShown++
             escalationGentle = gentle
+            lastEscalationSessionId = sessionId
         }
-        override fun dismissEscalationAlert() = Unit
+        override fun dismissEscalationAlert(sessionId: String?) = Unit
         override fun showHealthAttentionNotification() { healthShown++ }
     }
 }

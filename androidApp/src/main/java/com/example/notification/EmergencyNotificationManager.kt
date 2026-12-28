@@ -38,8 +38,9 @@ interface EmergencyNotifier {
     fun dismissEmergencyNotification()
     fun showPermissionAttentionNotification()
     fun dismissPermissionAttentionNotification()
-    fun showEscalationAlert(missedCallCount: Int, gentle: Boolean)
-    fun dismissEscalationAlert()
+    fun showEscalationAlert(missedCallCount: Int, gentle: Boolean, sessionId: String? = null)
+    /** Dismiss + permanently suppress repost for [sessionId] (swipe/tap/Stop/Snooze). */
+    fun dismissEscalationAlert(sessionId: String? = null)
     fun showHealthAttentionNotification()
     // Visible proof protection is ON (user: "no notification of app").
     fun showProtectionStatusNotification(missedCallsRequired: Int, windowMinutes: Int) {}
@@ -60,6 +61,16 @@ class AndroidEmergencyNotifier(
     }
 
     @Volatile private var channelsReady = false
+
+    // Swipe = never again for that session (user 2026-12-28). The
+    // persisted EmergencySession.alertDismissed is the durable record;
+    // these guard the in-process repost paths (timeout summary,
+    // recovery) even before/without a session row (already-normal).
+    @Volatile private var activeAlertSessionId: String? = null
+    @Volatile private var dismissedAlertSessionId: String? = null
+
+    private fun alertSuppressed(sessionId: String?): Boolean =
+        sessionId != null && sessionId == dismissedAlertSessionId
 
     override fun ensureChannels() {
         // Was: 5 createNotificationChannel binder calls + localized
@@ -161,11 +172,16 @@ class AndroidEmergencyNotifier(
             .setLargeIcon(largeIconBitmap)
             .setContentTitle(loc.getString(R.string.notif_protection_on_title))
             .setContentText(body)
+            // Quiet FGS status: LOW importance + silent + onlyAlertOnce
+            // = never heads-up/popup, including after the user swipes
+            // it away (Android 14+ allows dismissing FGS notifications;
+            // the service keeps running and does not repost it).
             .setPriority(NotificationCompat.PRIORITY_LOW)
             .setCategory(NotificationCompat.CATEGORY_STATUS)
             .setOngoing(true)
             .setOnlyAlertOnce(true)
             .setSilent(true)
+            .setShowWhen(false)
             .setContentIntent(pending)
             .build()
     }
@@ -175,21 +191,39 @@ class AndroidEmergencyNotifier(
     }
 
     override fun showEmergencyActiveNotification(session: EmergencySession, missedCallCount: Int) {
+        // Dismissed once = never repost for this session, recovery and
+        // watchdog included. Only a new session may popup again.
+        if (!AlertLifecycle.mayPostUrgentPopup(session.alertDismissed)) return
+        if (alertSuppressed(session.sessionId)) return
         if (!canPostNotifications()) return
         ensureChannels()
 
-        val openAppIntent = Intent(context, MainActivity::class.java).apply {
-            flags = Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TOP
+        // Tap = open app + dismiss permanently for this session;
+        // swipe (deleteIntent) = dismiss permanently, never repost.
+        val tapIntent = Intent(context, RestorationReceiver::class.java).apply {
+            action = RestorationReceiver.ACTION_TAP_ESCALATION
+            putExtra(RestorationReceiver.EXTRA_SESSION_ID, session.sessionId)
         }
-        val openPendingIntent = PendingIntent.getActivity(
+        val openPendingIntent = PendingIntent.getBroadcast(
             context,
-            REQ_OPEN_MAIN,
-            openAppIntent,
+            REQ_TAP_ESCALATION,
+            tapIntent,
+            PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE
+        )
+        val swipeIntent = Intent(context, RestorationReceiver::class.java).apply {
+            action = RestorationReceiver.ACTION_SWIPE_ESCALATION
+            putExtra(RestorationReceiver.EXTRA_SESSION_ID, session.sessionId)
+        }
+        val swipePendingIntent = PendingIntent.getBroadcast(
+            context,
+            REQ_SWIPE_ESCALATION,
+            swipeIntent,
             PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE
         )
 
         val endIntent = Intent(context, RestorationReceiver::class.java).apply {
             action = RestorationReceiver.ACTION_END_EMERGENCY_MANUAL
+            putExtra(RestorationReceiver.EXTRA_SESSION_ID, session.sessionId)
         }
         val endPendingIntent = PendingIntent.getBroadcast(
             context,
@@ -224,6 +258,7 @@ class AndroidEmergencyNotifier(
             .setOngoing(false)
             .setAutoCancel(true)
             .setOnlyAlertOnce(true)
+            .setDeleteIntent(swipePendingIntent)
             .setContentIntent(openPendingIntent)
             .addAction(
                 0,
@@ -270,6 +305,7 @@ class AndroidEmergencyNotifier(
             .setContentText(loc.getString(R.string.notif_permission_warning_body))
             .setPriority(NotificationCompat.PRIORITY_DEFAULT)
             .setAutoCancel(true)
+            .setOnlyAlertOnce(true)
             .setContentIntent(openPendingIntent)
             .build()
 
@@ -290,31 +326,35 @@ class AndroidEmergencyNotifier(
     }
 
 
-    override fun showEscalationAlert(missedCallCount: Int, gentle: Boolean) {
+    override fun showEscalationAlert(missedCallCount: Int, gentle: Boolean, sessionId: String?) {
+        if (alertSuppressed(sessionId)) return
         if (!canPostNotifications()) return
+        activeAlertSessionId = sessionId
         ensureChannels()
         val loc = LocaleHelper.localizedContext(context)
         // Tap = open app + stop alert + dismiss (AlertLifecycle.Tap).
-        val tapIntent = Intent(context, RestorationReceiver::class.java).apply {
-            action = RestorationReceiver.ACTION_TAP_ESCALATION
+        fun actionPending(action: String, requestCode: Int): PendingIntent {
+            val intent = Intent(context, RestorationReceiver::class.java).apply {
+                this.action = action
+                putExtra(RestorationReceiver.EXTRA_SESSION_ID, sessionId)
+            }
+            return PendingIntent.getBroadcast(
+                context, requestCode, intent,
+                PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE
+            )
         }
-        val openPending = PendingIntent.getBroadcast(
-            context, REQ_TAP_ESCALATION, tapIntent,
-            PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE
+        val openPending = actionPending(
+            RestorationReceiver.ACTION_TAP_ESCALATION, REQ_TAP_ESCALATION
         )
-        val stopIntent = Intent(context, RestorationReceiver::class.java).apply {
-            action = RestorationReceiver.ACTION_STOP_ESCALATION
-        }
-        val stopPending = PendingIntent.getBroadcast(
-            context, REQ_STOP_ESCALATION, stopIntent,
-            PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE
+        val stopPending = actionPending(
+            RestorationReceiver.ACTION_STOP_ESCALATION, REQ_STOP_ESCALATION
         )
-        val snoozeIntent = Intent(context, RestorationReceiver::class.java).apply {
-            action = RestorationReceiver.ACTION_SNOOZE_ESCALATION
-        }
-        val snoozePending = PendingIntent.getBroadcast(
-            context, REQ_SNOOZE_ESCALATION, snoozeIntent,
-            PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE
+        val snoozePending = actionPending(
+            RestorationReceiver.ACTION_SNOOZE_ESCALATION, REQ_SNOOZE_ESCALATION
+        )
+        // Swipe is its own action: permanent dismiss for this session.
+        val swipePending = actionPending(
+            RestorationReceiver.ACTION_SWIPE_ESCALATION, REQ_SWIPE_ESCALATION
         )
         val title = loc.getString(R.string.notif_escalation_title, missedCallCount)
         val body = loc.getString(
@@ -340,7 +380,8 @@ class AndroidEmergencyNotifier(
             .setOngoing(false)
             .setAutoCancel(true)
             .setTimeoutAfter(AlertLifecycle.ALERT_TIMEOUT_MILLIS)
-            .setDeleteIntent(snoozePending)
+            .setOnlyAlertOnce(true)
+            .setDeleteIntent(swipePending)
             .setContentIntent(openPending)
             .addAction(0, loc.getString(R.string.notif_escalation_stop), stopPending)
             .addAction(0, loc.getString(R.string.notif_escalation_snooze), snoozePending)
@@ -352,25 +393,39 @@ class AndroidEmergencyNotifier(
             startEscalatingVibration()
             startFlashBlink()
         }
-        scheduleAlertTimeout(missedCallCount)
+        scheduleAlertTimeout(missedCallCount, sessionId)
     }
 
     private val alertHandler = Handler(Looper.getMainLooper())
     @Volatile private var alertGeneration = 0
 
-    /** After 60s: silence + replace loud popup with quiet summary. */
-    private fun scheduleAlertTimeout(missedCallCount: Int) {
+    /**
+     * After 60s: silence + replace loud popup with quiet summary.
+     * Never if the user already swiped/tapped/Stopped/Snoozed:
+     * dismissed means the popup never comes up again this session.
+     */
+    private fun scheduleAlertTimeout(missedCallCount: Int, sessionId: String?) {
         val generation = ++alertGeneration
         alertHandler.postDelayed({
             if (generation != alertGeneration) return@postDelayed
+            if (alertSuppressed(sessionId)) return@postDelayed
             stopFlashBlink()
             runCatching { vibrator()?.cancel() }
             val loc = LocaleHelper.localizedContext(context)
             val tapIntent = Intent(context, RestorationReceiver::class.java).apply {
                 action = RestorationReceiver.ACTION_TAP_ESCALATION
+                putExtra(RestorationReceiver.EXTRA_SESSION_ID, sessionId)
             }
             val tapPending = PendingIntent.getBroadcast(
                 context, REQ_TAP_ESCALATION, tapIntent,
+                PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE
+            )
+            val swipeIntent = Intent(context, RestorationReceiver::class.java).apply {
+                action = RestorationReceiver.ACTION_SWIPE_ESCALATION
+                putExtra(RestorationReceiver.EXTRA_SESSION_ID, sessionId)
+            }
+            val swipePending = PendingIntent.getBroadcast(
+                context, REQ_SWIPE_ESCALATION, swipeIntent,
                 PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE
             )
             val summary = NotificationCompat.Builder(context, CHANNEL_GENTLE_ID)
@@ -382,6 +437,8 @@ class AndroidEmergencyNotifier(
                 .setOngoing(false)
                 .setAutoCancel(true)
                 .setSilent(true)
+                .setOnlyAlertOnce(true)
+                .setDeleteIntent(swipePending)
                 .setContentIntent(tapPending)
                 .build()
             runCatching {
@@ -390,7 +447,10 @@ class AndroidEmergencyNotifier(
         }, AlertLifecycle.ALERT_TIMEOUT_MILLIS)
     }
 
-    override fun dismissEscalationAlert() {
+    override fun dismissEscalationAlert(sessionId: String?) {
+        // Permanent for this session: timeout summary, recovery and
+        // watchdog reposts are all suppressed from here on.
+        dismissedAlertSessionId = sessionId ?: activeAlertSessionId
         alertGeneration++
         alertHandler.removeCallbacksAndMessages(null)
         stopFlashBlink()
@@ -421,6 +481,7 @@ class AndroidEmergencyNotifier(
             )
             .setPriority(NotificationCompat.PRIORITY_DEFAULT)
             .setAutoCancel(true)
+            .setOnlyAlertOnce(true)
             .setContentIntent(openPending)
             .build()
         runCatching {
@@ -525,5 +586,6 @@ class AndroidEmergencyNotifier(
         private const val REQ_STOP_ESCALATION = 2004
         private const val REQ_SNOOZE_ESCALATION = 2005
         private const val REQ_TAP_ESCALATION = 2006
+        private const val REQ_SWIPE_ESCALATION = 2007
     }
 }

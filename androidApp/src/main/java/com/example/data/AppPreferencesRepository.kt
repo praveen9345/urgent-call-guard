@@ -76,6 +76,7 @@ class DataStorePreferencesRepository(
         val EMERGENCY_APP_CHANGED_MODE = booleanPreferencesKey("emergency_app_changed_mode")
         val EMERGENCY_PREV_FILTER = stringPreferencesKey("emergency_prev_interruption_filter")
         val EMERGENCY_APPLIED_FILTER = stringPreferencesKey("emergency_applied_interruption_filter")
+        val EMERGENCY_ALERT_DISMISSED = booleanPreferencesKey("emergency_alert_dismissed")
 
         val COOLDOWN_END_AT = longPreferencesKey("cooldown_end_at")
         val LAST_ERROR_MESSAGE = stringPreferencesKey("last_error_message")
@@ -263,7 +264,8 @@ class DataStorePreferencesRepository(
                 ) ?: InterruptionFilterState.UNKNOWN,
                 appliedInterruptionFilter = InterruptionFilterState.fromNameOrNull(
                     prefs[Keys.EMERGENCY_APPLIED_FILTER]
-                ) ?: InterruptionFilterState.UNKNOWN
+                ) ?: InterruptionFilterState.UNKNOWN,
+                alertDismissed = prefs[Keys.EMERGENCY_ALERT_DISMISSED] ?: false
             )
         } else null
 
@@ -309,6 +311,7 @@ class DataStorePreferencesRepository(
             prefs[Keys.EMERGENCY_APP_CHANGED_MODE] = session.appChangedModeSuccessfully
             prefs[Keys.EMERGENCY_PREV_FILTER] = session.previousInterruptionFilter.name
             prefs[Keys.EMERGENCY_APPLIED_FILTER] = session.appliedInterruptionFilter.name
+            prefs[Keys.EMERGENCY_ALERT_DISMISSED] = session.alertDismissed
         } else {
             prefs.remove(Keys.EMERGENCY_SESSION_ID)
             prefs.remove(Keys.EMERGENCY_PREV_MODE)
@@ -317,6 +320,7 @@ class DataStorePreferencesRepository(
             prefs.remove(Keys.EMERGENCY_APP_CHANGED_MODE)
             prefs.remove(Keys.EMERGENCY_PREV_FILTER)
             prefs.remove(Keys.EMERGENCY_APPLIED_FILTER)
+            prefs.remove(Keys.EMERGENCY_ALERT_DISMISSED)
         }
 
         if (state.cooldownEndAtMillis != null) {
