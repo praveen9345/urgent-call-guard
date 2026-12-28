@@ -205,7 +205,10 @@ class AndroidEmergencyNotifier(
             .setStyle(NotificationCompat.BigTextStyle().bigText(body))
             .setPriority(NotificationCompat.PRIORITY_HIGH)
             .setCategory(NotificationCompat.CATEGORY_STATUS)
-            .setOngoing(true)
+            // Never ongoing: user must always be able to swipe/tap it away
+            // (stuck-popup bug 2026-12-28). Restore timer keeps running.
+            .setOngoing(false)
+            .setAutoCancel(true)
             .setOnlyAlertOnce(true)
             .setContentIntent(openPendingIntent)
             .addAction(
@@ -277,11 +280,12 @@ class AndroidEmergencyNotifier(
         if (!canPostNotifications()) return
         ensureChannels()
         val loc = LocaleHelper.localizedContext(context)
-        val openIntent = Intent(context, MainActivity::class.java).apply {
-            flags = Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TOP
+        // Tap = open app + stop alert + dismiss (AlertLifecycle.Tap).
+        val tapIntent = Intent(context, RestorationReceiver::class.java).apply {
+            action = RestorationReceiver.ACTION_TAP_ESCALATION
         }
-        val openPending = PendingIntent.getActivity(
-            context, REQ_OPEN_MAIN, openIntent,
+        val openPending = PendingIntent.getBroadcast(
+            context, REQ_TAP_ESCALATION, tapIntent,
             PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE
         )
         val stopIntent = Intent(context, RestorationReceiver::class.java).apply {
@@ -316,15 +320,17 @@ class AndroidEmergencyNotifier(
                 else NotificationCompat.PRIORITY_MAX
             )
             .setCategory(NotificationCompat.CATEGORY_ALARM)
-            .setOngoing(!gentle)
-            .setAutoCancel(gentle)
+            // Dismissible always: swipe/tap/Stop/Snooze all end it.
+            // No FLAG_INSISTENT: alarm sound must not loop forever
+            // (phone-hang + stuck popup bug 2026-12-28).
+            .setOngoing(false)
+            .setAutoCancel(true)
+            .setTimeoutAfter(AlertLifecycle.ALERT_TIMEOUT_MILLIS)
+            .setDeleteIntent(snoozePending)
             .setContentIntent(openPending)
             .addAction(0, loc.getString(R.string.notif_escalation_stop), stopPending)
             .addAction(0, loc.getString(R.string.notif_escalation_snooze), snoozePending)
             .build()
-        if (!gentle) {
-            notification.flags = notification.flags or android.app.Notification.FLAG_INSISTENT
-        }
         runCatching {
             NotificationManagerCompat.from(context).notify(NOTIF_ID_ESCALATION, notification)
         }
@@ -332,9 +338,47 @@ class AndroidEmergencyNotifier(
             startEscalatingVibration()
             startFlashBlink()
         }
+        scheduleAlertTimeout(missedCallCount)
+    }
+
+    private val alertHandler = Handler(Looper.getMainLooper())
+    @Volatile private var alertGeneration = 0
+
+    /** After 60s: silence + replace loud popup with quiet summary. */
+    private fun scheduleAlertTimeout(missedCallCount: Int) {
+        val generation = ++alertGeneration
+        alertHandler.postDelayed({
+            if (generation != alertGeneration) return@postDelayed
+            stopFlashBlink()
+            runCatching { vibrator()?.cancel() }
+            val loc = LocaleHelper.localizedContext(context)
+            val tapIntent = Intent(context, RestorationReceiver::class.java).apply {
+                action = RestorationReceiver.ACTION_TAP_ESCALATION
+            }
+            val tapPending = PendingIntent.getBroadcast(
+                context, REQ_TAP_ESCALATION, tapIntent,
+                PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE
+            )
+            val summary = NotificationCompat.Builder(context, CHANNEL_GENTLE_ID)
+                .setSmallIcon(R.drawable.ic_stat_urgentcall)
+                .setLargeIcon(largeIconBitmap)
+                .setContentTitle(loc.getString(R.string.notif_escalation_title, missedCallCount))
+                .setContentText(loc.getString(R.string.notif_escalation_body_gentle))
+                .setPriority(NotificationCompat.PRIORITY_DEFAULT)
+                .setOngoing(false)
+                .setAutoCancel(true)
+                .setSilent(true)
+                .setContentIntent(tapPending)
+                .build()
+            runCatching {
+                NotificationManagerCompat.from(context).notify(NOTIF_ID_ESCALATION, summary)
+            }
+        }, AlertLifecycle.ALERT_TIMEOUT_MILLIS)
     }
 
     override fun dismissEscalationAlert() {
+        alertGeneration++
+        alertHandler.removeCallbacksAndMessages(null)
         stopFlashBlink()
         runCatching { vibrator()?.cancel() }
         runCatching { NotificationManagerCompat.from(context).cancel(NOTIF_ID_ESCALATION) }
@@ -458,12 +502,14 @@ class AndroidEmergencyNotifier(
         const val CHANNEL_STATUS_ID = "protection_status"
         private const val NOTIF_ID_EMERGENCY = 1001
         private const val NOTIF_ID_WARNING = 1002
-        private const val NOTIF_ID_ESCALATION = 1003
+        // Same ID as emergency-active: ONE urgent popup, never stacked.
+        private const val NOTIF_ID_ESCALATION = NOTIF_ID_EMERGENCY
         const val NOTIF_ID_STATUS = 1004
         private const val REQ_OPEN_MAIN = 2001
         private const val REQ_END_EMERGENCY = 2002
         private const val REQ_OPEN_ALERTS = 2003
         private const val REQ_STOP_ESCALATION = 2004
         private const val REQ_SNOOZE_ESCALATION = 2005
+        private const val REQ_TAP_ESCALATION = 2006
     }
 }

@@ -3,7 +3,9 @@ package com.example.domain
 import com.example.model.HistorySeverity
 import com.example.model.InterruptionFilterState
 import com.example.model.RingerModeState
+import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.delay
+import kotlinx.coroutines.withContext
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
@@ -36,7 +38,11 @@ class TestProtectionRunner(
     private val _state = MutableStateFlow<TestProtectionUiState>(TestProtectionUiState.Idle)
     val state: StateFlow<TestProtectionUiState> = _state.asStateFlow()
 
-    suspend fun runTest(): TestProtectionUiState {
+    // IO: ringer/DND restore settles with sleeps — never on main thread
+    // (phone-hang bug 2026-12-28).
+    suspend fun runTest(): TestProtectionUiState = withContext(Dispatchers.IO) { runTestInternal() }
+
+    private suspend fun runTestInternal(): TestProtectionUiState {
         val originalMode = escalationEngine.recordTestStarted()
         var originalFilter = ringerController.getCurrentInterruptionFilter()
         var appliedFilter = InterruptionFilterState.UNKNOWN
@@ -119,7 +125,9 @@ class TestProtectionRunner(
         return completeRestoration(originalMode, originalFilter, appliedFilter)
     }
 
-    suspend fun cancelAndRestore() {
+    suspend fun cancelAndRestore() = withContext(Dispatchers.IO) { cancelAndRestoreInternal() }
+
+    private suspend fun cancelAndRestoreInternal() {
         val current = _state.value
         if (current is TestProtectionUiState.Running) {
             safelyRestoreAfterCancel(

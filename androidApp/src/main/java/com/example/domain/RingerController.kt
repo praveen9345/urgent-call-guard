@@ -115,12 +115,17 @@ class AndroidRingerController(
         }.getOrDefault(InterruptionFilterState.UNKNOWN)
     }
 
-    private fun settle() {
-        runCatching { SystemClock.sleep(SETTLE_MILLIS) }
-    }
+    // Bounded settle for async OEM zen/ringer linkage. Callers run on IO
+    // (listener/receiver/test/health); NEVER sleep the main thread —
+    // that froze the phone during Try-it-now (2026-12-28). On main,
+    // skip the sleep rather than hang the UI.
+    private fun settle() = settleFor(SETTLE_MILLIS)
 
-    private fun settleLong() {
-        runCatching { SystemClock.sleep(SETTLE_LONG_MILLIS) }
+    private fun settleLong() = settleFor(SETTLE_LONG_MILLIS)
+
+    private fun settleFor(millis: Long) {
+        if (android.os.Looper.myLooper() == android.os.Looper.getMainLooper()) return
+        runCatching { SystemClock.sleep(millis) }
     }
 
     private fun diagnostic(): String =

@@ -38,7 +38,9 @@ import kotlinx.coroutines.flow.flow
 import kotlinx.coroutines.flow.flowOf
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.isActive
+import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.withContext
 
 @OptIn(kotlinx.coroutines.ExperimentalCoroutinesApi::class)
 class MainViewModel(
@@ -241,7 +243,9 @@ class MainViewModel(
                 }
             }
 
-            val health = container.escalationEngine.refreshPermissionAndDialerHealth()
+            val health = withContext(Dispatchers.IO) {
+                container.escalationEngine.refreshPermissionAndDialerHealth()
+            }
             permissionHealthFlow.value = health
             ringerModeFlow.value = container.ringerController.getCurrentRingerMode()
 
@@ -355,7 +359,7 @@ class MainViewModel(
 
     fun startTestProtection() {
         if (testJob?.isActive == true) return
-        testJob = viewModelScope.launch {
+        testJob = viewModelScope.launch(Dispatchers.IO) {
             container.testProtectionRunner.runTest()
             refreshEnvironmentState()
         }
