@@ -35,11 +35,13 @@ def decode_output(data):
     return str(data)
 
 
-def run(cmd, check=True):
+def run(cmd, check=True, print_full=False):
     print("+", " ".join(cmd), flush=True)
     proc = subprocess.run(cmd, capture_output=True)
     out = decode_output(proc.stdout) + decode_output(proc.stderr)
-    print(out[-4000:], flush=True)
+    # Call-injection stage: FULL output to job log. Tail-truncation hid
+    # diagnostics in the artifact only (e11956b); never again.
+    print(out if print_full else out[-4000:], flush=True)
     if check and proc.returncode != 0:
         raise SystemExit("FAILED (%d): %s" % (proc.returncode, " ".join(cmd)))
     return proc.returncode, out
@@ -71,7 +73,7 @@ def main():
                 failures.append(cls)
         if not failures:
             code, out = run(["bash", "tools/deep_test/emulator_call_test.sh"],
-                            check=False)
+                            check=False, print_full=True)
             with open(os.path.join(LOG_DIR, "emulator_call_test.log"),
                       "w", errors="replace") as fh:
                 fh.write(out)

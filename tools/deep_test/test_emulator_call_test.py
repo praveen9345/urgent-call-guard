@@ -1,5 +1,7 @@
+import io
 import subprocess
 import unittest
+from contextlib import redirect_stdout
 from unittest import mock
 
 import emulator_call_test as ect
@@ -48,6 +50,29 @@ class BinaryDiagnosticsTest(unittest.TestCase):
         self.assertEqual(0, code)
         self.assertIn("ok\ufffd", out)
         self.assertIn("err\ufffd", out)
+
+
+class JobLogDiagnosticsTest(unittest.TestCase):
+    def test_orchestrator_print_full_not_truncated(self):
+        marker = "DIAGNOSTIC poll: ringer=NORMAL"
+        proc = subprocess.CompletedProcess(
+            [], 1, stdout=(marker + "\n" + "x" * 9000).encode(),
+            stderr=b"")
+        buf = io.StringIO()
+        with mock.patch.object(orch.subprocess, "run", return_value=proc), \
+                redirect_stdout(buf):
+            orch.run(["bash", "tools/deep_test/emulator_call_test.sh"],
+                     check=False, print_full=True)
+        self.assertIn(marker, buf.getvalue())
+        self.assertGreater(len(buf.getvalue()), 9000)
+
+    def test_diagnostics_header_printed_to_stdout(self):
+        buf = io.StringIO()
+        with mock.patch.object(ect, "adb_full", return_value="ok"), \
+                mock.patch.object(ect, "adb", return_value="ok"), \
+                redirect_stdout(buf):
+            ect.run_diagnostics()
+        self.assertIn("DIAGNOSTICS (job log)", buf.getvalue())
 
 
 if __name__ == "__main__":

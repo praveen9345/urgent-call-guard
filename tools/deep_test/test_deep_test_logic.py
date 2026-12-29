@@ -10,7 +10,8 @@ from deep_test_logic import (
     INSTRUMENT_CLASSES, LISTENER_COMPONENT, PACKAGE, TEST_PACKAGE,
     grant_commands, instrument_command, package_installed,
     call_state, emu_command_ok, missed_notification_present,
-    parse_instrument_output, ringer_mode_is_normal,
+    audio_diagnostic_summary, parse_instrument_output, ringer_mode,
+    ringer_mode_is_normal, ringer_mode_is_silent,
     urgent_notification_present,
 )
 
@@ -103,6 +104,41 @@ class RingerModeTest(unittest.TestCase):
         for text in ("Ringer mode = SILENT", "Ringer mode = VIBRATE",
                      "", None):
             self.assertFalse(ringer_mode_is_normal(text), text)
+
+    # Real AOSP section from artifact e11956b audio.log: app HAD rung
+    # loud; old one-line regex never matched, harness timed out.
+    REAL_NORMAL = ("Ringer mode: \n"
+                   "- ringer mode affected streams = 0x1a6\n"
+                   "- ringer mode muted streams = 0x0\n"
+                   "- mode (internal) = NORMAL\n"
+                   "- mode (external) = NORMAL\n"
+                   "- zen mode:ZEN_MODE_OFF\n")
+    REAL_SILENT = ("Ringer mode: \n"
+                   "- mode (internal) = SILENT\n"
+                   "- mode (external) = SILENT\n"
+                   "- zen mode:ZEN_MODE_IMPORTANT_INTERRUPTIONS\n"
+                   "- ringer mode muted streams = 0x1a6\n")
+
+    def test_real_aosp_section_normal(self):
+        self.assertTrue(ringer_mode_is_normal(self.REAL_NORMAL))
+        self.assertFalse(ringer_mode_is_silent(self.REAL_NORMAL))
+        self.assertEqual("NORMAL", ringer_mode(self.REAL_NORMAL))
+
+    def test_real_aosp_section_silent(self):
+        self.assertFalse(ringer_mode_is_normal(self.REAL_SILENT))
+        self.assertTrue(ringer_mode_is_silent(self.REAL_SILENT))
+
+    def test_external_wins_over_internal(self):
+        text = ("- mode (internal) = NORMAL\n"
+                "- mode (external) = SILENT\n")
+        self.assertFalse(ringer_mode_is_normal(text))
+        self.assertTrue(ringer_mode_is_silent(text))
+
+    def test_diagnostic_summary(self):
+        self.assertEqual("ringer=NORMAL zen=ZEN_MODE_OFF muted=0x0",
+                         audio_diagnostic_summary(self.REAL_NORMAL))
+        self.assertEqual("ringer=? zen=? muted=?",
+                         audio_diagnostic_summary(""))
 
 
 class PackageInstalledTest(unittest.TestCase):

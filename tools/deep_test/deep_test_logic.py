@@ -76,13 +76,51 @@ def parse_instrument_output(text):
     return False, "no OK marker in instrumentation output"
 
 
-def ringer_mode_is_normal(dumpsys_audio):
-    """dumpsys audio wording varies by Android version; accept the known
-    shapes, never match SILENT/VIBRATE."""
+def ringer_mode(dumpsys_audio):
+    """Reported ringer mode from dumpsys audio, or None.
+
+    Real AOSP format (artifact run e11956b, audio.log) is a section:
+        Ringer mode:
+        - mode (internal) = NORMAL
+        - mode (external) = NORMAL
+        - zen mode:ZEN_MODE_OFF
+    The old regex required "ringer mode: NORMAL" on one line, which
+    NEVER matches that section -- the app had rung loud (external
+    NORMAL, muted streams 0x0) while the harness polled to timeout.
+    External is what AudioManager.getRingerMode() reports, so it wins
+    over internal; legacy one-line shape kept for older dumps.
+    """
     if not dumpsys_audio:
-        return False
-    return re.search(r"ringer mode\s*[=:]\s*NORMAL\b",
-                     dumpsys_audio, re.IGNORECASE) is not None
+        return None
+    for pattern in (r"mode\s*\(external\)\s*=\s*(NORMAL|SILENT|VIBRATE)\b",
+                    r"ringer mode\s*[=:]\s*(NORMAL|SILENT|VIBRATE)\b",
+                    r"mode\s*\(internal\)\s*=\s*(NORMAL|SILENT|VIBRATE)\b"):
+        m = re.search(pattern, dumpsys_audio, re.IGNORECASE)
+        if m:
+            return m.group(1).upper()
+    return None
+
+
+def ringer_mode_is_normal(dumpsys_audio):
+    return ringer_mode(dumpsys_audio) == "NORMAL"
+
+
+def ringer_mode_is_silent(dumpsys_audio):
+    return ringer_mode(dumpsys_audio) == "SILENT"
+
+
+def audio_diagnostic_summary(dumpsys_audio):
+    """One-line ringer/zen evidence for the JOB LOG (artifact alone hid
+    the e11956b root cause). Pure parser, unit-tested."""
+    if not dumpsys_audio:
+        return "ringer=? zen=? muted=?"
+    zen = re.search(r"zen mode\s*:\s*(\S+)", dumpsys_audio, re.IGNORECASE)
+    muted = re.search(r"ringer mode muted streams\s*=\s*(\S+)",
+                      dumpsys_audio, re.IGNORECASE)
+    return "ringer=%s zen=%s muted=%s" % (
+        ringer_mode(dumpsys_audio) or "?",
+        zen.group(1) if zen else "?",
+        muted.group(1) if muted else "?")
 
 
 def package_installed(pm_path_output, pkg=PACKAGE):

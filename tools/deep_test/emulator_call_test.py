@@ -10,8 +10,9 @@ import os
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from deep_test_logic import (  # noqa: E402
-    PACKAGE, call_state, emu_command_ok, missed_notification_present,
-    package_installed, ringer_mode_is_normal, urgent_notification_present,
+    PACKAGE, audio_diagnostic_summary, call_state, emu_command_ok,
+    missed_notification_present, package_installed, ringer_mode_is_normal,
+    ringer_mode_is_silent, urgent_notification_present,
 )
 
 NUM = "15551234567"
@@ -43,8 +44,17 @@ def adb_full(*args):
     return _adb(args, 12000)
 
 
+def adb_quiet(*args):
+    """Full output, no dump printed; caller prints summary to job log."""
+    proc = subprocess.run(["adb"] + list(args), capture_output=True,
+                          timeout=60)
+    return decode_output(proc.stdout) + decode_output(proc.stderr)
+
+
 def run_diagnostics():
-    """Evidence only: a diagnostic failure must never mask the real FAIL."""
+    """Evidence only: a diagnostic failure must never mask the real FAIL.
+    Printed to stdout = JOB LOG, not artifact-only (e11956b lesson)."""
+    print("== DIAGNOSTICS (job log) ==", flush=True)
     commands = [
         (adb_full, ("shell", "dumpsys", "audio")),
         (adb, ("shell", "settings", "get", "global", "zen_mode")),
@@ -103,14 +113,22 @@ def main():
         print("FAIL package not installed:", PACKAGE)
         return 1
     print("== before (expect Silent) ==")
-    adb("shell", "dumpsys", "audio")
+    before = adb_quiet("shell", "dumpsys", "audio")
+    print("DIAGNOSTIC before:", audio_diagnostic_summary(before), flush=True)
+    if not ringer_mode_is_silent(before):
+        print("FAIL before-state not Silent; test would prove nothing")
+        run_diagnostics()
+        return 1
     if not missed(1):
         return 1
     if not missed(2):
         return 1
     print("== after 2 missed: poll ringer Normal (async engine) ==")
-    ok = poll(lambda: ringer_mode_is_normal(
-        adb("shell", "dumpsys", "audio")), 25, "ringer Normal")
+    def ringer_normal():
+        dump = adb_quiet("shell", "dumpsys", "audio")
+        print("DIAGNOSTIC poll:", audio_diagnostic_summary(dump), flush=True)
+        return ringer_mode_is_normal(dump)
+    ok = poll(ringer_normal, 25, "ringer Normal")
     dump = adb("shell", "dumpsys", "notification", "--noredact")
     print("urgent notification present:",
           urgent_notification_present(dump), flush=True)
@@ -129,7 +147,9 @@ def main():
     ringing = poll(lambda: call_state(adb("shell", "dumpsys",
                                           "telephony.registry")) == 1,
                    20, "3rd call ringing")
-    loud = ringer_mode_is_normal(adb("shell", "dumpsys", "audio"))
+    dump3 = adb_quiet("shell", "dumpsys", "audio")
+    print("DIAGNOSTIC 3rd:", audio_diagnostic_summary(dump3), flush=True)
+    loud = ringer_mode_is_normal(dump3)
     adb("emu", "gsm", "cancel", NUM)
     print("3rd ringing=%s ringerNormal=%s" % (ringing, loud))
     return 0 if (ringing and loud) else 1
