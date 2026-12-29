@@ -1,0 +1,115 @@
+#!/usr/bin/env python3
+"""Unit tests for deep_test_logic (user rule: unit test every new code).
+Run: python3 -m unittest discover -s tools/deep_test -p 'test_*.py'
+Also run in deep-test-emulator.yml before the emulator starts."""
+import unittest
+
+from deep_test_logic import (
+    INSTRUMENT_CLASSES, LISTENER_COMPONENT, PACKAGE, TEST_PACKAGE,
+    grant_commands, instrument_command, package_installed,
+    parse_instrument_output, ringer_mode_is_normal,
+)
+
+
+class PackageGuardTest(unittest.TestCase):
+    def test_package_is_play_application_id(self):
+        self.assertEqual(PACKAGE, "com.aistudio.urgentcallguard.k7m2px")
+        self.assertEqual(TEST_PACKAGE, PACKAGE + ".test")
+        self.assertTrue(LISTENER_COMPONENT.startswith(PACKAGE + "/"))
+
+    def test_wrong_package_rejected_everywhere(self):
+        with self.assertRaises(ValueError):
+            grant_commands("com.urgentcallguard")
+        with self.assertRaises(ValueError):
+            package_installed("package:/x/base.apk", "com.urgentcallguard")
+        with self.assertRaises(ValueError):
+            instrument_command(INSTRUMENT_CLASSES[0], "com.urgentcallguard")
+
+
+class GrantCommandsTest(unittest.TestCase):
+    def test_all_special_accesses_correct_package(self):
+        flat = [" ".join(c) for c in grant_commands()]
+        joined = "\n".join(flat)
+        self.assertIn("pm grant %s android.permission.POST_NOTIFICATIONS"
+                      % PACKAGE, joined)
+        self.assertIn("allow_listener " + LISTENER_COMPONENT, joined)
+        self.assertIn("enabled_notification_listeners "
+                      + LISTENER_COMPONENT, joined)
+        self.assertIn("allow_dnd " + PACKAGE, joined)
+        self.assertIn("deviceidle whitelist +" + PACKAGE, joined)
+        # Regression: bare wrong package must never appear.
+        self.assertNotIn(" com.urgentcallguard ", joined + " ")
+        self.assertNotIn("com.urgentcallguard/", joined)
+
+
+class InstrumentCommandTest(unittest.TestCase):
+    def test_command_shape_and_order(self):
+        self.assertEqual(
+            INSTRUMENT_CLASSES[-1], "com.example.AudibleCoreInstrumentedTest",
+            "Audible must run last: leaves monitoring ON + Silent")
+        for cls in INSTRUMENT_CLASSES:
+            cmd = instrument_command(cls)
+            self.assertEqual(cmd[:4], ["shell", "am", "instrument", "-w"])
+            self.assertIn(cls, cmd)
+            self.assertTrue(cmd[-1].startswith(TEST_PACKAGE + "/"))
+
+    def test_unknown_class_rejected(self):
+        with self.assertRaises(ValueError):
+            instrument_command("com.example.NopeTest")
+
+
+class ParseInstrumentOutputTest(unittest.TestCase):
+    def test_ok(self):
+        self.assertEqual(parse_instrument_output("OK (1 test)"),
+                         (True, "OK (1 tests)"))
+        self.assertTrue(parse_instrument_output(
+            "Time: 12.3\n\nOK (2 tests)\n")[0])
+
+    def test_failures_with_counts(self):
+        passed, summary = parse_instrument_output(
+            "FAILURES!!!\nTests run: 2,  Failures: 1")
+        self.assertFalse(passed)
+        self.assertEqual(summary, "Tests run: 2, Failures: 1")
+
+    def test_failures_without_counts(self):
+        self.assertFalse(parse_instrument_output("FAILURES!!!")[0])
+
+    def test_crash_and_failed_markers(self):
+        for text in ("INSTRUMENTATION_FAILED: x", "Process crashed.",
+                     "INSTRUMENTATION_CODE: 0"):
+            self.assertFalse(parse_instrument_output(text)[0], text)
+
+    def test_tests_run_zero_failures(self):
+        self.assertTrue(parse_instrument_output(
+            "Tests run: 3,  Failures: 0")[0])
+
+    def test_empty_and_garbage_fail(self):
+        self.assertFalse(parse_instrument_output("")[0])
+        self.assertFalse(parse_instrument_output("   \n")[0])
+        self.assertFalse(parse_instrument_output("hello")[0])
+
+
+class RingerModeTest(unittest.TestCase):
+    def test_normal_variants(self):
+        for text in ("Ringer mode = NORMAL", "ringer mode: NORMAL",
+                     "RINGER MODE=NORMAL"):
+            self.assertTrue(ringer_mode_is_normal(text), text)
+
+    def test_silent_vibrate_empty(self):
+        for text in ("Ringer mode = SILENT", "Ringer mode = VIBRATE",
+                     "", None):
+            self.assertFalse(ringer_mode_is_normal(text), text)
+
+
+class PackageInstalledTest(unittest.TestCase):
+    def test_installed(self):
+        self.assertTrue(package_installed(
+            "package:/data/app/~~x/base.apk\n"))
+
+    def test_not_installed(self):
+        for text in ("", None, "Error: package not found"):
+            self.assertFalse(package_installed(text), text)
+
+
+if __name__ == "__main__":
+    unittest.main()

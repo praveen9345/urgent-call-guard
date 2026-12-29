@@ -5,6 +5,7 @@ name: Deep Test (Emulator, full permissions)
 # notification listener, DND policy, battery exemption, POST_NOTIFICATIONS.
 # workflow_dispatch only works from the default branch (main, untouched), so
 # also trigger on pushes to the working branch when workflow/test files change.
+# Package everywhere: com.aistudio.urgentcallguard.k7m2px (Play applicationId).
 on:
   workflow_dispatch:
   push:
@@ -14,11 +15,33 @@ on:
       - 'androidApp/src/androidTest/**'
       - 'tools/deep_test/**'
 
+permissions:
+  contents: read
+
+concurrency:
+  group: deep-test-${{ github.ref }}
+  cancel-in-progress: true
+
 jobs:
   deep-test:
     runs-on: ubuntu-latest
+    timeout-minutes: 35
     steps:
       - uses: actions/checkout@v5
+      # REQUIRED on Linux runners (reactivecircus docs): without KVM group
+      # perms the emulator falls back to software CPU emulation, which is
+      # unsupported for x86_64 images and the emulator never boots
+      # (run 52504012449). Fail early and clearly if /dev/kvm is unusable.
+      - name: Enable KVM group perms
+        run: |
+          echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
+          sudo udevadm control --reload-rules
+          sudo udevadm trigger --name-match=kvm
+          ls -l /dev/kvm
+          test -r /dev/kvm && test -w /dev/kvm || {
+            echo "::error::/dev/kvm not readable/writable after udev rule; emulator would use unsupported software CPU emulation"
+            exit 1
+          }
       - uses: actions/setup-java@v5
         with:
           distribution: temurin
@@ -26,11 +49,20 @@ jobs:
       - uses: gradle/actions/setup-gradle@v5
         with:
           gradle-version: '9.3.1'
+      - name: Unit tests for deep-test script logic
+        run: python3 -m unittest discover -s tools/deep_test -p 'test_*.py' -v
       - name: Generate throwaway debug keystore (not committed)
         run: |
           keytool -genkeypair -v -keystore debug.keystore -storepass android \
             -keypass android -alias androiddebugkey -keyalg RSA -keysize 2048 \
             -validity 10000 -dname "CN=Android Debug,O=Android,C=US"
+      # Build BEFORE the emulator boots: emulator time is test time only,
+      # and a compile failure fails fast without a booted emulator.
+      - name: Build debug + instrumentation APKs
+        run: |
+          ./gradlew :androidApp:assembleDebug :androidApp:assembleDebugAndroidTest --no-daemon
+          ls -lh androidApp/build/outputs/apk/debug/androidApp-debug.apk \
+                 androidApp/build/outputs/apk/androidTest/debug/androidApp-debug-androidTest.apk
       - name: Emulator instrumentation deep test
         uses: reactivecircus/android-emulator-runner@v2
         with:
@@ -38,15 +70,17 @@ jobs:
           target: google_apis
           arch: x86_64
           profile: pixel_6
-          script: |
-            gradle :androidApp:connectedDebugAndroidTest --no-daemon
-            bash tools/deep_test/emulator_call_test.sh
-            adb shell dumpsys meminfo com.aistudio.urgentcallguard.k7m2px | head -30
-            adb logcat -d | grep -iE "FATAL|ANR|urgentcall" | head -50 || true
-      - name: Upload test reports
+          disable-animations: true
+          # No -noaudio: Test Protection sound path must run for real.
+          emulator-options: -no-snapshot-save -no-window -gpu swiftshader_indirect -no-boot-anim -camera-back none
+          script: python3 tools/deep_test/run_emulator_deep_test.py
+      - name: Upload test reports and logs
         if: always()
         uses: actions/upload-artifact@v6
         with:
           name: deep-test-reports
-          path: androidApp/build/reports/androidTests/
+          path: |
+            deep-test-logs/
+            androidApp/build/reports/androidTests/
+          if-no-files-found: ignore
           retention-days: 14

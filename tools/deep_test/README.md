@@ -12,11 +12,16 @@ battery exemption **cannot** be granted on Sauce free/public devices.
 (POST_NOTIFICATIONS). `appium:permissions` is iOS-simulator only.
 
 ## Best free route (implemented)
-1. **GitHub Actions emulator** — `.github/workflows/deep-test-emulator.yml`
-   (manual dispatch only). Full adb shell grants all special accesses;
-   `DeepPermissionInstrumentedTest` asserts the app sees listener + DND +
-   POST_NOTIFICATIONS + battery exemption, launches, prints meminfo +
-   notification dump. Free on public repo minutes.
+1. **GitHub Actions emulator** — `.github/workflows/deep-test-emulator.yml`.
+   KVM udev rule step is REQUIRED on Linux runners or the x86_64 emulator
+   falls back to unsupported software CPU emulation and never boots
+   (run 52504012449). APKs build before the emulator boots;
+   `run_emulator_deep_test.py` installs app+test APKs, grants all special
+   accesses, runs instrumentation classes explicitly (Audible last,
+   leaves monitoring ON + Silent), then injects missed calls. NOT
+   connectedDebugAndroidTest: that uninstalls the app afterwards.
+   Package: `com.aistudio.urgentcallguard.k7m2px` everywhere
+   (deep_test_logic.py guards it; unit tests in test_deep_test_logic.py).
 2. **Sauce Appium** — `sauce_appium_test.py`: real-device UI smoke,
    autoGrantPermissions, Device Vitals (enable Instrumentation + Vitals in
    App Management → Settings first), video/logs. Env: SAUCE_USERNAME,
@@ -28,11 +33,13 @@ battery exemption **cannot** be granted on Sauce free/public devices.
 
 ## Grant commands (emulator/local adb)
 ```
-adb shell pm grant <pkg> android.permission.POST_NOTIFICATIONS
-adb shell cmd notification allow_listener <pkg>/com.example.notification.MissedCallNotificationListener
-adb shell settings put secure enabled_notification_listeners <pkg>/com.example.notification.MissedCallNotificationListener
-adb shell cmd notification allow_dnd <pkg>
-adb shell dumpsys deviceidle whitelist +<pkg>
+PKG=com.aistudio.urgentcallguard.k7m2px
+adb shell pm grant $PKG android.permission.POST_NOTIFICATIONS
+adb shell cmd notification allow_listener $PKG/com.example.notification.MissedCallNotificationListener
+adb shell settings put secure enabled_notification_listeners $PKG/com.example.notification.MissedCallNotificationListener
+adb shell cmd notification allow_dnd $PKG
+adb shell dumpsys deviceidle whitelist +$PKG
+adb shell dumpsys meminfo $PKG
 ```
 
 ## What each route proves

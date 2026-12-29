@@ -39,3 +39,4 @@ keystore.properties
 
 # AI Studio container / chat media artifacts
 public/
+__pycache__/

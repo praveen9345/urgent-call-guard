@@ -1,0 +1,96 @@
+#!/usr/bin/env python3
+"""Pure logic for the emulator deep test (unit-tested, no adb here).
+
+Single source of truth for the package name: the Play applicationId is
+com.aistudio.urgentcallguard.k7m2px — NOT com.urgentcallguard (that was
+the bug in earlier dumpsys/grants). grant_commands() refuses any other
+package so the mistake cannot silently come back.
+"""
+import re
+
+PACKAGE = "com.aistudio.urgentcallguard.k7m2px"
+TEST_PACKAGE = PACKAGE + ".test"
+LISTENER_COMPONENT = PACKAGE + "/com.example.notification.MissedCallNotificationListener"
+RUNNER = "androidx.test.runner.AndroidJUnitRunner"
+
+# Explicit order: Audible last, it leaves monitoring ON + Silent for the
+# missed-call injection script that runs after instrumentation.
+INSTRUMENT_CLASSES = (
+    "com.example.DeepPermissionInstrumentedTest",
+    "com.example.AudibleCoreInstrumentedTest",
+)
+
+
+def _require_package(pkg):
+    if pkg != PACKAGE:
+        raise ValueError(
+            "wrong package %r: deep test must use %s" % (pkg, PACKAGE))
+    return pkg
+
+
+def grant_commands(pkg=PACKAGE):
+    """adb shell commands granting every special access, correct package."""
+    _require_package(pkg)
+    return [
+        ["pm", "grant", pkg, "android.permission.POST_NOTIFICATIONS"],
+        ["cmd", "notification", "allow_listener", LISTENER_COMPONENT],
+        ["settings", "put", "secure", "enabled_notification_listeners",
+         LISTENER_COMPONENT],
+        ["cmd", "notification", "allow_dnd", pkg],
+        ["dumpsys", "deviceidle", "whitelist", "+" + pkg],
+    ]
+
+
+def instrument_command(test_class, pkg=PACKAGE):
+    """am instrument for one class; leaves the app installed afterwards
+    (unlike connectedDebugAndroidTest, which uninstalls app + test APK,
+    so the missed-call script after it would test nothing)."""
+    _require_package(pkg)
+    if test_class not in INSTRUMENT_CLASSES:
+        raise ValueError("unknown deep-test class %r" % (test_class,))
+    return ["shell", "am", "instrument", "-w", "-r",
+            "-e", "class", test_class,
+            TEST_PACKAGE + "/" + RUNNER]
+
+
+def parse_instrument_output(text):
+    """-> (passed, summary). am instrument exits 0 even on test failure,
+    so the output text is the only reliable signal."""
+    if not text or not text.strip():
+        return False, "empty instrumentation output"
+    if "FAILURES!!!" in text:
+        m = re.search(r"Tests run:\s*(\d+),\s*Failures:\s*(\d+)", text)
+        if m:
+            return False, "Tests run: %s, Failures: %s" % m.groups()
+        return False, "FAILURES!!! in instrumentation output"
+    for marker in ("INSTRUMENTATION_FAILED", "Process crashed",
+                   "INSTRUMENTATION_CODE: 0"):
+        if marker in text:
+            return False, marker
+    m = re.search(r"\bOK \((\d+) tests?\)", text)
+    if m:
+        return True, "OK (%s tests)" % m.group(1)
+    m = re.search(r"Tests run:\s*(\d+),\s*Failures:\s*0\b", text)
+    if m:
+        return True, "Tests run: %s, Failures: 0" % m.group(1)
+    return False, "no OK marker in instrumentation output"
+
+
+def ringer_mode_is_normal(dumpsys_audio):
+    """dumpsys audio wording varies by Android version; accept the known
+    shapes, never match SILENT/VIBRATE."""
+    if not dumpsys_audio:
+        return False
+    return re.search(r"ringer mode\s*[=:]\s*NORMAL\b",
+                     dumpsys_audio, re.IGNORECASE) is not None
+
+
+def package_installed(pm_path_output, pkg=PACKAGE):
+    """`adb shell pm path <pkg>` prints package:/data/app/.../base.apk
+    when installed, nothing when not."""
+    _require_package(pkg)
+    if not pm_path_output:
+        return False
+    return any(line.strip().startswith("package:")
+               and line.strip().endswith(".apk")
+               for line in pm_path_output.splitlines())

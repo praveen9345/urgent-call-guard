@@ -14,12 +14,15 @@ missed() {
   adb emu gsm cancel $NUM; sleep 6
   adb shell dumpsys notification --noredact | grep -iE "missed|urgent|Protection" | head -20 || true
 }
+if ! adb shell pm path "$PKG" | grep -q '^package:.*\.apk'; then
+  echo "FAIL package not installed: $PKG"; exit 1
+fi
 echo "== before (expect Silent) =="; audio
 missed 1
 missed 2
 echo "== after 2 missed (expect Normal + loud) =="; audio
 adb shell dumpsys notification --noredact | grep -A3 -i "$PKG" | head -60 || true
-if adb shell dumpsys audio | grep -qi "ringer mode = NORMAL"; then
+if adb shell dumpsys audio | grep -qiE "ringer mode[[:space:]]*[=:][[:space:]]*NORMAL"; then
   echo "PASS ringer Normal after 2 missed"
 else
   echo "FAIL ringer not Normal after 2 missed"; fail=1
