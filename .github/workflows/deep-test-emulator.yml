@@ -1,10 +1,18 @@
 name: Deep Test (Emulator, full permissions)
 
-# MANUAL ONLY. Free deep-test route: GitHub Actions emulator has full adb
-# shell, so special accesses Sauce free live sessions block can be granted:
+# Free deep-test route: GitHub Actions emulator has full adb shell, so
+# special accesses Sauce free live sessions block can be granted:
 # notification listener, DND policy, battery exemption, POST_NOTIFICATIONS.
+# workflow_dispatch only works from the default branch (main, untouched), so
+# also trigger on pushes to the working branch when workflow/test files change.
 on:
   workflow_dispatch:
+  push:
+    branches: [kmp/phase2-skeleton]
+    paths:
+      - '.github/workflows/deep-test-emulator.yml'
+      - 'androidApp/src/androidTest/**'
+      - 'tools/deep_test/**'
 
 jobs:
   deep-test:
