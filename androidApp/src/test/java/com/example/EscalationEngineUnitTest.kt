@@ -9,6 +9,7 @@ import com.example.domain.RestorationScheduler
 import com.example.domain.RingerController
 import com.example.domain.RingerOperationResult
 import com.example.domain.TestProtectionRunner
+import com.example.domain.TestSoundPlayer
 import com.example.domain.TestProtectionUiState
 import com.example.domain.TimeProvider
 import com.example.model.AppSettings
@@ -628,6 +629,36 @@ class EscalationEngineUnitTest {
         assertEquals(RingerModeState.SILENT, ringer.currentMode)
         assertEquals(InterruptionFilterState.ALL, ringer.currentFilter)
         assertTrue(history.entries.any { it.message.contains("Do Not Disturb off restored") })
+    }
+
+    private class FakeTestSoundPlayer : TestSoundPlayer {
+        var starts = 0; var stops = 0; var playing = false
+        override fun start(): Boolean { starts++; playing = true; return true }
+        override fun stop() { stops++; playing = false }
+    }
+
+    @Test
+    fun `20f test protection plays sound and stops it`() = runTest {
+        val sound = FakeTestSoundPlayer()
+        val runner = TestProtectionRunner(ringer, engine, 2, 1L, sound)
+        val result = runner.runTest()
+        assertTrue(result is TestProtectionUiState.Passed)
+        assertEquals(1, sound.starts)
+        assertTrue(sound.stops >= 1)
+        assertFalse(sound.playing)
+        assertTrue(history.entries.any { it.message.contains("Test sound playing") })
+    }
+
+    @Test
+    fun `20g test cancel stops sound`() = runTest {
+        val sound = FakeTestSoundPlayer()
+        val runner = TestProtectionRunner(ringer, engine, 30, 50L, sound)
+        val job = async { runner.runTest() }
+        kotlinx.coroutines.delay(120)
+        runner.cancelAndRestore()
+        job.cancel()
+        assertEquals(1, sound.starts)
+        assertFalse(sound.playing)
     }
 
     @Test

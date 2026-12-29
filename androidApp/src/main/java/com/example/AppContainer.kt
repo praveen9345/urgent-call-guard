@@ -14,6 +14,7 @@ import com.example.domain.PermissionStatusChecker
 import com.example.domain.RestorationScheduler
 import com.example.domain.RingerController
 import com.example.domain.SystemTimeProvider
+import com.example.domain.AndroidTestSoundPlayer
 import com.example.domain.TestProtectionRunner
 import com.example.domain.TimeProvider
 import com.example.notification.AndroidDialerCandidateDetector
@@ -59,7 +60,8 @@ class AppContainer(context: Context) {
 
     val testProtectionRunner: TestProtectionRunner = TestProtectionRunner(
         ringerController = ringerController,
-        escalationEngine = escalationEngine
+        escalationEngine = escalationEngine,
+        soundPlayer = AndroidTestSoundPlayer(appContext)
     )
 
     fun setListenerConnected(connected: Boolean) {

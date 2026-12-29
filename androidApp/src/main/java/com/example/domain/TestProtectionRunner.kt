@@ -37,7 +37,8 @@ class TestProtectionRunner(
     private val ringerController: RingerController,
     private val escalationEngine: EscalationEngine,
     private val durationSeconds: Int = 10,
-    private val tickDelayMillis: Long = 1000L
+    private val tickDelayMillis: Long = 1000L,
+    private val soundPlayer: TestSoundPlayer = NoOpTestSoundPlayer
 ) {
     private val _state = MutableStateFlow<TestProtectionUiState>(TestProtectionUiState.Idle)
     val state: StateFlow<TestProtectionUiState> = _state.asStateFlow()
@@ -118,6 +119,14 @@ class TestProtectionRunner(
             }
         }
 
+        // Audible proof: flipping mode/volume alone makes NO sound.
+        val soundStarted = runCatching { soundPlayer.start() }.getOrDefault(false)
+        escalationEngine.recordTestStep(
+            eventType = if (soundStarted) "TEST_SOUND_STARTED" else "TEST_SOUND_FAILED",
+            message = if (soundStarted) "Test sound playing loud" else "Test sound could not start",
+            result = if (soundStarted) "Playing" else "Failed",
+            severity = if (soundStarted) HistorySeverity.INFO else HistorySeverity.WARNING
+        )
         try {
             for (sec in durationSeconds downTo 1) {
                 _state.value = TestProtectionUiState.Running(
@@ -133,17 +142,20 @@ class TestProtectionRunner(
                 delay(tickDelayMillis)
             }
         } catch (ce: kotlinx.coroutines.CancellationException) {
+            runCatching { soundPlayer.stop() }
             safelyRestoreAfterCancel(originalMode, originalFilter, appliedFilter, previousRingVolume, appliedRingVolume, previousAlarmVolume, appliedAlarmVolume)
             _state.value = TestProtectionUiState.Idle
             throw ce
         }
 
+        runCatching { soundPlayer.stop() }
         return completeRestoration(originalMode, originalFilter, appliedFilter, previousRingVolume, appliedRingVolume, previousAlarmVolume, appliedAlarmVolume)
     }
 
     suspend fun cancelAndRestore() = withContext(Dispatchers.IO) { cancelAndRestoreInternal() }
 
     private suspend fun cancelAndRestoreInternal() {
+        runCatching { soundPlayer.stop() }
         val current = _state.value
         if (current is TestProtectionUiState.Running) {
             safelyRestoreAfterCancel(
