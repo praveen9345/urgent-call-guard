@@ -22,6 +22,7 @@ import androidx.core.app.NotificationManagerCompat
 import androidx.core.content.ContextCompat
 import com.example.MainActivity
 import com.example.domain.NotificationIds
+import com.example.domain.StatusNotificationPolicy
 import com.example.R
 import com.example.i18n.LocaleHelper
 import com.example.model.EmergencySession
@@ -67,6 +68,11 @@ class AndroidEmergencyNotifier(
     // persisted EmergencySession.alertDismissed is the durable record;
     // these guard the in-process repost paths (timeout summary,
     // recovery) even before/without a session row (already-normal).
+    // Protection-status dedup: same content inside 6h never reposts
+    // (frequent popup with no missed call, user 2026-12-29).
+    @Volatile private var lastStatusContentKey: String? = null
+    @Volatile private var lastStatusPostedAtMillis: Long = 0L
+
     @Volatile private var activeAlertSessionId: String? = null
     @Volatile private var dismissedAlertSessionId: String? = null
 
@@ -134,13 +140,14 @@ class AndroidEmergencyNotifier(
         notificationManager.createNotificationChannel(alertChannel)
         notificationManager.createNotificationChannel(escalationChannel)
         notificationManager.createNotificationChannel(gentleChannel)
-        // DEFAULT + silent: visible in the main shade section (LOW hid
-        // it in collapsed Silent, user saw no Protection notification
-        // 2026-12-28), still no sound and no heads-up popup.
+        // LOW + silent (v3): visible in the shade, never heads-up.
+        // v2 DEFAULT kept popping up on Motorola whenever the note
+        // was reposted (user 2026-12-29, no missed call). Importance
+        // is locked per channel ID, hence the new v3 ID.
         val statusChannel = NotificationChannel(
             CHANNEL_STATUS_ID,
             loc.getString(R.string.channel_status_name),
-            NotificationManager.IMPORTANCE_DEFAULT
+            NotificationManager.IMPORTANCE_LOW
         ).apply {
             description = loc.getString(R.string.channel_status_desc)
             setShowBadge(false)
@@ -149,16 +156,33 @@ class AndroidEmergencyNotifier(
         }
         notificationManager.createNotificationChannel(statusChannel)
         runCatching { notificationManager.deleteNotificationChannel("protection_status") }
+        runCatching { notificationManager.deleteNotificationChannel("protection_status_v2") }
     }
 
     override fun showProtectionStatusNotification(missedCallsRequired: Int, windowMinutes: Int) {
         if (!canPostNotifications()) return
         ensureChannels()
         if (!channelEnabled(CHANNEL_STATUS_ID)) return
-        runCatching {
+        // Same content inside 6h: no repost, no re-alert. Watchdog /
+        // health refresh / app open must never popup this note.
+        val key = StatusNotificationPolicy.contentKey(missedCallsRequired, windowMinutes)
+        val now = System.currentTimeMillis()
+        if (!StatusNotificationPolicy.shouldPost(
+                lastStatusContentKey, key, lastStatusPostedAtMillis, now
+            )
+        ) return
+        val posted = runCatching {
             NotificationManagerCompat.from(context)
                 .notify(NOTIF_ID_STATUS, buildProtectionStatusNotification(missedCallsRequired, windowMinutes))
-        }
+        }.isSuccess
+        if (posted) markProtectionStatusPosted(missedCallsRequired, windowMinutes)
+    }
+
+    /** FGS startForeground posted it: record so notify() won't repeat. */
+    fun markProtectionStatusPosted(missedCallsRequired: Int, windowMinutes: Int) {
+        lastStatusContentKey =
+            StatusNotificationPolicy.contentKey(missedCallsRequired, windowMinutes)
+        lastStatusPostedAtMillis = System.currentTimeMillis()
     }
 
     /** Same quiet status notification, built for the foreground service. */
@@ -181,9 +205,12 @@ class AndroidEmergencyNotifier(
             .setLargeIcon(largeIconBitmap)
             .setContentTitle(loc.getString(R.string.notif_protection_on_title))
             .setContentText(body)
-            // Visible FGS status: DEFAULT channel + silent +
-            // onlyAlertOnce = seen in shade, never heads-up/popup.
-            .setPriority(NotificationCompat.PRIORITY_DEFAULT)
+            // Visible FGS status: LOW channel + silent + onlyAlertOnce
+            // + no defaults = seen in shade, never heads-up/popup,
+            // no sound, no vibration, on any repost.
+            .setPriority(NotificationCompat.PRIORITY_LOW)
+            .setDefaults(0)
+            .setVibrate(null)
             .setCategory(NotificationCompat.CATEGORY_STATUS)
             .setOngoing(true)
             .setOnlyAlertOnce(true)
@@ -194,6 +221,8 @@ class AndroidEmergencyNotifier(
     }
 
     override fun dismissProtectionStatusNotification() {
+        lastStatusContentKey = null
+        lastStatusPostedAtMillis = 0L
         runCatching { NotificationManagerCompat.from(context).cancel(NOTIF_ID_STATUS) }
     }
 
@@ -589,7 +618,7 @@ class AndroidEmergencyNotifier(
         const val CHANNEL_ALERTS_ID = "urgent_alerts"
         const val CHANNEL_ESCALATION_ID = "escalation_alert"
         const val CHANNEL_GENTLE_ID = "escalation_gentle"
-        const val CHANNEL_STATUS_ID = "protection_status_v2"
+        const val CHANNEL_STATUS_ID = StatusNotificationPolicy.CHANNEL_ID
         private const val NOTIF_ID_EMERGENCY = NotificationIds.URGENT
         private const val NOTIF_ID_WARNING = NotificationIds.WARNING
         // Same ID as emergency-active: ONE urgent popup, never stacked.

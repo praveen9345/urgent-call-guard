@@ -7,6 +7,7 @@ import com.example.domain.InitOnceGate
 import com.example.domain.NotificationIds
 import com.example.domain.PerfPolicy
 import com.example.domain.ProtectionServicePolicy
+import com.example.domain.StatusNotificationPolicy
 import com.example.model.DialerCandidate
 import com.example.model.PermissionHealth
 import com.example.notification.AndroidDialerCandidateDetector
@@ -82,7 +83,11 @@ class HardRequirementSuretyTest {
 
     @Test
     fun `perf protection notification repost throttled`() {
+        // 6h window: app-open/watchdog passes minutes later never due.
+        assertEquals(6L * 60L * 60L * 1000L, PerfPolicy.STATUS_REPOST_THROTTLE_MILLIS)
         assertFalse(PerfPolicy.statusRepostDue(10_000L, 10_001L))
+        assertFalse(PerfPolicy.statusRepostDue(10_000L, 10_000L + 30_000L))
+        assertFalse(PerfPolicy.statusRepostDue(10_000L, 10_000L + 60L * 60L * 1000L))
         assertTrue(
             PerfPolicy.statusRepostDue(
                 10_000L, 10_000L + PerfPolicy.STATUS_REPOST_THROTTLE_MILLIS
@@ -277,5 +282,69 @@ class HardRequirementSuretyTest {
         assertEquals(null, MissedCallTextRules.parseExplicitMissedCount("Missed call", null, 0))
         assertEquals(null, MissedCallTextRules.parseExplicitMissedCount("1 missed call", null, 0))
         assertEquals(4, MissedCallTextRules.parseExplicitMissedCount("Missed calls", null, 4))
+    }
+
+    // ---- Protection status note: no frequent popup (2026-12-29) ----
+
+    @Test
+    fun `status note same content never reposts inside six hours`() {
+        val key = StatusNotificationPolicy.contentKey(2, 15)
+        val t0 = 1_000_000L
+        // First sighting posts.
+        assertTrue(StatusNotificationPolicy.shouldPost(null, key, 0L, t0))
+        // App open / watchdog / health refresh minutes later: no post.
+        assertFalse(StatusNotificationPolicy.shouldPost(key, key, t0, t0 + 30_000L))
+        assertFalse(StatusNotificationPolicy.shouldPost(key, key, t0, t0 + 5L * 60L * 1000L))
+        assertFalse(StatusNotificationPolicy.shouldPost(key, key, t0, t0 + 60L * 60L * 1000L))
+        // Long window elapsed (swiped-away note may return silently).
+        assertTrue(
+            StatusNotificationPolicy.shouldPost(
+                key, key, t0, t0 + PerfPolicy.STATUS_REPOST_THROTTLE_MILLIS
+            )
+        )
+    }
+
+    @Test
+    fun `status note content change posts once immediately`() {
+        val t0 = 1_000_000L
+        assertTrue(
+            StatusNotificationPolicy.shouldPost(
+                StatusNotificationPolicy.contentKey(2, 15),
+                StatusNotificationPolicy.contentKey(3, 15), t0, t0 + 1_000L
+            )
+        )
+        assertTrue(
+            StatusNotificationPolicy.shouldPost(
+                StatusNotificationPolicy.contentKey(2, 15),
+                StatusNotificationPolicy.contentKey(2, 30), t0, t0 + 1_000L
+            )
+        )
+    }
+
+    @Test
+    fun `status channel low importance visible in shade never heads up`() {
+        // New ID: v2 DEFAULT importance is locked on installed phones.
+        assertEquals("protection_status_v3", StatusNotificationPolicy.CHANNEL_ID)
+        // LOW: above NONE (visible in shade), below DEFAULT (no heads-up).
+        assertTrue(StatusNotificationPolicy.CHANNEL_IMPORTANCE > StatusNotificationPolicy.IMPORTANCE_NONE)
+        assertTrue(StatusNotificationPolicy.CHANNEL_IMPORTANCE < StatusNotificationPolicy.IMPORTANCE_DEFAULT)
+        assertEquals(2, StatusNotificationPolicy.CHANNEL_IMPORTANCE)
+    }
+
+    @Test
+    fun `service start idempotent while running forwards when stopped`() {
+        val t0 = 1_000_000L
+        // Running: repeated start() (app open/watchdog/recovery) no-op.
+        assertFalse(PerfPolicy.shouldForwardServiceStart(true, t0, t0 + 30_000L))
+        assertFalse(PerfPolicy.shouldForwardServiceStart(true, t0, t0 + 60L * 60L * 1000L))
+        // Running + 6h: one forward so a swiped note can return.
+        assertTrue(
+            PerfPolicy.shouldForwardServiceStart(
+                true, t0, t0 + PerfPolicy.STATUS_REPOST_THROTTLE_MILLIS
+            )
+        )
+        // Stopped/killed/fresh process: always forwards immediately.
+        assertTrue(PerfPolicy.shouldForwardServiceStart(false, t0, t0 + 1_000L))
+        assertTrue(PerfPolicy.shouldForwardServiceStart(false, 0L, t0))
     }
 }

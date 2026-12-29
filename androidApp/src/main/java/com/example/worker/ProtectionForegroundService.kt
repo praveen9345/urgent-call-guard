@@ -11,6 +11,7 @@ import com.example.UrgentCallGuardApp
 import com.example.domain.InitOnceGate
 import com.example.domain.PerfPolicy
 import com.example.domain.ProtectionServicePolicy
+import com.example.domain.StatusNotificationPolicy
 import com.example.notification.AndroidEmergencyNotifier
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
@@ -69,35 +70,42 @@ class ProtectionForegroundService : Service() {
 
     private val scope = CoroutineScope(SupervisorJob() + Dispatchers.IO)
     private val initGate = InitOnceGate()
-    @Volatile private var lastStatusPostAtMillis = 0L
+    @Volatile private var lastForegroundContentKey: String? = null
+    @Volatile private var lastForegroundRequired: Int = 2
+    @Volatile private var lastForegroundWindow: Int = 15
 
     override fun onBind(intent: Intent?): IBinder? = null
 
     override fun onStartCommand(intent: Intent?, flags: Int, startId: Int): Int {
         expectedRunning = true
+        running = true
         // Already running: re-starting must be a no-op. Re-running init
         // (notification repost, DataStore reads, recovery) on every
         // start() call was half of an infinite loop slowing the phone.
         if (initGate.isInitialized) {
-            // Android 14+ lets the user swipe the FGS notification away
-            // while the service keeps running; a later start() (app
-            // open / watchdog) must bring the visible Protection note
-            // back. Throttled so this can never become the old loop.
-            val now = System.currentTimeMillis()
-            if (PerfPolicy.statusRepostDue(lastStatusPostAtMillis, now)) {
-                lastStatusPostAtMillis = now
-                scope.launch {
-                    val app2 = application as? UrgentCallGuardApp ?: return@launch
-                    val settings = app2.container.preferencesRepository.getSettings()
-                    app2.container.emergencyNotifier.showProtectionStatusNotification(
-                        settings.missedCallsRequired, settings.detectionWindowMinutes
-                    )
-                }
+            // Already running: start() is a no-op here. The notifier
+            // policy alone decides any repost (content change or 6h,
+            // silent LOW channel) — app open / watchdog / health
+            // refresh must never popup the Protection note again
+            // (user 2026-12-29). start() forwarding is also throttled
+            // to the same window while running (companion guard).
+            // Re-forwarded startForegroundService has a system
+            // deadline: re-promote synchronously with the same
+            // silent LOW note (onlyAlertOnce, no popup), then let
+            // the notifier policy decide any content repost.
+            if (lastForegroundContentKey != null) {
+                startForegroundWith(lastForegroundRequired, lastForegroundWindow, force = true)
+            }
+            scope.launch {
+                val app2 = application as? UrgentCallGuardApp ?: return@launch
+                val settings = app2.container.preferencesRepository.getSettings()
+                app2.container.emergencyNotifier.showProtectionStatusNotification(
+                    settings.missedCallsRequired, settings.detectionWindowMinutes
+                )
             }
             return START_STICKY
         }
         check(initGate.tryInitialize())
-        lastStatusPostAtMillis = System.currentTimeMillis()
         // Foreground immediately (system deadline), real numbers below.
         startForegroundWith(missedCallsRequired = 2, windowMinutes = 15)
         val app = application as? UrgentCallGuardApp
@@ -125,7 +133,11 @@ class ProtectionForegroundService : Service() {
         return START_STICKY
     }
 
-    private fun startForegroundWith(missedCallsRequired: Int, windowMinutes: Int) {
+    private fun startForegroundWith(missedCallsRequired: Int, windowMinutes: Int, force: Boolean = false) {
+        // Same content already foreground: updating the notification
+        // again is what re-alerted/popped it up. Skip entirely.
+        val key = StatusNotificationPolicy.contentKey(missedCallsRequired, windowMinutes)
+        if (!force && key == lastForegroundContentKey) return
         // Reuse the container notifier: a fresh one re-decoded the
         // large-icon bitmap on every call.
         val notifier = (application as? UrgentCallGuardApp)
@@ -144,6 +156,12 @@ class ProtectionForegroundService : Service() {
                 startForeground(AndroidEmergencyNotifier.NOTIF_ID_STATUS, notification)
             }
         }.isSuccess
+        if (promoted) {
+            lastForegroundContentKey = key
+            lastForegroundRequired = missedCallsRequired
+            lastForegroundWindow = windowMinutes
+            notifier.markProtectionStatusPosted(missedCallsRequired, windowMinutes)
+        }
         if (!promoted) {
             // Never silent failure: keep a visible Protection note and
             // warn; health job / next app open retries the service.
@@ -158,6 +176,8 @@ class ProtectionForegroundService : Service() {
     }
 
     override fun onDestroy() {
+        running = false
+        lastForegroundContentKey = null
         initGate.reset()
         scope.cancel()
         if (expectedRunning) {
@@ -175,8 +195,23 @@ class ProtectionForegroundService : Service() {
         var expectedRunning: Boolean = false
             private set
 
+        @Volatile private var running: Boolean = false
+        @Volatile private var lastStartForwardedAtMillis: Long = 0L
+
         fun start(context: Context) {
             expectedRunning = true
+            // Idempotent: already running + forwarded inside 6h =
+            // no-op. App open / listener reconnect / watchdog /
+            // recovery all call start(); forwarding every time
+            // reposted the Protection note and it kept popping up
+            // with no missed call (user 2026-12-29). Stopped, killed
+            // or fresh process (running=false) always forwards.
+            val now = System.currentTimeMillis()
+            if (!PerfPolicy.shouldForwardServiceStart(
+                    running, lastStartForwardedAtMillis, now
+                )
+            ) return
+            lastStartForwardedAtMillis = now
             runCatching {
                 ContextCompat.startForegroundService(
                     context,
@@ -187,6 +222,8 @@ class ProtectionForegroundService : Service() {
 
         fun stop(context: Context) {
             expectedRunning = false
+            running = false
+            lastStartForwardedAtMillis = 0L
             runCatching {
                 context.stopService(Intent(context, ProtectionForegroundService::class.java))
             }

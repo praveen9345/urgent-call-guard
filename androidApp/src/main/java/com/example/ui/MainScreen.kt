@@ -171,7 +171,7 @@ fun MainScreen(
                                 }
                                 WarningType.STATUS_CHANNEL_OFF -> {
                                     SystemSettingsNavigator.openChannelSettings(
-                                        context, "protection_status_v2"
+                                        context, com.example.domain.StatusNotificationPolicy.CHANNEL_ID
                                     )
                                 }
                                 WarningType.CALL_SOURCE_MISSING,

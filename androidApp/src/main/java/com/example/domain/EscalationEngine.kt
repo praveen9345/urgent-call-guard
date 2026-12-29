@@ -1359,6 +1359,17 @@ class EscalationEngine(
             }
 
             val currentState = appStateRepository.getState()
+            // Content changed: update the quiet Protection note once
+            // (notifier policy blocks same-content reposts; LOW/silent
+            // channel never pops up). No change = no post at all.
+            if (currentState.monitoringEnabled &&
+                (prev.missedCallsRequired != updated.missedCallsRequired ||
+                    prev.detectionWindowMinutes != updated.detectionWindowMinutes)
+            ) {
+                emergencyNotifier.showProtectionStatusNotification(
+                    updated.missedCallsRequired, updated.detectionWindowMinutes
+                )
+            }
             if (updated.cooldownMinutes <= 0 && currentState.protectionState == ProtectionState.Cooldown) {
                 val health = permissionStatusChecker.checkHealth(
                     updated.selectedDialerPackage,

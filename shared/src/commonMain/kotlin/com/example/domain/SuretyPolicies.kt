@@ -9,7 +9,10 @@ import com.example.model.DialerCandidate
  */
 object PerfPolicy {
     const val REBIND_THROTTLE_MILLIS = 5L * 60L * 1000L
-    const val STATUS_REPOST_THROTTLE_MILLIS = 30_000L
+    // 6h, not seconds: a 30s throttle reposted the Protection note on
+    // every app open / watchdog pass and it kept popping up with no
+    // missed call (user screenshot 2026-12-29).
+    const val STATUS_REPOST_THROTTLE_MILLIS = 6L * 60L * 60L * 1000L
     const val CANDIDATE_CACHE_TTL_MILLIS = 60_000L
     const val REFRESH_DEBOUNCE_MILLIS = 300L
     const val HISTORY_OBSERVE_LIMIT = 500
@@ -23,6 +26,20 @@ object PerfPolicy {
 
     fun statusRepostDue(lastPostAtMillis: Long, nowMillis: Long): Boolean =
         throttleDue(lastPostAtMillis, nowMillis, STATUS_REPOST_THROTTLE_MILLIS)
+
+    /**
+     * start() idempotence: while the service is already running,
+     * repeated start() calls (app open, listener reconnect, health
+     * watchdog, recovery) must be no-ops; forward at most once per
+     * status-repost window so a swiped-away note can return silently.
+     * Not running (stopped/killed/process death) always forwards.
+     */
+    fun shouldForwardServiceStart(
+        serviceRunning: Boolean,
+        lastForwardedAtMillis: Long,
+        nowMillis: Long
+    ): Boolean =
+        !serviceRunning || statusRepostDue(lastForwardedAtMillis, nowMillis)
 
     /** Candidate scan cache: fresh only inside TTL and only if non-empty. */
     fun candidateCacheFresh(
@@ -109,4 +126,38 @@ object NotificationIds {
     const val URGENT = 1001
     const val WARNING = 1002
     const val STATUS = 1004
+}
+
+/**
+ * "Protection is ON" status notification policy (user 2026-12-29:
+ * frequently popping up with no missed call). Visible in the shade,
+ * never a heads-up popup, never re-alerting: post only when the
+ * content/state actually changed or the long repost window passed.
+ */
+object StatusNotificationPolicy {
+    // v3: v2 was IMPORTANCE_DEFAULT (heads-up capable on Motorola);
+    // channel importance is locked per ID on installed phones, so a
+    // new ID is required to lower it.
+    const val CHANNEL_ID = "protection_status_v3"
+
+    // android.app.NotificationManager.IMPORTANCE_LOW. Below DEFAULT
+    // (3): shown in the shade, no heads-up, no sound. Above NONE (0)
+    // and MIN (1): still visible, not hidden/collapsed away.
+    const val CHANNEL_IMPORTANCE = 2
+    const val IMPORTANCE_DEFAULT = 3
+    const val IMPORTANCE_NONE = 0
+
+    fun contentKey(missedCallsRequired: Int, windowMinutes: Int): String =
+        "$missedCallsRequired/$windowMinutes"
+
+    /** Post only on first sighting, content change, or 6h elapsed. */
+    fun shouldPost(
+        lastContentKey: String?,
+        newContentKey: String,
+        lastPostedAtMillis: Long,
+        nowMillis: Long
+    ): Boolean =
+        lastContentKey == null ||
+            lastContentKey != newContentKey ||
+            PerfPolicy.statusRepostDue(lastPostedAtMillis, nowMillis)
 }
