@@ -25,6 +25,14 @@ def adb(*args):
     return out
 
 
+def adb_full(*args):
+    proc = subprocess.run(["adb"] + list(args), capture_output=True,
+                          text=True, timeout=60)
+    out = (proc.stdout or "") + (proc.stderr or "")
+    print("+ adb", " ".join(args), "->\n", out[-12000:], flush=True)
+    return out
+
+
 def poll(fn, timeout, label):
     deadline = time.time() + timeout
     while time.time() < deadline:
@@ -77,7 +85,17 @@ def main():
           urgent_notification_present(dump), flush=True)
     if not ok:
         print("FAIL ringer not Normal after 2 missed")
-        adb("logcat", "-d")
+        # Full diagnostics, no guessing next run: audio/zen/notification
+        # state + app history (debug build: run-as readable) + logcat.
+        adb_full("shell", "dumpsys", "audio")
+        adb("shell", "settings", "get", "global", "zen_mode")
+        adb("shell", "cmd", "notification", "get_dnd")
+        adb_full("shell", "dumpsys", "notification", "--noredact")
+        adb("shell", "run-as", PACKAGE, "ls", "-R", "files", "databases",
+            "shared_prefs")
+        adb("shell", "run-as", PACKAGE, "cat",
+            "files/datastore/urgent_call_guard_prefs.preferences_pb")
+        adb_full("logcat", "-d")
         return 1
     print("PASS ringer Normal after 2 missed")
     print("== 3rd call ==")

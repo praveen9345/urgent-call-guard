@@ -80,6 +80,13 @@ def main():
              ["adb", "shell", "dumpsys", "notification", "--noredact"]),
             ("audio.log", ["adb", "shell", "dumpsys", "audio"]),
             ("logcat.log", ["adb", "logcat", "-d"]),
+            ("zen.log", ["adb", "shell", "settings", "get", "global",
+                         "zen_mode"]),
+            ("dnd.log", ["adb", "shell", "cmd", "notification",
+                         "get_dnd"]),
+            ("app_files.log", ["adb", "shell", "run-as", PACKAGE,
+                               "ls", "-R", "files", "databases",
+                               "shared_prefs"]),
         ]:
             try:
                 proc = subprocess.run(cmd, capture_output=True, text=True,

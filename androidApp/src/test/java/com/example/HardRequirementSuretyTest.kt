@@ -362,7 +362,15 @@ class HardRequirementSuretyTest {
     @Test
     fun `ringer convergence reasserts flipped side bounded`() {
         val a = RingerConvergencePolicy.Action.DONE
-        assertEquals(a, RingerConvergencePolicy.nextAction(true, true, 0))
+        // Instant both-hold is NOT done (e73c578 async flip-back):
+        // must hold continuously for REQUIRED_STABLE_CHECKS.
+        assertEquals(RingerConvergencePolicy.Action.HOLD,
+            RingerConvergencePolicy.nextAction(true, true, 0, 1))
+        assertEquals(RingerConvergencePolicy.Action.HOLD,
+            RingerConvergencePolicy.nextAction(true, true, 5,
+                RingerConvergencePolicy.REQUIRED_STABLE_CHECKS - 1))
+        assertEquals(a, RingerConvergencePolicy.nextAction(true, true, 5,
+            RingerConvergencePolicy.REQUIRED_STABLE_CHECKS))
         assertEquals(RingerConvergencePolicy.Action.REASSERT_RINGER,
             RingerConvergencePolicy.nextAction(false, true, 0))
         assertEquals(RingerConvergencePolicy.Action.REASSERT_FILTER,
@@ -375,6 +383,7 @@ class HardRequirementSuretyTest {
             RingerConvergencePolicy.nextAction(false, true,
                 RingerConvergencePolicy.MAX_ATTEMPTS))
         assertEquals(a, RingerConvergencePolicy.nextAction(true, true,
-            RingerConvergencePolicy.MAX_ATTEMPTS))
+            RingerConvergencePolicy.MAX_ATTEMPTS,
+            RingerConvergencePolicy.REQUIRED_STABLE_CHECKS))
     }
 }

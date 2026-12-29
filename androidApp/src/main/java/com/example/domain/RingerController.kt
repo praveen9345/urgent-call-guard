@@ -67,16 +67,29 @@ object EmergencyVolumePolicy {
  * flipped, bounded, until both hold.
  */
 object RingerConvergencePolicy {
-    const val MAX_ATTEMPTS = 20
+    const val MAX_ATTEMPTS = 60
     const val SETTLE_MILLIS = 150L
+    // Instant DONE was the e73c578 deep failure: both held at first
+    // check, then async zen linkage flipped ringer back to Silent
+    // seconds later (urgent shown, ringer Silent, Audible passed
+    // because it asserts DURING playback). DONE only after both
+    // hold continuously ~3s; any flip resets stability + re-asserts.
+    const val REQUIRED_STABLE_CHECKS = 20
 
-    enum class Action { DONE, REASSERT_RINGER, REASSERT_FILTER, GIVE_UP }
+    enum class Action { DONE, HOLD, REASSERT_RINGER, REASSERT_FILTER, GIVE_UP }
 
-    fun nextAction(ringerNormal: Boolean, filterAllOrUnknown: Boolean, attempt: Int): Action = when {
-        ringerNormal && filterAllOrUnknown -> Action.DONE
+    fun nextAction(
+        ringerNormal: Boolean,
+        filterAllOrUnknown: Boolean,
+        attempt: Int,
+        stableChecks: Int = 0
+    ): Action = when {
+        ringerNormal && filterAllOrUnknown &&
+            stableChecks >= REQUIRED_STABLE_CHECKS -> Action.DONE
         attempt >= MAX_ATTEMPTS -> Action.GIVE_UP
         !ringerNormal -> Action.REASSERT_RINGER
-        else -> Action.REASSERT_FILTER
+        !filterAllOrUnknown -> Action.REASSERT_FILTER
+        else -> Action.HOLD
     }
 }
 
@@ -294,16 +307,32 @@ class AndroidRingerController(
             // happy path. Runs on IO/emergency caller thread already
             // off main for test; emergency flip itself stays immediate.
             var attempt = 0
+            var stableChecks = 0
+            val onMain = android.os.Looper.myLooper() ==
+                android.os.Looper.getMainLooper()
             while (true) {
                 val filter = getCurrentInterruptionFilter()
+                val ringerNormal =
+                    getCurrentRingerMode() == RingerModeState.NORMAL
+                val filterOk = filter == InterruptionFilterState.ALL ||
+                    filter == InterruptionFilterState.UNKNOWN
+                stableChecks = if (ringerNormal && filterOk) {
+                    stableChecks + 1
+                } else {
+                    0
+                }
+                // Never sleep main (hang hard requirement): flip is
+                // already applied; stability window is IO-only.
+                if (onMain) break
                 when (RingerConvergencePolicy.nextAction(
-                    ringerNormal = getCurrentRingerMode() == RingerModeState.NORMAL,
-                    filterAllOrUnknown = filter == InterruptionFilterState.ALL ||
-                        filter == InterruptionFilterState.UNKNOWN,
-                    attempt = attempt
+                    ringerNormal = ringerNormal,
+                    filterAllOrUnknown = filterOk,
+                    attempt = attempt,
+                    stableChecks = stableChecks
                 )) {
                     RingerConvergencePolicy.Action.DONE,
                     RingerConvergencePolicy.Action.GIVE_UP -> break
+                    RingerConvergencePolicy.Action.HOLD -> Unit
                     RingerConvergencePolicy.Action.REASSERT_RINGER -> {
                         runCatching {
                             audioManager.ringerMode = AudioManager.RINGER_MODE_NORMAL
