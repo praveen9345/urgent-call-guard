@@ -49,6 +49,7 @@ jobs:
       - uses: gradle/actions/setup-gradle@v5
         with:
           gradle-version: '9.3.1'
+          cache-provider: basic
       - name: Unit tests for deep-test script logic
         run: python3 -m unittest discover -s tools/deep_test -p 'test_*.py' -v
       - name: Generate throwaway debug keystore (not committed)
@@ -60,7 +61,7 @@ jobs:
       # and a compile failure fails fast without a booted emulator.
       - name: Build debug + instrumentation APKs
         run: |
-          ./gradlew :androidApp:assembleDebug :androidApp:assembleDebugAndroidTest --no-daemon
+          python3 tools/deep_test/gradle_retry.py -- ./gradlew :androidApp:assembleDebug :androidApp:assembleDebugAndroidTest --no-daemon
           ls -lh androidApp/build/outputs/apk/debug/androidApp-debug.apk \
                  androidApp/build/outputs/apk/androidTest/debug/androidApp-debug-androidTest.apk
       - name: Emulator instrumentation deep test

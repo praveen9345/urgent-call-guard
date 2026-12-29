@@ -28,6 +28,7 @@ jobs:
         uses: gradle/actions/setup-gradle@v5
         with:
           gradle-version: '9.3.1'
+          cache-provider: basic
 
       - name: Verify signing secrets are configured
         env:
@@ -41,7 +42,7 @@ jobs:
           fi
 
       - name: Run unit & Robolectric UI tests
-        run: gradle :androidApp:testDebugUnitTest --no-daemon
+        run: python3 tools/deep_test/gradle_retry.py -- gradle :androidApp:testDebugUnitTest --no-daemon
 
       - name: Decode upload keystore
         env:
@@ -55,7 +56,7 @@ jobs:
           KEYSTORE_PATH: ${{ runner.temp }}/my-upload-key.jks
           STORE_PASSWORD: ${{ secrets.KEYSTORE_STORE_PASSWORD }}
           KEY_PASSWORD: ${{ secrets.KEYSTORE_KEY_PASSWORD }}
-        run: gradle :androidApp:bundleRelease --no-daemon --stacktrace
+        run: python3 tools/deep_test/gradle_retry.py -- gradle :androidApp:bundleRelease --no-daemon --stacktrace
 
       - name: Clean up temporary keystore
         if: always()

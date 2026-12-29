@@ -57,6 +57,29 @@ object EmergencyVolumePolicy {
     }
 }
 
+/**
+ * Pure convergence decision for the Normal flip (unit-tested).
+ * Zen/DND linkage is asynchronous: setInterruptionFilter(ALL) can flip
+ * the ringer back to Silent/Vibrate a moment later (emulator deep test
+ * 52506119036: ringer expected Normal(2) was Silent(0) seconds after a
+ * verified flip), and setting ringer Normal can re-enable DND. One
+ * immediate verify is therefore not proof; re-assert whichever side
+ * flipped, bounded, until both hold.
+ */
+object RingerConvergencePolicy {
+    const val MAX_ATTEMPTS = 8
+    const val SETTLE_MILLIS = 150L
+
+    enum class Action { DONE, REASSERT_RINGER, REASSERT_FILTER, GIVE_UP }
+
+    fun nextAction(ringerNormal: Boolean, filterAllOrUnknown: Boolean, attempt: Int): Action = when {
+        ringerNormal && filterAllOrUnknown -> Action.DONE
+        attempt >= MAX_ATTEMPTS -> Action.GIVE_UP
+        !ringerNormal -> Action.REASSERT_RINGER
+        else -> Action.REASSERT_FILTER
+    }
+}
+
 interface RingerController {
     fun getCurrentRingerMode(): RingerModeState
     fun getCurrentInterruptionFilter(): InterruptionFilterState
@@ -258,6 +281,39 @@ class AndroidRingerController(
                 )
             ) {
                 appliedRingVolume = raiseStreamLoud(AudioManager.STREAM_RING)
+            }
+            // Converge ringer+filter: zen linkage flips one side back
+            // asynchronously (see RingerConvergencePolicy). Bounded
+            // re-assert; sleep only while not converged, never on the
+            // happy path. Runs on IO/emergency caller thread already
+            // off main for test; emergency flip itself stays immediate.
+            var attempt = 0
+            while (true) {
+                val filter = getCurrentInterruptionFilter()
+                when (RingerConvergencePolicy.nextAction(
+                    ringerNormal = getCurrentRingerMode() == RingerModeState.NORMAL,
+                    filterAllOrUnknown = filter == InterruptionFilterState.ALL ||
+                        filter == InterruptionFilterState.UNKNOWN,
+                    attempt = attempt
+                )) {
+                    RingerConvergencePolicy.Action.DONE,
+                    RingerConvergencePolicy.Action.GIVE_UP -> break
+                    RingerConvergencePolicy.Action.REASSERT_RINGER -> {
+                        runCatching {
+                            audioManager.ringerMode = AudioManager.RINGER_MODE_NORMAL
+                        }
+                        if (isRingStreamMuted()) {
+                            appliedRingVolume = raiseStreamLoud(AudioManager.STREAM_RING)
+                        }
+                    }
+                    RingerConvergencePolicy.Action.REASSERT_FILTER -> runCatching {
+                        notificationManager.setInterruptionFilter(
+                            NotificationManager.INTERRUPTION_FILTER_ALL
+                        )
+                    }
+                }
+                attempt++
+                SystemClock.sleep(RingerConvergencePolicy.SETTLE_MILLIS)
             }
             val verified = getCurrentRingerMode()
             if (verified == RingerModeState.NORMAL) {

@@ -2,6 +2,7 @@ package com.example
 
 import com.example.domain.AlertPolicy
 import com.example.domain.EmergencyVolumePolicy
+import com.example.domain.RingerConvergencePolicy
 import com.example.domain.AppSelectionPolicy
 import com.example.domain.InitOnceGate
 import com.example.domain.NotificationIds
@@ -356,5 +357,24 @@ class HardRequirementSuretyTest {
         assertFalse(StatusNotificationPolicy.shouldPost(key, key, t0, t0 - 60_000L))
         assertEquals("2/15", key)
         assertTrue(StatusNotificationPolicy.contentKey(2, 15) != StatusNotificationPolicy.contentKey(15, 2))
+    }
+
+    @Test
+    fun `ringer convergence reasserts flipped side bounded`() {
+        val a = RingerConvergencePolicy.Action.DONE
+        assertEquals(a, RingerConvergencePolicy.nextAction(true, true, 0))
+        assertEquals(RingerConvergencePolicy.Action.REASSERT_RINGER,
+            RingerConvergencePolicy.nextAction(false, true, 0))
+        assertEquals(RingerConvergencePolicy.Action.REASSERT_FILTER,
+            RingerConvergencePolicy.nextAction(true, false, 0))
+        // Both flipped: ringer first.
+        assertEquals(RingerConvergencePolicy.Action.REASSERT_RINGER,
+            RingerConvergencePolicy.nextAction(false, false, 3))
+        // Bounded: never loops forever, done still wins at limit.
+        assertEquals(RingerConvergencePolicy.Action.GIVE_UP,
+            RingerConvergencePolicy.nextAction(false, true,
+                RingerConvergencePolicy.MAX_ATTEMPTS))
+        assertEquals(a, RingerConvergencePolicy.nextAction(true, true,
+            RingerConvergencePolicy.MAX_ATTEMPTS))
     }
 }

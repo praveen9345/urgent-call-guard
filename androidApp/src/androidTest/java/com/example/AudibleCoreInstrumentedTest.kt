@@ -7,6 +7,7 @@ import android.telecom.TelecomManager
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import androidx.test.platform.app.InstrumentationRegistry
 import com.example.domain.TestProtectionUiState
+import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.async
 import kotlinx.coroutines.runBlocking
 import org.junit.Assert.assertEquals
@@ -56,8 +57,23 @@ class AudibleCoreInstrumentedTest {
         audio.setStreamVolume(AudioManager.STREAM_ALARM, 1, 0)
         SystemClock.sleep(500)
 
-        val deferred = async { container.testProtectionRunner.runTest() }
-        SystemClock.sleep(4000)
+        val nm = ctx.getSystemService(Context.NOTIFICATION_SERVICE)
+            as android.app.NotificationManager
+        assertTrue("DND policy access must be granted before test",
+            nm.isNotificationPolicyAccessGranted)
+        // Default dispatcher: async on runBlocking thread + blocking
+        // sleep can starve scheduling; poll instead of fixed sleep
+        // (async flip + zen linkage settle is timing-dependent).
+        val deferred = async(Dispatchers.Default) {
+            container.testProtectionRunner.runTest()
+        }
+        val deadline = SystemClock.elapsedRealtime() + 8000
+        while (audio.ringerMode != AudioManager.RINGER_MODE_NORMAL &&
+            SystemClock.elapsedRealtime() < deadline && !deferred.isCompleted
+        ) {
+            SystemClock.sleep(200)
+        }
+        println("POLLED ringer=${audio.ringerMode} completed=${deferred.isCompleted} state=${container.testProtectionRunner.state.value}")
         println("DURING ringer=${audio.ringerMode} ringVol=${audio.getStreamVolume(AudioManager.STREAM_RING)}/${audio.getStreamMaxVolume(AudioManager.STREAM_RING)} alarmVol=${audio.getStreamVolume(AudioManager.STREAM_ALARM)}/${audio.getStreamMaxVolume(AudioManager.STREAM_ALARM)}")
         println(shell("dumpsys audio | grep -iE 'ringer mode|playback|STREAM_ALARM' | head -30"))
         assertEquals("ringer must be Normal during test", AudioManager.RINGER_MODE_NORMAL, audio.ringerMode)
