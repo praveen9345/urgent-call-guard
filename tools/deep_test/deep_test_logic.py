@@ -94,3 +94,36 @@ def package_installed(pm_path_output, pkg=PACKAGE):
     return any(line.strip().startswith("package:")
                and line.strip().endswith(".apk")
                for line in pm_path_output.splitlines())
+
+
+def emu_command_ok(output):
+    """`adb emu gsm call` prints OK on success, KO:/error otherwise.
+    Old script never checked, so failed injection looked like app fail."""
+    if not output:
+        return False
+    text = output.strip().upper()
+    return text.startswith("OK") or "\nOK" in text
+
+
+def call_state(dumpsys_telephony):
+    """mCallState: 0 idle, 1 ringing, 2 offhook. None if absent."""
+    if not dumpsys_telephony:
+        return None
+    m = re.search(r"mCallState\s*=\s*(\d+)", dumpsys_telephony)
+    return int(m.group(1)) if m else None
+
+
+def missed_notification_present(dumpsys_notification):
+    if not dumpsys_notification:
+        return False
+    return re.search(r"missed\s*call", dumpsys_notification,
+                     re.IGNORECASE) is not None
+
+
+def urgent_notification_present(dumpsys_notification, pkg=PACKAGE):
+    _require_package(pkg)
+    if not dumpsys_notification:
+        return False
+    return pkg in dumpsys_notification and re.search(
+        r"urgent|ring loud|missed", dumpsys_notification,
+        re.IGNORECASE) is not None

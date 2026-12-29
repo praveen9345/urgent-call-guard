@@ -451,7 +451,12 @@ class NotificationCallClassifier {
             )
         }
 
-        if (snapshot.packageName !in trustedPackages) {
+        // System telecom framework posts the missed-call notification on
+        // AOSP/emulator (and some OEMs), not the dialer app. Only the
+        // system can post as this package, so trust it whenever the user
+        // selected any call source (deep-test run 52508453255).
+        if (snapshot.packageName !in trustedPackages &&
+            snapshot.packageName != TELECOM_FRAMEWORK_PACKAGE) {
             return ClassificationOutcome.Rejected(
                 eventType = "UNTRUSTED_PACKAGE_REJECTED",
                 reason = "Notification package does not match any selected trusted call source."
@@ -595,6 +600,7 @@ class NotificationCallClassifier {
     companion object {
         const val CATEGORY_CALL = "call"
         const val CATEGORY_MISSED_CALL = "missed_call"
+        const val TELECOM_FRAMEWORK_PACKAGE = "com.android.server.telecom"
         private val ALLOWED_CATEGORIES = setOf(CATEGORY_CALL, CATEGORY_MISSED_CALL)
         private val ACTIVE_OR_INCOMING_CALL_TYPES = setOf(1, 2, 3)
         private const val MAX_FUTURE_SKEW_MILLIS = 5 * 60_000L

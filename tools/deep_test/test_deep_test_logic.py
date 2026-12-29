@@ -9,7 +9,9 @@ import unittest
 from deep_test_logic import (
     INSTRUMENT_CLASSES, LISTENER_COMPONENT, PACKAGE, TEST_PACKAGE,
     grant_commands, instrument_command, package_installed,
+    call_state, emu_command_ok, missed_notification_present,
     parse_instrument_output, ringer_mode_is_normal,
+    urgent_notification_present,
 )
 
 
@@ -133,3 +135,30 @@ class ExecutableBitTest(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
+
+
+class CallInjectionParserTest(unittest.TestCase):
+    """Run 52508453255: bare exit 1, stage unknown. Parsers prove stage."""
+
+    def test_emu_ok(self):
+        self.assertTrue(emu_command_ok("OK"))
+        self.assertTrue(emu_command_ok("OK\n"))
+        self.assertFalse(emu_command_ok("KO: unknown command"))
+        self.assertFalse(emu_command_ok(""))
+        self.assertFalse(emu_command_ok(None))
+
+    def test_call_state(self):
+        self.assertEqual(call_state("mCallState=1"), 1)
+        self.assertEqual(call_state("x mCallState = 0 y"), 0)
+        self.assertEqual(call_state("mCallState=2"), 2)
+        self.assertIsNone(call_state("nothing"))
+        self.assertIsNone(call_state(""))
+
+    def test_missed_and_urgent_notification(self):
+        dump = "NotificationRecord pkg=%s Missed call" % PACKAGE
+        self.assertTrue(missed_notification_present(dump))
+        self.assertTrue(urgent_notification_present(dump))
+        self.assertFalse(missed_notification_present("hello"))
+        self.assertFalse(urgent_notification_present("Missed call"))
+        with self.assertRaises(ValueError):
+            urgent_notification_present(dump, "com.urgentcallguard")

@@ -73,6 +73,7 @@ class MissedCallNotificationListener : NotificationListenerService() {
             lowerChannel.contains("missed") ||
             lowerChannel.contains("voip") ||
             pkg in AndroidDialerCandidateDetector.KNOWN_DIALER_PACKAGES ||
+            pkg == AndroidDialerCandidateDetector.TELECOM_FRAMEWORK_PACKAGE ||
             AndroidDialerCandidateDetector.isKnownVoipPackage(pkg) ||
             wasPreviouslyActive
         if (!couldBeCall) return

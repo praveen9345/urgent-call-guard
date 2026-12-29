@@ -826,6 +826,42 @@ class EscalationEngineUnitTest {
     }
 
     @Test
+    fun `21b2 system telecom missed call accepted when dialer selected`() = runTest {
+        // AOSP/emulator: missed-call notification posted by telecom
+        // framework, not dialer app (deep-test run 52508453255).
+        val classifier = NotificationCallClassifier()
+        val outcome = classifier.classify(
+            missedCallSnapshot(
+                "telecom-1",
+                pkg = NotificationCallClassifier.TELECOM_FRAMEWORK_PACKAGE,
+                category = NotificationCallClassifier.CATEGORY_MISSED_CALL
+            ),
+            trustedPackages = setOf(trustedDialer),
+            nowMillis = clock.nowMillis()
+        )
+        assertTrue("telecom rejected: $outcome",
+            outcome is com.example.notification.ClassificationOutcome.Accepted)
+        // No call source selected -> still rejected (no silent trust).
+        val noSource = classifier.classify(
+            missedCallSnapshot(
+                "telecom-2",
+                pkg = NotificationCallClassifier.TELECOM_FRAMEWORK_PACKAGE,
+                category = NotificationCallClassifier.CATEGORY_MISSED_CALL
+            ),
+            trustedPackages = emptySet(),
+            nowMillis = clock.nowMillis()
+        )
+        assertTrue(noSource is com.example.notification.ClassificationOutcome.Rejected)
+        // Random untrusted app still rejected.
+        val random = classifier.classify(
+            missedCallSnapshot("random-1", pkg = "com.evil.app"),
+            trustedPackages = setOf(trustedDialer),
+            nowMillis = clock.nowMillis()
+        )
+        assertTrue(random is com.example.notification.ClassificationOutcome.Rejected)
+    }
+
+    @Test
     fun `21c health watchdog auto-corrects DND left on after restore`() = runTest {
         prefs.updateState {
             it.copy(

@@ -46,10 +46,29 @@ class AudibleCoreInstrumentedTest {
 
         val container = AppContainer(ctx)
         val telecom = ctx.getSystemService(Context.TELECOM_SERVICE) as TelecomManager
-        val dialer = telecom.defaultDialerPackage ?: "com.android.dialer"
+        // defaultDialerPackage can be null/telecom on emulator; pick first
+        // INSTALLED known dialer so setup gate (selectedDialerInstalled)
+        // cannot silently block monitoring (run 52508453255).
+        val pm0 = ctx.packageManager
+        fun installed(pkg: String?) = pkg != null && runCatching {
+            pm0.getPackageInfo(pkg, 0); true
+        }.getOrDefault(false)
+        val dialer = listOf(
+            telecom.defaultDialerPackage, "com.google.android.dialer",
+            "com.android.dialer", "com.samsung.android.dialer"
+        ).firstOrNull { installed(it) }
+            ?: error("no installed dialer found for deep test")
         println("DIALER=$dialer")
         container.escalationEngine.selectDialer(dialer, "Phone", fromSetup = true)
         container.escalationEngine.completeSetup(enableMonitoring = true)
+        // Fail HERE with reason, not later in call injection: setup must
+        // really complete + monitoring ON, else missed calls are ignored.
+        val settings = container.preferencesRepository.getSettings()
+        val state = container.preferencesRepository.getState()
+        println("SETUP completed=${settings.setupCompleted} trusted=${settings.trustedPackages} monitoring=${state.monitoringEnabled} protection=${state.protectionState}")
+        assertTrue("setup must complete (gate blocked?)", settings.setupCompleted)
+        assertTrue("monitoring must be ON", state.monitoringEnabled)
+        assertTrue("dialer must be trusted", dialer in settings.trustedPackages)
 
         val audio = ctx.getSystemService(Context.AUDIO_SERVICE) as AudioManager
         audio.ringerMode = AudioManager.RINGER_MODE_SILENT
@@ -93,6 +112,8 @@ class AudibleCoreInstrumentedTest {
 
         // Leave protected + Silent for emulator_call_test.sh
         container.escalationEngine.setMonitoringEnabled(true)
+        assertTrue("monitoring still ON at leave",
+            container.preferencesRepository.getState().monitoringEnabled)
         audio.ringerMode = AudioManager.RINGER_MODE_SILENT
         SystemClock.sleep(500)
         println("LEFT ringer=${audio.ringerMode} monitoring=ON")
