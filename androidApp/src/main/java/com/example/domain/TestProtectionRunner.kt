@@ -3,6 +3,7 @@ package com.example.domain
 import com.example.model.HistorySeverity
 import com.example.model.InterruptionFilterState
 import com.example.model.RingerModeState
+import kotlinx.coroutines.CoroutineDispatcher
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.withContext
@@ -38,14 +39,15 @@ class TestProtectionRunner(
     private val escalationEngine: EscalationEngine,
     private val durationSeconds: Int = 10,
     private val tickDelayMillis: Long = 1000L,
-    private val soundPlayer: TestSoundPlayer = NoOpTestSoundPlayer
+    private val soundPlayer: TestSoundPlayer = NoOpTestSoundPlayer,
+    private val ioDispatcher: CoroutineDispatcher = Dispatchers.IO
 ) {
     private val _state = MutableStateFlow<TestProtectionUiState>(TestProtectionUiState.Idle)
     val state: StateFlow<TestProtectionUiState> = _state.asStateFlow()
 
     // IO: ringer/DND restore settles with sleeps — never on main thread
     // (phone-hang bug 2026-12-28).
-    suspend fun runTest(): TestProtectionUiState = withContext(Dispatchers.IO) { runTestInternal() }
+    suspend fun runTest(): TestProtectionUiState = withContext(ioDispatcher) { runTestInternal() }
 
     private suspend fun runTestInternal(): TestProtectionUiState {
         val originalMode = escalationEngine.recordTestStarted()
@@ -152,7 +154,7 @@ class TestProtectionRunner(
         return completeRestoration(originalMode, originalFilter, appliedFilter, previousRingVolume, appliedRingVolume, previousAlarmVolume, appliedAlarmVolume)
     }
 
-    suspend fun cancelAndRestore() = withContext(Dispatchers.IO) { cancelAndRestoreInternal() }
+    suspend fun cancelAndRestore() = withContext(ioDispatcher) { cancelAndRestoreInternal() }
 
     private suspend fun cancelAndRestoreInternal() {
         runCatching { soundPlayer.stop() }

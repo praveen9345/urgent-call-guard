@@ -32,6 +32,8 @@ import kotlinx.coroutines.awaitAll
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.update
+import kotlinx.coroutines.test.UnconfinedTestDispatcher
+import kotlinx.coroutines.test.advanceUntilIdle
 import kotlinx.coroutines.test.runTest
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
@@ -638,9 +640,11 @@ class EscalationEngineUnitTest {
     }
 
     @Test
-    fun `20f test protection plays sound and stops it`() = runTest {
+    fun `20h test protection plays sound and stops it`() = runTest {
         val sound = FakeTestSoundPlayer()
-        val runner = TestProtectionRunner(ringer, engine, 2, 1L, sound)
+        val runner = TestProtectionRunner(
+            ringer, engine, 2, 1L, sound, UnconfinedTestDispatcher(testScheduler)
+        )
         val result = runner.runTest()
         assertTrue(result is TestProtectionUiState.Passed)
         assertEquals(1, sound.starts)
@@ -650,14 +654,24 @@ class EscalationEngineUnitTest {
     }
 
     @Test
-    fun `20g test cancel stops sound`() = runTest {
+    fun `20i test cancel stops sound`() = runTest {
         val sound = FakeTestSoundPlayer()
-        val runner = TestProtectionRunner(ringer, engine, 30, 50L, sound)
-        val job = async { runner.runTest() }
-        kotlinx.coroutines.delay(120)
+        // Deterministic: runner on the test scheduler (production default is
+        // Dispatchers.IO). Previously runTest's virtual delay(120) skipped
+        // instantly while runTest() ran on a real IO thread, so cancel could
+        // land before the IO thread ever started the sound (starts=0 race).
+        val runner = TestProtectionRunner(
+            ringer, engine, 30, 50L, sound, UnconfinedTestDispatcher(testScheduler)
+        )
+        val job = async(UnconfinedTestDispatcher(testScheduler)) { runner.runTest() }
+        // Sound must actually be playing before cancel is meaningful.
+        assertEquals(1, sound.starts)
+        assertTrue(sound.playing)
         runner.cancelAndRestore()
         job.cancel()
+        advanceUntilIdle()
         assertEquals(1, sound.starts)
+        assertTrue(sound.stops >= 1)
         assertFalse(sound.playing)
     }
 
