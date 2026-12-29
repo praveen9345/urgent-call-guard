@@ -4,6 +4,16 @@ Standing rule (user, 2026-12-29): deep test ALWAYS before release to Play Store.
 **No Play push until every applicable item passes.** State honestly what could
 not be tested; never claim fixed/passed from static audit alone.
 
+## 0. Build fail = deep research + fix (user, 2026-12-29)
+"everytime build faill do deep research and fix it" — every build/CI failure:
+- [ ] Root cause from full logs first (exact failing step/error quoted)
+- [ ] Research exact error / platform behavior before fixing
+- [ ] Fix properly, not symptom; unit tests for new code in same batch
+- [ ] Recheck in detail, then trigger exactly once — NO blind re-trigger,
+      no build per commit
+- [ ] External transient (e.g. Maven 429): prove external from logs,
+      add cache/mirror/retry guard, one retry only
+
 ## 1. Unit tests + APK (GitHub Actions only)
 - [ ] Batch all fixes, push once, trigger testing APK exactly once
 - [ ] `:androidApp:testDebugUnitTest` green (count recorded)
