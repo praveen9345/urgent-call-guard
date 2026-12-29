@@ -40,6 +40,7 @@ jobs:
           profile: pixel_6
           script: |
             gradle :androidApp:connectedDebugAndroidTest --no-daemon
+            bash tools/deep_test/emulator_call_test.sh
             adb shell dumpsys meminfo com.aistudio.urgentcallguard.k7m2px | head -30
             adb logcat -d | grep -iE "FATAL|ANR|urgentcall" | head -50 || true
       - name: Upload test reports

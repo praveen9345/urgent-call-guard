@@ -1,0 +1,84 @@
+package com.example
+
+import android.content.Context
+import android.media.AudioManager
+import android.os.SystemClock
+import android.telecom.TelecomManager
+import androidx.test.ext.junit.runners.AndroidJUnit4
+import androidx.test.platform.app.InstrumentationRegistry
+import com.example.domain.TestProtectionUiState
+import kotlinx.coroutines.async
+import kotlinx.coroutines.runBlocking
+import org.junit.Assert.assertEquals
+import org.junit.Assert.assertTrue
+import org.junit.Test
+import org.junit.runner.RunWith
+
+/**
+ * Closest free audible-core proof (emulator/Firebase physical):
+ * grants special accesses, completes setup, monitoring ON, Silent + low
+ * volume, runs Test Protection and asserts during playback: ringer Normal,
+ * ring+alarm volume >=80%. Leaves monitoring ON + Silent so
+ * tools/deep_test/emulator_call_test.sh can inject 2 missed + 3rd call.
+ * No ear: audible = sound player started (history) + loud audio state.
+ */
+@RunWith(AndroidJUnit4::class)
+class AudibleCoreInstrumentedTest {
+
+    private fun shell(cmd: String): String {
+        val pfd = InstrumentationRegistry.getInstrumentation()
+            .uiAutomation.executeShellCommand(cmd)
+        return java.io.FileInputStream(pfd.fileDescriptor).bufferedReader().readText()
+    }
+
+    @Test
+    fun testSoundLoudAndLeaveProtectedSilent() = runBlocking {
+        val ctx = InstrumentationRegistry.getInstrumentation().targetContext
+        val pkg = ctx.packageName
+        val listener = "$pkg/com.example.notification.MissedCallNotificationListener"
+        shell("pm grant $pkg android.permission.POST_NOTIFICATIONS")
+        shell("cmd notification allow_listener $listener")
+        shell("settings put secure enabled_notification_listeners $listener")
+        shell("cmd notification allow_dnd $pkg")
+        shell("dumpsys deviceidle whitelist +$pkg")
+        SystemClock.sleep(1500)
+
+        val container = AppContainer(ctx)
+        val telecom = ctx.getSystemService(Context.TELECOM_SERVICE) as TelecomManager
+        val dialer = telecom.defaultDialerPackage ?: "com.android.dialer"
+        println("DIALER=$dialer")
+        container.escalationEngine.selectDialer(dialer, "Phone", fromSetup = true)
+        container.escalationEngine.completeSetup(enableMonitoring = true)
+
+        val audio = ctx.getSystemService(Context.AUDIO_SERVICE) as AudioManager
+        audio.ringerMode = AudioManager.RINGER_MODE_SILENT
+        audio.setStreamVolume(AudioManager.STREAM_RING, 1, 0)
+        audio.setStreamVolume(AudioManager.STREAM_ALARM, 1, 0)
+        SystemClock.sleep(500)
+
+        val deferred = async { container.testProtectionRunner.runTest() }
+        SystemClock.sleep(4000)
+        println("DURING ringer=${audio.ringerMode} ringVol=${audio.getStreamVolume(AudioManager.STREAM_RING)}/${audio.getStreamMaxVolume(AudioManager.STREAM_RING)} alarmVol=${audio.getStreamVolume(AudioManager.STREAM_ALARM)}/${audio.getStreamMaxVolume(AudioManager.STREAM_ALARM)}")
+        println(shell("dumpsys audio | grep -iE 'ringer mode|playback|STREAM_ALARM' | head -30"))
+        assertEquals("ringer must be Normal during test", AudioManager.RINGER_MODE_NORMAL, audio.ringerMode)
+        assertTrue(
+            "ring volume loud",
+            audio.getStreamVolume(AudioManager.STREAM_RING) * 5 >=
+                audio.getStreamMaxVolume(AudioManager.STREAM_RING) * 4
+        )
+        assertTrue(
+            "alarm volume loud",
+            audio.getStreamVolume(AudioManager.STREAM_ALARM) * 5 >=
+                audio.getStreamMaxVolume(AudioManager.STREAM_ALARM) * 4
+        )
+        val result = deferred.await()
+        println("TEST_RESULT=$result")
+        assertTrue("test must pass", result is TestProtectionUiState.Passed)
+
+        // Leave protected + Silent for emulator_call_test.sh
+        container.escalationEngine.setMonitoringEnabled(true)
+        audio.ringerMode = AudioManager.RINGER_MODE_SILENT
+        SystemClock.sleep(500)
+        println("LEFT ringer=${audio.ringerMode} monitoring=ON")
+    }
+}

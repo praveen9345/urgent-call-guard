@@ -40,6 +40,8 @@ adb shell dumpsys deviceidle whitelist +<pkg>
 |---|---|---|---|
 | Setup/permissions granted | ✅ | partial (runtime only) | ✅ |
 | Protection quiet, swipe | dump/logs | UI only | ✅ decisive |
-| Test sound audible | ❌ (no ear) | ❌ audioSupport off | ✅ decisive |
-| 2 missed → 3rd loud | ❌ no SIM/dialer | ❌ no SIM | ✅ decisive |
+| Test sound audible | audio-state assert ✅ (no ear) | ❌ audioSupport off | ✅ decisive |
+| 2 missed → 3rd loud | simulated telephony ✅ | ❌ no SIM | ✅ decisive |
 | Perf/memory/hang | meminfo/logcat | Vitals CPU/mem/responsiveness | ✅ |
+
+See PLATFORM_RESEARCH.md. AudibleCoreInstrumentedTest + emulator_call_test.sh = closest free proof.
