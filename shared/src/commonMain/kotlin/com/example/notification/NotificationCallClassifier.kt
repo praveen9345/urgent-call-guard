@@ -455,8 +455,11 @@ class NotificationCallClassifier {
         // AOSP/emulator (and some OEMs), not the dialer app. Only the
         // system can post as this package, so trust it whenever the user
         // selected any call source (deep-test run 52508453255).
-        if (snapshot.packageName !in trustedPackages &&
-            snapshot.packageName != TELECOM_FRAMEWORK_PACKAGE) {
+        // Telecom = phone calls only: trust it only when a phone (non-VoIP)
+        // source is selected, not for WhatsApp-only setups.
+        val telecomTrusted = snapshot.packageName == TELECOM_FRAMEWORK_PACKAGE &&
+            trustedPackages.any { it !in KNOWN_VOIP_PACKAGES }
+        if (snapshot.packageName !in trustedPackages && !telecomTrusted) {
             return ClassificationOutcome.Rejected(
                 eventType = "UNTRUSTED_PACKAGE_REJECTED",
                 reason = "Notification package does not match any selected trusted call source."
@@ -601,6 +604,16 @@ class NotificationCallClassifier {
         const val CATEGORY_CALL = "call"
         const val CATEGORY_MISSED_CALL = "missed_call"
         const val TELECOM_FRAMEWORK_PACKAGE = "com.android.server.telecom"
+        // Mirror of AndroidDialerCandidateDetector.KNOWN_VOIP_PACKAGES.
+        private val KNOWN_VOIP_PACKAGES = setOf(
+            "com.whatsapp", "com.whatsapp.w4b", "com.viber.voip",
+            "org.telegram.messenger", "org.telegram.messenger.web",
+            "org.thoughtcrime.securesms", "com.facebook.orca",
+            "com.skype.raider", "com.google.android.apps.meetings",
+            "com.google.android.apps.tachyon", "com.imo.android.imoim",
+            "jp.naver.line.android", "com.tencent.mm",
+            "im.thebot.messenger", "com.discord", "com.microsoft.teams"
+        )
         private val ALLOWED_CATEGORIES = setOf(CATEGORY_CALL, CATEGORY_MISSED_CALL)
         private val ACTIVE_OR_INCOMING_CALL_TYPES = setOf(1, 2, 3)
         private const val MAX_FUTURE_SKEW_MILLIS = 5 * 60_000L

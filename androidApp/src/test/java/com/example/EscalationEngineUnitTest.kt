@@ -859,6 +859,17 @@ class EscalationEngineUnitTest {
             nowMillis = clock.nowMillis()
         )
         assertTrue(random is com.example.notification.ClassificationOutcome.Rejected)
+        // WhatsApp-only selection: phone telecom must NOT count.
+        val voipOnly = classifier.classify(
+            missedCallSnapshot(
+                "telecom-3",
+                pkg = NotificationCallClassifier.TELECOM_FRAMEWORK_PACKAGE,
+                category = NotificationCallClassifier.CATEGORY_MISSED_CALL
+            ),
+            trustedPackages = setOf("com.whatsapp"),
+            nowMillis = clock.nowMillis()
+        )
+        assertTrue(voipOnly is com.example.notification.ClassificationOutcome.Rejected)
     }
 
     @Test
