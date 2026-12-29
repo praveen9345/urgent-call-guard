@@ -1,0 +1,54 @@
+# UrgentCall Release Checklist — Deep Test Always Before Play
+
+Standing rule (user, 2026-12-29): deep test ALWAYS before release to Play Store.
+**No Play push until every applicable item passes.** State honestly what could
+not be tested; never claim fixed/passed from static audit alone.
+
+## 1. Unit tests + APK (GitHub Actions only)
+- [ ] Batch all fixes, push once, trigger testing APK exactly once
+- [ ] `:androidApp:testDebugUnitTest` green (count recorded)
+- [ ] `:androidApp:assembleRelease` green, artifact downloaded/extracted
+
+## 2. Sauce Labs real-device smoke (free minutes — use efficiently)
+- [ ] One short session only, essential checks, end promptly, save minutes
+- [ ] Install + launch, welcome, language picker visible/works
+- [ ] Setup simple: one big button per step, plain words
+- [ ] No hang/crash/ANR, responsive taps, restart/rotate OK
+- [ ] Device logs downloaded, checked: no FATAL/crash/ANR
+- Note: free live session cannot grant notification-listener/DND/battery
+  (settings restricted, ADB paid-only) — those are covered in §3/§4.
+
+## 3. GitHub emulator deep test (free)
+- [ ] `deep-test-emulator.yml` run green
+- [ ] Permissions granted via adb: notification listener, DND policy,
+      battery exemption, POST_NOTIFICATIONS — app sees all granted
+- [ ] Meminfo + notification dump recorded, no leak/growth, no hang
+- [ ] Logs checked for crash/error/performance lines
+
+## 4. Audible sound + missed-call test (free platform if available)
+- [ ] Test Protection makes loud sound, stops on cancel/restore
+- [ ] 2 missed calls → urgent notification + alarm
+- [ ] 3rd call rings loud
+- [ ] If no free platform can do real calls/audio: closest proof
+      (emulator injected missed-call notifications + audio-stream state)
+      and record the gap honestly
+
+## 5. Hard-requirements audit (pass / fixed / still-broken, with evidence)
+- [ ] Quiet Protection notification: shade only, silent, no repeat popups
+- [ ] Urgent notification after 2 missed, one only
+- [ ] Swipe urgent popup = permanent close for that emergency
+- [ ] 3rd call rings loud (volume raised, DND lifted)
+- [ ] DND never auto-on, exact restore, next call always comes
+- [ ] Works app closed/swiped, background, locked, reboot/update,
+      battery saver, DND on, Phone + WhatsApp (force-stop warned honestly)
+- [ ] No memory leak, no hang, no performance/phone-slow issue
+- [ ] Simple setup <1 min, optional features in Settings only,
+      language + app selection visible, real logo app + notification
+- [ ] Offline: no INTERNET permission, no stored phone numbers
+
+## 6. Play submission (only after 1–5 pass)
+- [ ] Version bump (code only increases), release notes
+- [ ] Declarations ready: foreground service specialUse, battery exemption,
+      notification listener, DND policy, POST_NOTIFICATIONS, data safety
+- [ ] AAB triggered once, uploaded, rollout submitted, review monitored
+      (managed publishing ON = publish manually after approval)
