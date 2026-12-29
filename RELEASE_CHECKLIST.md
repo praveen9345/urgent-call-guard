@@ -14,6 +14,31 @@ not be tested; never claim fixed/passed from static audit alone.
       testing APK (+ real-device smoke)
 - [ ] Any test still failing = no release claim, no Play push; keep fixing
 
+## STRICT PRE-PLAY PROCESS — follow in order, no skipping (user, 2026-12-29)
+"save the process in memory, strictly follow these process before
+publishing to play store"
+1. [ ] Unit test EVERY new code/branch, same batch (Robolectric /
+       instrumentation for Android-bound code)
+2. [ ] Batch fixes, push once, trigger each workflow exactly once —
+       no build per commit, no blind re-trigger
+3. [ ] Deep emulator green: permissions (listener/DND/battery/POST),
+       meminfo, logs, audible Test, 2 missed → urgent + ringer Normal
+       held, 3rd call rings loud
+4. [ ] Testing APK green (unit + assembleRelease)
+5. [ ] Sauce/Kobiton real-device smoke — free minutes efficient: one
+       short session, essential checks, end promptly, report used/left
+6. [ ] Diagnostics on ANY failure: download + analyze artifacts/logs
+       (audio/zen/notification/history/logcat) BEFORE guessing; verify
+       parsers against REAL dumpsys/device output (2026-12-29 lesson:
+       app was Normal, parser regex wrong); diagnostics to job log,
+       binary-safe, never mask the original failure
+7. [ ] Hard-requirements audit pass/fixed/still-broken with evidence (§5)
+8. [ ] Honest gaps stated (e.g. no free real-SIM + heard-audio proof)
+- NO COMPROMISE: all tests pass, never weaken/skip assertions
+- Build fail = deep research internet/Reddit/AOSP + root-cause fix +
+  unit tests (§0)
+- ANY item failing = NO Play push, no release claim
+
 ## 0. Build fail = deep research + fix (user, 2026-12-29)
 "everytime build faill do deep research and fix it" — every build/CI failure:
 - [ ] Root cause from full logs first (exact failing step/error quoted)
