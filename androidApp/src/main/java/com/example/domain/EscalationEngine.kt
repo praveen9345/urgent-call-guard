@@ -271,8 +271,10 @@ class EscalationEngine(
                     countDelta = 0
                     countReason = "already counted in missed-call summary"
                 }
-                snapshot.hadRecentActiveCall && priorForKey.isNotEmpty() &&
-                    sinceLastCounted >= MIN_REPEAT_INTERVAL_MILLIS -> {
+                // Listener consumes the call-ended signal once, so this
+                // is proof of a NEW call even <5s after the last count
+                // (fast repeat / emulator injection stuck at 1 of 2).
+                snapshot.hadRecentActiveCall && priorForKey.isNotEmpty() -> {
                     countDelta = 1
                     countReason = "new call ended, same missed-call note updated"
                 }
@@ -1946,7 +1948,7 @@ class EscalationEngine(
         private const val MAX_FUTURE_SKEW_MILLIS = 5 * 60_000L
         private const val DEDUP_TIME_BUCKET_MILLIS = 2_000L
         private const val MIN_REPEAT_INTERVAL_MILLIS = 5_000L
-        private const val FINGERPRINT_REPEAT_INTERVAL_MILLIS = 15_000L
+        private const val FINGERPRINT_REPEAT_INTERVAL_MILLIS = 5_000L // was 15s: fast repeats stuck at 1
         private const val SUMMARY_CHILD_SUPPRESS_MILLIS = 15_000L
     }
 }

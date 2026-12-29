@@ -157,7 +157,10 @@ class CallInjectionParserTest(unittest.TestCase):
     def test_missed_and_urgent_notification(self):
         dump = "NotificationRecord pkg=%s Missed call" % PACKAGE
         self.assertTrue(missed_notification_present(dump))
-        self.assertTrue(urgent_notification_present(dump))
+        # Protection/missed text alone is NOT urgent (945b489 false True)
+        self.assertFalse(urgent_notification_present(dump))
+        esc = "pkg=%s channel=escalation_alert" % PACKAGE
+        self.assertTrue(urgent_notification_present(esc))
         self.assertFalse(missed_notification_present("hello"))
         self.assertFalse(urgent_notification_present("Missed call"))
         with self.assertRaises(ValueError):

@@ -67,7 +67,7 @@ object EmergencyVolumePolicy {
  * flipped, bounded, until both hold.
  */
 object RingerConvergencePolicy {
-    const val MAX_ATTEMPTS = 8
+    const val MAX_ATTEMPTS = 20
     const val SETTLE_MILLIS = 150L
 
     enum class Action { DONE, REASSERT_RINGER, REASSERT_FILTER, GIVE_UP }
@@ -253,7 +253,12 @@ class AndroidRingerController(
             // (old code, and only when volume was exactly 0, to half)
             // left a low-but-nonzero ring volume inaudible on the 3rd
             // call (user report 2026-12-28).
-            audioManager.ringerMode = AudioManager.RINGER_MODE_NORMAL
+            // ORDER MATTERS (AOSP ZenModeHelper): lifting zen restores
+            // the ringer mode from BEFORE zen (Silent), asynchronously.
+            // Ringer-first then filter therefore flips back to Silent
+            // after verify (deep 945b489: urgent shown, ringer Silent;
+            // Audible test passed only because pre-zen mode was Normal).
+            // Lift DND FIRST, then set ringer Normal on top.
             if (previousFilter != InterruptionFilterState.ALL &&
                 previousFilter != InterruptionFilterState.UNKNOWN
             ) {
@@ -263,6 +268,7 @@ class AndroidRingerController(
                     )
                 }
             }
+            audioManager.ringerMode = AudioManager.RINGER_MODE_NORMAL
             var appliedRingVolume = raiseStreamLoud(AudioManager.STREAM_RING)
             val appliedAlarmVolume = raiseStreamLoud(AudioManager.STREAM_ALARM)
             runCatching {

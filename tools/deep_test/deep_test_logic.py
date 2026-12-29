@@ -124,6 +124,9 @@ def urgent_notification_present(dumpsys_notification, pkg=PACKAGE):
     _require_package(pkg)
     if not dumpsys_notification:
         return False
+    # Escalation/emergency channel or title only: Protection body
+    # contains "missed" and made this True with no emergency (945b489).
     return pkg in dumpsys_notification and re.search(
-        r"urgent|ring loud|missed", dumpsys_notification,
-        re.IGNORECASE) is not None
+        r"escalation_alert|emergency_ringing|ring loud|"
+        r"turned on ringing",
+        dumpsys_notification, re.IGNORECASE) is not None

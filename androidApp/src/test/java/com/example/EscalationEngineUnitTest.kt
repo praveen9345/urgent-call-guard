@@ -1556,11 +1556,35 @@ class EscalationEngineUnitTest {
         assertEquals(0, notifier.escalationShown)
     }
 
+    @Test
+    fun `56 fast repeat same key call-ended proof counts under 5s`() = runTest {
+        engine.processNotification(missedCallSnapshot("fast1"))
+        clock.advanceMillis(2_000)
+        val r = engine.processNotification(
+            missedCallSnapshot("fast1", hadRecentActiveCall = true)
+        )
+        assertTrue(r is DetectionResult.EmergencyStarted)
+        assertEquals(RingerModeState.NORMAL, ringer.currentMode)
+    }
+
+    @Test
+    fun `57 repeat fingerprint changed at 6s counts`() = runTest {
+        engine.processNotification(
+            missedCallSnapshot("fp1", whenMillis = clock.nowMillis())
+        )
+        clock.advanceMillis(6_000)
+        val r = engine.processNotification(
+            missedCallSnapshot("fp1", whenMillis = clock.nowMillis())
+        )
+        assertTrue(r is DetectionResult.EmergencyStarted)
+    }
+
     private class FakeTimeProvider(private var current: Long) : TimeProvider {
         override fun nowMillis(): Long = current
         fun advanceMinutes(minutes: Int) {
             current += minutes * 60_000L
         }
+        fun advanceMillis(millis: Long) { current += millis }
     }
 
     private class FakePreferencesRepository : SettingsRepository, AppStateRepository {
