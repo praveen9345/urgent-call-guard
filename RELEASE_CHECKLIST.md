@@ -4,6 +4,16 @@ Standing rule (user, 2026-12-29): deep test ALWAYS before release to Play Store.
 **No Play push until every applicable item passes.** State honestly what could
 not be tested; never claim fixed/passed from static audit alone.
 
+## NO COMPROMISE IN TESTS (user, 2026-12-29)
+"there should be no compermization in test . should pass all of them"
+- [ ] NEVER weaken, skip, delete, loosen or bypass an assertion/test to make
+      a run green; no partial pass, no flaky-pass, no "close enough"
+- [ ] Failing test = fix the app, or fix the test's proven root cause
+      (setup/parser/timing) from logs/research; assertions only stricter
+- [ ] ALL must pass before Play: unit + Robolectric + deep emulator +
+      testing APK (+ real-device smoke)
+- [ ] Any test still failing = no release claim, no Play push; keep fixing
+
 ## 0. Build fail = deep research + fix (user, 2026-12-29)
 "everytime build faill do deep research and fix it" — every build/CI failure:
 - [ ] Root cause from full logs first (exact failing step/error quoted)
