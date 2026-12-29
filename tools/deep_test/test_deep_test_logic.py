@@ -2,6 +2,8 @@
 """Unit tests for deep_test_logic (user rule: unit test every new code).
 Run: python3 -m unittest discover -s tools/deep_test -p 'test_*.py'
 Also run in deep-test-emulator.yml before the emulator starts."""
+import os
+import stat
 import unittest
 
 from deep_test_logic import (
@@ -109,6 +111,24 @@ class PackageInstalledTest(unittest.TestCase):
     def test_not_installed(self):
         for text in ("", None, "Error: package not found"):
             self.assertFalse(package_installed(text), text)
+
+
+class ExecutableBitTest(unittest.TestCase):
+    """Regression run 52505938060: ./gradlew Permission denied (100644)."""
+
+    def test_shebang_scripts_are_executable(self):
+        root = os.path.join(os.path.dirname(__file__), "..", "..")
+        scripts = [
+            "gradlew",
+            "tools/deep_test/deep_test_logic.py",
+            "tools/deep_test/emulator_call_test.sh",
+            "tools/deep_test/run_emulator_deep_test.py",
+            "tools/deep_test/sauce_appium_test.py",
+            "tools/deep_test/test_deep_test_logic.py",
+        ]
+        for rel in scripts:
+            mode = os.stat(os.path.join(root, rel)).st_mode
+            self.assertTrue(mode & stat.S_IXUSR, rel + " not executable")
 
 
 if __name__ == "__main__":
