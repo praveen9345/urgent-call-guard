@@ -347,4 +347,14 @@ class HardRequirementSuretyTest {
         assertTrue(PerfPolicy.shouldForwardServiceStart(false, t0, t0 + 1_000L))
         assertTrue(PerfPolicy.shouldForwardServiceStart(false, 0L, t0))
     }
+
+    @Test
+    fun `status note boundary and clock backwards never reposts early`() {
+        val key = StatusNotificationPolicy.contentKey(2, 15)
+        val t0 = 10_000_000L
+        assertFalse(StatusNotificationPolicy.shouldPost(key, key, t0, t0 + PerfPolicy.STATUS_REPOST_THROTTLE_MILLIS - 1))
+        assertFalse(StatusNotificationPolicy.shouldPost(key, key, t0, t0 - 60_000L))
+        assertEquals("2/15", key)
+        assertTrue(StatusNotificationPolicy.contentKey(2, 15) != StatusNotificationPolicy.contentKey(15, 2))
+    }
 }

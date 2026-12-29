@@ -9,6 +9,7 @@ import com.example.domain.RestorationScheduler
 import com.example.domain.RingerController
 import com.example.domain.RingerOperationResult
 import com.example.domain.TestProtectionRunner
+import com.example.domain.NoOpTestSoundPlayer
 import com.example.domain.TestSoundPlayer
 import com.example.domain.TestProtectionUiState
 import com.example.domain.TimeProvider
@@ -673,6 +674,48 @@ class EscalationEngineUnitTest {
         assertEquals(1, sound.starts)
         assertTrue(sound.stops >= 1)
         assertFalse(sound.playing)
+    }
+
+    @Test
+    fun `20j noop sound player never plays and stop is idempotent`() {
+        assertFalse(NoOpTestSoundPlayer.start())
+        NoOpTestSoundPlayer.stop(); NoOpTestSoundPlayer.stop()
+        assertFalse(NoOpTestSoundPlayer.start())
+    }
+
+    @Test
+    fun `20k test sound failure is logged not silent`() = runTest {
+        val sound = object : TestSoundPlayer {
+            var stops = 0
+            override fun start() = false
+            override fun stop() { stops++ }
+        }
+        val runner = TestProtectionRunner(ringer, engine, 1, 1L, sound, UnconfinedTestDispatcher(testScheduler))
+        assertTrue(runner.runTest() is TestProtectionUiState.Passed)
+        assertTrue(history.entries.any { it.eventType == "TEST_SOUND_FAILED" })
+        assertTrue(sound.stops >= 1)
+    }
+
+    @Test
+    fun `20l test sound throw is caught logged and stopped`() = runTest {
+        val sound = object : TestSoundPlayer {
+            var stops = 0
+            override fun start(): Boolean = throw IllegalStateException("no audio")
+            override fun stop() { stops++ }
+        }
+        val runner = TestProtectionRunner(ringer, engine, 1, 1L, sound, UnconfinedTestDispatcher(testScheduler))
+        assertTrue(runner.runTest() is TestProtectionUiState.Passed)
+        assertTrue(history.entries.any { it.eventType == "TEST_SOUND_FAILED" })
+        assertTrue(sound.stops >= 1)
+    }
+
+    @Test
+    fun `20m cancel when idle stops sound without restore`() = runTest {
+        val sound = FakeTestSoundPlayer()
+        val runner = TestProtectionRunner(ringer, engine, 1, 1L, sound, UnconfinedTestDispatcher(testScheduler))
+        runner.cancelAndRestore()
+        assertEquals(1, sound.stops)
+        assertTrue(runner.state.value is TestProtectionUiState.Idle)
     }
 
     @Test

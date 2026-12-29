@@ -7,6 +7,7 @@ not be tested; never claim fixed/passed from static audit alone.
 ## 1. Unit tests + APK (GitHub Actions only)
 - [ ] Batch all fixes, push once, trigger testing APK exactly once
 - [ ] `:androidApp:testDebugUnitTest` green (count recorded)
+- [ ] Every new code/branch has unit tests in same batch (user 2026-12-29); Android-bound code: Robolectric/instrumentation alternative recorded
 - [ ] `:androidApp:assembleRelease` green, artifact downloaded/extracted
 
 ## 2. Sauce Labs real-device smoke (free minutes — use efficiently)
