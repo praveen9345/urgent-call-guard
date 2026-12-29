@@ -27,10 +27,18 @@ TEST_APK = ("androidApp/build/outputs/apk/androidTest/debug/"
 LOG_DIR = "deep-test-logs"
 
 
+def decode_output(data):
+    if data is None:
+        return ""
+    if isinstance(data, bytes):
+        return data.decode("utf-8", errors="replace")
+    return str(data)
+
+
 def run(cmd, check=True):
     print("+", " ".join(cmd), flush=True)
-    proc = subprocess.run(cmd, capture_output=True, text=True)
-    out = (proc.stdout or "") + (proc.stderr or "")
+    proc = subprocess.run(cmd, capture_output=True)
+    out = decode_output(proc.stdout) + decode_output(proc.stderr)
     print(out[-4000:], flush=True)
     if check and proc.returncode != 0:
         raise SystemExit("FAILED (%d): %s" % (proc.returncode, " ".join(cmd)))
@@ -57,7 +65,7 @@ def main():
             passed, summary = parse_instrument_output(out)
             print("INSTRUMENT %s: %s (%s)"
                   % (cls, "PASS" if passed else "FAIL", summary), flush=True)
-            with open(os.path.join(LOG_DIR, cls + ".log"), "w") as fh:
+            with open(os.path.join(LOG_DIR, cls + ".log"), "w", errors="replace") as fh:
                 fh.write(out)
             if not passed:
                 failures.append(cls)
@@ -65,7 +73,7 @@ def main():
             code, out = run(["bash", "tools/deep_test/emulator_call_test.sh"],
                             check=False)
             with open(os.path.join(LOG_DIR, "emulator_call_test.log"),
-                      "w") as fh:
+                      "w", errors="replace") as fh:
                 fh.write(out)
             if code != 0:
                 failures.append("emulator_call_test.sh")
@@ -89,15 +97,19 @@ def main():
                                "shared_prefs"]),
         ]:
             try:
-                proc = subprocess.run(cmd, capture_output=True, text=True,
-                                      timeout=60)
-                with open(os.path.join(LOG_DIR, name), "w") as fh:
-                    fh.write((proc.stdout or "") + (proc.stderr or ""))
+                proc = subprocess.run(cmd, capture_output=True, timeout=60)
+                with open(os.path.join(LOG_DIR, name), "w",
+                          errors="replace") as fh:
+                    fh.write(decode_output(proc.stdout)
+                             + decode_output(proc.stderr))
             except Exception as exc:  # evidence only, never mask result
                 print("evidence %s failed: %s" % (name, exc), flush=True)
-        _, mem = run(["adb", "shell", "dumpsys", "meminfo", PACKAGE],
-                     check=False)
-        print("\n".join(mem.splitlines()[:30]), flush=True)
+        try:
+            _, mem = run(["adb", "shell", "dumpsys", "meminfo", PACKAGE],
+                         check=False)
+            print("\n".join(mem.splitlines()[:30]), flush=True)
+        except Exception as exc:  # evidence only, never mask result
+            print("evidence meminfo print failed: %r" % (exc,), flush=True)
     if failures:
         raise SystemExit("DEEP TEST FAIL: " + ", ".join(failures))
     print("DEEP TEST PASS", flush=True)

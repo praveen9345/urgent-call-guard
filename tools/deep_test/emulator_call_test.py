@@ -17,20 +17,51 @@ from deep_test_logic import (  # noqa: E402
 NUM = "15551234567"
 
 
-def adb(*args):
+def decode_output(data):
+    """ADB can return binary (DataStore .preferences_pb); never crash."""
+    if data is None:
+        return ""
+    if isinstance(data, bytes):
+        return data.decode("utf-8", errors="replace")
+    return str(data)
+
+
+def _adb(args, limit):
     proc = subprocess.run(["adb"] + list(args), capture_output=True,
-                          text=True, timeout=60)
-    out = (proc.stdout or "") + (proc.stderr or "")
-    print("+ adb", " ".join(args), "->", out.strip()[:300], flush=True)
+                          timeout=60)
+    out = decode_output(proc.stdout) + decode_output(proc.stderr)
+    shown = out.strip()[:300] if limit == 300 else out[-limit:]
+    print("+ adb", " ".join(args), "->", shown, flush=True)
     return out
+
+
+def adb(*args):
+    return _adb(args, 300)
 
 
 def adb_full(*args):
-    proc = subprocess.run(["adb"] + list(args), capture_output=True,
-                          text=True, timeout=60)
-    out = (proc.stdout or "") + (proc.stderr or "")
-    print("+ adb", " ".join(args), "->\n", out[-12000:], flush=True)
-    return out
+    return _adb(args, 12000)
+
+
+def run_diagnostics():
+    """Evidence only: a diagnostic failure must never mask the real FAIL."""
+    commands = [
+        (adb_full, ("shell", "dumpsys", "audio")),
+        (adb, ("shell", "settings", "get", "global", "zen_mode")),
+        (adb, ("shell", "cmd", "notification", "get_dnd")),
+        (adb_full, ("shell", "dumpsys", "notification", "--noredact")),
+        (adb, ("shell", "run-as", PACKAGE, "ls", "-R", "files",
+               "databases", "shared_prefs")),
+        (adb, ("shell", "run-as", PACKAGE, "cat",
+               "files/datastore/urgent_call_guard_prefs.preferences_pb")),
+        (adb_full, ("logcat", "-d")),
+    ]
+    for fn, args in commands:
+        try:
+            fn(*args)
+        except Exception as exc:  # diagnostics only; keep original failure
+            print("DIAGNOSTIC ERROR (ignored): adb %s: %r"
+                  % (" ".join(args), exc), flush=True)
 
 
 def poll(fn, timeout, label):
@@ -87,15 +118,7 @@ def main():
         print("FAIL ringer not Normal after 2 missed")
         # Full diagnostics, no guessing next run: audio/zen/notification
         # state + app history (debug build: run-as readable) + logcat.
-        adb_full("shell", "dumpsys", "audio")
-        adb("shell", "settings", "get", "global", "zen_mode")
-        adb("shell", "cmd", "notification", "get_dnd")
-        adb_full("shell", "dumpsys", "notification", "--noredact")
-        adb("shell", "run-as", PACKAGE, "ls", "-R", "files", "databases",
-            "shared_prefs")
-        adb("shell", "run-as", PACKAGE, "cat",
-            "files/datastore/urgent_call_guard_prefs.preferences_pb")
-        adb_full("logcat", "-d")
+        run_diagnostics()
         return 1
     print("PASS ringer Normal after 2 missed")
     print("== 3rd call ==")
