@@ -54,6 +54,11 @@ import kotlin.math.pow
  * no protection logic lives here, blueprint core untouched.
  */
 object UiSkinLogic {
+    /** Elderly floor: main nav/action targets, dp (Sauce: links too small). */
+    const val ELDERLY_MIN_TARGET_DP = 64
+    /** Elderly floor: smallest helper text, sp (was 11-12, unreadable). */
+    const val ELDERLY_MIN_HELPER_SP = 13f
+
     /** One friendly emoji per protection state; word label always shown too. */
     fun emojiForState(state: ProtectionState): String = when (state) {
         ProtectionState.Ready -> "🛡️"

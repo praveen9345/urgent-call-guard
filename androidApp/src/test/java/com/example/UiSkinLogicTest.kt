@@ -4,6 +4,13 @@ import androidx.compose.ui.graphics.Color
 import com.example.model.ProtectionState
 import com.example.ui.components.UiSkinLogic
 import com.example.ui.theme.AmberSecondaryLight
+import com.example.ui.theme.AmberOnSecondaryContainerDark
+import com.example.ui.theme.AmberOnSecondaryContainerLight
+import com.example.ui.theme.AmberOnSecondaryDark
+import com.example.ui.theme.AmberSecondaryContainerDark
+import com.example.ui.theme.AmberSecondaryContainerLight
+import com.example.ui.theme.AmberSecondaryDark
+import com.example.ui.theme.AppTypography
 import com.example.ui.theme.BrandTealDark
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
@@ -61,6 +68,24 @@ class UiSkinLogicTest {
         // Sauce UI/UX 2026-12-30: Start must not fail-after-tap without DND.
         assertFalse(UiSkinLogic.testStartEnabled(dndAccessGranted = false))
         assertTrue(UiSkinLogic.testStartEnabled(dndAccessGranted = true))
+    }
+
+    @Test
+    fun elderlyFloors_typeAndTargets() {
+        // Sauce elderly audit 2026-12-30: helper text was 11-12sp, nav link-like.
+        assertTrue(UiSkinLogic.ELDERLY_MIN_TARGET_DP >= 64)
+        assertTrue(AppTypography.bodySmall.fontSize.value >= 15f)
+        assertTrue(AppTypography.bodyMedium.fontSize.value >= 17f)
+        assertTrue(AppTypography.labelLarge.fontSize.value >= 16f)
+        assertTrue(AppTypography.labelSmall.fontSize.value >= UiSkinLogic.ELDERLY_MIN_HELPER_SP)
+    }
+
+    @Test
+    fun contrast_darkCtaAndWarningPassWcagAa() {
+        // Saturated dark CTA (pale orange looked disabled) + calm amber warning.
+        assertTrue(UiSkinLogic.contrastRatio(AmberOnSecondaryDark, AmberSecondaryDark) >= 4.5)
+        assertTrue(UiSkinLogic.contrastRatio(AmberOnSecondaryContainerLight, AmberSecondaryContainerLight) >= 4.5)
+        assertTrue(UiSkinLogic.contrastRatio(AmberOnSecondaryContainerDark, AmberSecondaryContainerDark) >= 4.5)
     }
 
     @Test

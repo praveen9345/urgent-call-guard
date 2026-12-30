@@ -41,8 +41,8 @@ val TealOnPrimaryDark = Color(0xFF003642)
 val TealPrimaryContainerDark = Color(0xFF004E5F)
 val TealOnPrimaryContainerDark = Color(0xFFC9ECF6)
 
-val AmberSecondaryDark = Color(0xFFFFB963)
-val AmberOnSecondaryDark = Color(0xFF492900)
+val AmberSecondaryDark = Color(0xFFB85E00)
+val AmberOnSecondaryDark = Color(0xFFFFFFFF)
 val AmberSecondaryContainerDark = Color(0xFF693D00)
 val AmberOnSecondaryContainerDark = Color(0xFFFFDDB8)
 

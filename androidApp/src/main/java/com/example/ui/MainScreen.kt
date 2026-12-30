@@ -22,6 +22,7 @@ import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Button
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
@@ -52,6 +53,7 @@ import com.example.ui.components.ProgressCard
 import com.example.ui.components.QuickSetupSummaryCard
 import com.example.ui.components.RestrictedSettingsHelperBox
 import com.example.ui.components.StatusHeroCard
+import com.example.ui.components.UiSkinLogic
 import com.example.ui.components.WarningBannerCard
 import com.example.ui.theme.BrandTealDark
 
@@ -262,11 +264,12 @@ fun MainScreen(
                 }
                 Row(
                     modifier = Modifier.fillMaxWidth(),
-                    horizontalArrangement = Arrangement.SpaceEvenly
+                    horizontalArrangement = Arrangement.spacedBy(12.dp)
                 ) {
-                    TextButton(
+                    OutlinedButton(
                         onClick = onOpenHistory,
-                        modifier = Modifier.heightIn(min = 56.dp)
+                        modifier = Modifier.weight(1f)
+                            .heightIn(min = UiSkinLogic.ELDERLY_MIN_TARGET_DP.dp)
                             .testTag("nav_history_button")
                     ) {
                         Text(
@@ -274,9 +277,10 @@ fun MainScreen(
                             style = MaterialTheme.typography.titleMedium
                         )
                     }
-                    TextButton(
+                    OutlinedButton(
                         onClick = onOpenSettings,
-                        modifier = Modifier.heightIn(min = 56.dp)
+                        modifier = Modifier.weight(1f)
+                            .heightIn(min = UiSkinLogic.ELDERLY_MIN_TARGET_DP.dp)
                             .testTag("nav_settings_button")
                     ) {
                         Text(

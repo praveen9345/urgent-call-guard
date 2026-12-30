@@ -675,7 +675,7 @@ fun WarningBannerCard(
             .testTag("warning_card_${warning.type.name.lowercase()}"),
         shape = RoundedCornerShape(16.dp),
         colors = CardDefaults.cardColors(
-            containerColor = MaterialTheme.colorScheme.errorContainer.copy(alpha = 0.72f)
+            containerColor = MaterialTheme.colorScheme.secondaryContainer
         )
     ) {
         Column(
@@ -695,15 +695,15 @@ fun WarningBannerCard(
                 )
                 Text(
                     text = title,
-                    style = MaterialTheme.typography.titleSmall,
-                    color = MaterialTheme.colorScheme.onErrorContainer
+                    style = MaterialTheme.typography.titleMedium,
+                    color = MaterialTheme.colorScheme.onSecondaryContainer
                 )
             }
             if (body.isNotBlank()) {
                 Text(
                     text = body,
-                    style = MaterialTheme.typography.bodyMedium,
-                    color = MaterialTheme.colorScheme.onErrorContainer
+                    style = MaterialTheme.typography.bodyLarge,
+                    color = MaterialTheme.colorScheme.onSecondaryContainer
                 )
             }
             if (helperContent != null) {
@@ -715,18 +715,21 @@ fun WarningBannerCard(
                 verticalAlignment = Alignment.CenterVertically
             ) {
                 if (onDismiss != null) {
-                    TextButton(onClick = onDismiss) {
-                        Text(stringResource(R.string.dismiss_button))
+                    TextButton(
+                        onClick = onDismiss,
+                        modifier = Modifier.heightIn(min = UiSkinLogic.ELDERLY_MIN_TARGET_DP.dp)
+                    ) {
+                        Text(stringResource(R.string.dismiss_button), style = MaterialTheme.typography.titleMedium)
                     }
                     Spacer(modifier = Modifier.width(8.dp))
                 }
                 Button(
                     onClick = onAction,
                     modifier = Modifier
-                        .minimumInteractiveComponentSize()
+                        .heightIn(min = UiSkinLogic.ELDERLY_MIN_TARGET_DP.dp)
                         .testTag("warning_action_${warning.type.name.lowercase()}")
                 ) {
-                    Text(actionLabel)
+                    Text(actionLabel, style = MaterialTheme.typography.titleMedium)
                 }
             }
         }
