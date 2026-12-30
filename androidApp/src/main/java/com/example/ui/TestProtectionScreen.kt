@@ -49,6 +49,7 @@ import androidx.compose.ui.unit.dp
 import com.example.R
 import com.example.domain.TestProtectionUiState
 import com.example.ui.components.AnimatedEmojiBadge
+import com.example.ui.components.UiSkinLogic
 import com.example.ui.components.ringerModeLabel
 import com.example.ui.theme.BrandTealDark
 import com.example.ui.theme.MonoFontFamily
@@ -158,6 +159,7 @@ fun TestProtectionScreen(
                         }
                         Button(
                             onClick = { showConfirmDialog = true },
+                            enabled = UiSkinLogic.testStartEnabled(dndAccessGranted),
                             colors = ButtonDefaults.buttonColors(
                                 containerColor = MaterialTheme.colorScheme.secondary,
                                 contentColor = MaterialTheme.colorScheme.onSecondary
@@ -260,6 +262,7 @@ fun TestProtectionScreen(
                                 onResetResult()
                                 showConfirmDialog = true
                             },
+                            enabled = UiSkinLogic.testStartEnabled(dndAccessGranted),
                             modifier = Modifier
                                 .fillMaxWidth()
                                 .minimumInteractiveComponentSize()
@@ -304,6 +307,7 @@ fun TestProtectionScreen(
                                 onResetResult()
                                 showConfirmDialog = true
                             },
+                            enabled = UiSkinLogic.testStartEnabled(dndAccessGranted),
                             modifier = Modifier
                                 .fillMaxWidth()
                                 .minimumInteractiveComponentSize()
@@ -316,7 +320,7 @@ fun TestProtectionScreen(
         }
     }
 
-    if (showConfirmDialog) {
+    if (showConfirmDialog && UiSkinLogic.testStartEnabled(dndAccessGranted)) {
         AlertDialog(
             onDismissRequest = { showConfirmDialog = false },
             title = { Text(stringResource(R.string.test_confirm_title)) },

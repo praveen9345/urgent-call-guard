@@ -92,6 +92,13 @@ object UiSkinLogic {
     fun emojiFontSizeSp(badgeSizeDp: Int, fontScale: Float): Float =
         badgeSizeDp * 0.52f / fontScale.coerceAtLeast(0.85f)
 
+    /**
+     * Test Protection can only pass with DND policy access, so Start/Retry
+     * stay disabled until it is granted — never fail-after-tap (Sauce
+     * UI/UX finding 2026-12-30). The warning card explains why + Allow.
+     */
+    fun testStartEnabled(dndAccessGranted: Boolean): Boolean = dndAccessGranted
+
     /** Respect the system animator scale (reduced-motion / battery savers). */
     fun animationsEnabled(animatorDurationScale: Float): Boolean =
         animatorDurationScale > 0f

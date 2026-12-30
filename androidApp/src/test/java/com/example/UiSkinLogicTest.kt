@@ -57,6 +57,13 @@ class UiSkinLogicTest {
     }
 
     @Test
+    fun testStartEnabled_gatedUntilDndGranted() {
+        // Sauce UI/UX 2026-12-30: Start must not fail-after-tap without DND.
+        assertFalse(UiSkinLogic.testStartEnabled(dndAccessGranted = false))
+        assertTrue(UiSkinLogic.testStartEnabled(dndAccessGranted = true))
+    }
+
+    @Test
     fun contrast_brandPairsPassWcagAa() {
         // White word on dark-teal hero/header.
         assertTrue(UiSkinLogic.contrastRatio(Color.White, BrandTealDark) >= 4.5)
