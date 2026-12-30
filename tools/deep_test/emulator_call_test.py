@@ -10,8 +10,9 @@ import os
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from deep_test_logic import (  # noqa: E402
-    PACKAGE, audio_diagnostic_summary, call_state, emu_command_ok,
-    missed_notification_present, package_installed, ringer_mode_is_normal,
+    LISTENER_COMPONENT, PACKAGE, audio_diagnostic_summary, call_state,
+    emu_command_ok, listener_live, missed_notification_present,
+    package_installed, ringer_mode_is_normal,
     ringer_mode_is_silent, urgent_notification_present,
 )
 
@@ -119,6 +120,19 @@ def main():
         print("FAIL before-state not Silent; test would prove nothing")
         run_diagnostics()
         return 1
+    # Instrumentation finish kills the app process; listener rebind
+    # can lag seconds. Never inject before it is LIVE again
+    # (run 52705885351), else missed calls are counted by nobody.
+    def _live():
+        return listener_live(adb_quiet(
+            "shell", "dumpsys", "notification", "--noredact"))
+    if not poll(_live, 30, "notification listener live"):
+        adb("shell", "cmd", "notification", "allow_listener",
+            LISTENER_COMPONENT)
+        if not poll(_live, 30, "notification listener live (rebind)"):
+            print("FAIL notification listener never live")
+            run_diagnostics()
+            return 1
     if not missed(1):
         return 1
     if not missed(2):

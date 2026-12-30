@@ -162,9 +162,32 @@ def urgent_notification_present(dumpsys_notification, pkg=PACKAGE):
     _require_package(pkg)
     if not dumpsys_notification:
         return False
-    # Escalation/emergency channel or title only: Protection body
-    # contains "missed" and made this True with no emergency (945b489).
-    return pkg in dumpsys_notification and re.search(
-        r"escalation_alert|emergency_ringing|ring loud|"
-        r"turned on ringing",
-        dumpsys_notification, re.IGNORECASE) is not None
+    # A live NotificationRecord from OUR package on an escalation
+    # channel only. Channel DEFINITIONS (NotificationChannel{mId=
+    # 'escalation_alert'...}) exist from first launch and made this
+    # True with no escalation at all (run 52705885351); Protection
+    # body "missed" did the same earlier (945b489).
+    for line in dumpsys_notification.splitlines():
+        if "NotificationRecord" in line and ("pkg=" + pkg) in line and \
+                re.search(r"channel=(escalation_alert|emergency_ringing)",
+                          line):
+            return True
+    return False
+
+
+def listener_live(dumpsys_notification, component=LISTENER_COMPONENT):
+    """True only if our listener is in the LIVE listeners section.
+
+    Instrumentation finish kills the app process ("stop ... due to
+    finished inst"); the listener rebinds seconds later. Injecting
+    missed calls before rebind = notifications nobody counts
+    (run 52705885351: active/processed empty, ringer stayed Silent).
+    Allowed/enabled lists are NOT proof of a live binding.
+    """
+    if not dumpsys_notification:
+        return False
+    live = dumpsys_notification.split("Live notification listeners", 1)
+    if len(live) < 2:
+        return False
+    section = live[1].split("Snoozed notification listeners", 1)[0]
+    return ("ComponentInfo{" + component + "}") in section

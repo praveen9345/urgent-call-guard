@@ -12,7 +12,7 @@ from deep_test_logic import (
     call_state, emu_command_ok, missed_notification_present,
     audio_diagnostic_summary, parse_instrument_output, ringer_mode,
     ringer_mode_is_normal, ringer_mode_is_silent,
-    urgent_notification_present,
+    listener_live, urgent_notification_present,
 )
 
 
@@ -195,9 +195,31 @@ class CallInjectionParserTest(unittest.TestCase):
         self.assertTrue(missed_notification_present(dump))
         # Protection/missed text alone is NOT urgent (945b489 false True)
         self.assertFalse(urgent_notification_present(dump))
-        esc = "pkg=%s channel=escalation_alert" % PACKAGE
+        esc = ("NotificationRecord(0x1: pkg=%s id=7 "
+               "Notification(channel=escalation_alert" % PACKAGE)
         self.assertTrue(urgent_notification_present(esc))
+        # Channel definition alone is NOT an urgent notification
+        # (run 52705885351 false True).
+        chan = ("NotificationChannel{mId='escalation_alert'} "
+                "pkg=%s" % PACKAGE)
+        self.assertFalse(urgent_notification_present(chan))
         self.assertFalse(missed_notification_present("hello"))
         self.assertFalse(urgent_notification_present("Missed call"))
         with self.assertRaises(ValueError):
             urgent_notification_present(dump, "com.urgentcallguard")
+
+
+class ListenerLiveTest(unittest.TestCase):
+    def test_live_section_only(self):
+        comp = PACKAGE + "/com.example.notification.MissedCallNotificationListener"
+        live = ("Live notification listeners (2):\n"
+                "  ComponentInfo{%s} (user 0): proxy\n"
+                "Snoozed notification listeners (0):" % comp)
+        self.assertTrue(listener_live(live))
+        allowed_only = ("Allowed notification listeners:\n  %s\n"
+                        "Live notification listeners (1):\n"
+                        "  ComponentInfo{other/x} (user 0): proxy\n"
+                        "Snoozed notification listeners (0):" % comp)
+        self.assertFalse(listener_live(allowed_only))
+        self.assertFalse(listener_live(""))
+        self.assertFalse(listener_live("no sections " + comp))
