@@ -60,8 +60,26 @@ class ElderlyUiInstrumentedTest {
         Thread.sleep(2000)
         composeRule.onNodeWithTag("setting_text_size").assertDoesNotExist()
 
-        // Complete setup the same way AudibleCore does, then relaunch
-        // onto the home screen.
+        // Grant special accesses ourselves (same as AudibleCore):
+        // completeSetup is gated by setupEssentialsReady, and relying
+        // on DeepPermission's earlier grants + listener rebind timing
+        // left setup incomplete -> recreate re-routed to Setup and
+        // nav_settings_button never appeared (deep #16 timeout).
+        val pkg = ctx.packageName
+        val listener = "$pkg/com.example.notification.MissedCallNotificationListener"
+        fun shell(cmd: String) {
+            val pfd = InstrumentationRegistry.getInstrumentation()
+                .uiAutomation.executeShellCommand(cmd)
+            java.io.FileInputStream(pfd.fileDescriptor).bufferedReader().readText()
+        }
+        shell("pm grant $pkg android.permission.POST_NOTIFICATIONS")
+        shell("cmd notification allow_listener $listener")
+        shell("settings put secure enabled_notification_listeners $listener")
+        shell("cmd notification allow_dnd $pkg")
+        shell("dumpsys deviceidle whitelist +$pkg")
+        Thread.sleep(1500)
+
+        // Complete setup the same way AudibleCore does.
         val container = AppContainer(ctx)
         val telecom = ctx.getSystemService(Context.TELECOM_SERVICE) as TelecomManager
         val pm = ctx.packageManager
@@ -78,7 +96,20 @@ class ElderlyUiInstrumentedTest {
             container.escalationEngine.selectDialer(dialer, "Phone", fromSetup = true)
             container.escalationEngine.completeSetup(enableMonitoring = true)
         }
-        composeRule.activityRule.scenario.recreate()
+        // Fail HERE with reason if the setup gate blocked completion,
+        // not as a nav timeout later (same guard as AudibleCore).
+        val settings = kotlinx.coroutines.runBlocking {
+            container.preferencesRepository.getSettings()
+        }
+        println("ELDERLY_SETUP completed=${settings.setupCompleted} trusted=${settings.trustedPackages}")
+        assertTrue("setup must complete (gate blocked?)", settings.setupCompleted)
+        assertTrue("dialer must be trusted", dialer in settings.trustedPackages)
+
+        // Back from Setup to Main (pushed over it on first run).
+        // recreate() retains the ViewModel and resets firstRunRouted,
+        // re-routing to Setup before fresh settings emit.
+        androidx.test.espresso.Espresso.pressBack()
+        composeRule.waitForIdle()
 
         // Home nav: History + Settings are big elderly targets.
         composeRule.waitUntil(timeoutMillis = 10_000) {
