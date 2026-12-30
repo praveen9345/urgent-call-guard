@@ -30,7 +30,10 @@ import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
+import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.TopAppBar
+import androidx.compose.material3.TopAppBarDefaults
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.material3.minimumInteractiveComponentSize
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
@@ -45,7 +48,9 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import com.example.R
 import com.example.domain.TestProtectionUiState
+import com.example.ui.components.AnimatedEmojiBadge
 import com.example.ui.components.ringerModeLabel
+import com.example.ui.theme.BrandTealDark
 import com.example.ui.theme.MonoFontFamily
 
 @OptIn(ExperimentalMaterial3Api::class)
@@ -65,7 +70,12 @@ fun TestProtectionScreen(
         contentWindowInsets = WindowInsets.safeDrawing,
         topBar = {
             TopAppBar(
-                title = { Text(stringResource(R.string.test_title)) },
+                title = { Text("🔊 " + stringResource(R.string.test_title)) },
+                colors = TopAppBarDefaults.topAppBarColors(
+                    containerColor = BrandTealDark,
+                    titleContentColor = androidx.compose.ui.graphics.Color.White,
+                    navigationIconContentColor = androidx.compose.ui.graphics.Color.White
+                ),
                 navigationIcon = {
                     IconButton(
                         onClick = onBack,
@@ -104,11 +114,7 @@ fun TestProtectionScreen(
                             .padding(18.dp),
                         verticalArrangement = Arrangement.spacedBy(12.dp)
                     ) {
-                        Icon(
-                            imageVector = Icons.Filled.Science,
-                            contentDescription = null,
-                            tint = MaterialTheme.colorScheme.primary
-                        )
+                        AnimatedEmojiBadge(emoji = "🔊", badgeSize = 72, swing = true)
                         Text(
                             text = stringResource(R.string.test_explanation_title),
                             style = MaterialTheme.typography.titleLarge
@@ -152,12 +158,19 @@ fun TestProtectionScreen(
                         }
                         Button(
                             onClick = { showConfirmDialog = true },
+                            colors = ButtonDefaults.buttonColors(
+                                containerColor = MaterialTheme.colorScheme.secondary,
+                                contentColor = MaterialTheme.colorScheme.onSecondary
+                            ),
                             modifier = Modifier
                                 .fillMaxWidth()
-                                .minimumInteractiveComponentSize()
+                                .heightIn(min = 64.dp)
                                 .testTag("start_test_button")
                         ) {
-                            Text(stringResource(R.string.test_start_button))
+                            Text(
+                                "🔔 " + stringResource(R.string.test_start_button),
+                                style = MaterialTheme.typography.titleMedium
+                            )
                         }
                     }
 

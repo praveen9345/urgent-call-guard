@@ -314,6 +314,9 @@
     <string name="home_on_text">ON</string>
     <string name="home_off_text">OFF</string>
     <string name="home_finish_setup_first">Finish setup first</string>
+    <string name="how_silent">Silent</string>
+    <string name="how_missed_calls">%1$d missed calls</string>
+    <string name="how_rings_loud">RINGS LOUD</string>
     <string name="nav_history_label">History</string>
     <string name="nav_settings_label">Settings</string>
     <string name="nav_test_label">Test</string>

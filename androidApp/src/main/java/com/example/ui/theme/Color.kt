@@ -2,13 +2,17 @@ package com.example.ui.theme
 
 import androidx.compose.ui.graphics.Color
 
-// Calm, authoritative Slate-Teal palette for a system-like safety utility
-val TealPrimaryLight = Color(0xFF0F5C6E)
+// Calm Teal + Signal Orange — same tokens as urgentcall.pages.dev.
+// Teal = calm/protected. Orange = the one action + the urgent moment.
+val BrandTealDark = Color(0xFF0A3D4D)
+val BrandTeal = Color(0xFF14657C)
+val BrandOrange = Color(0xFFE07B00)
+val TealPrimaryLight = Color(0xFF0E556B)
 val TealOnPrimaryLight = Color(0xFFFFFFFF)
 val TealPrimaryContainerLight = Color(0xFFC9ECF6)
 val TealOnPrimaryContainerLight = Color(0xFF001F27)
 
-val AmberSecondaryLight = Color(0xFF8A5200)
+val AmberSecondaryLight = Color(0xFFA85B00)
 val AmberOnSecondaryLight = Color(0xFFFFFFFF)
 val AmberSecondaryContainerLight = Color(0xFFFFDDB8)
 val AmberOnSecondaryContainerLight = Color(0xFF2C1700)
@@ -23,9 +27,9 @@ val OnErrorLight = Color(0xFFFFFFFF)
 val ErrorContainerLight = Color(0xFFFFDAD6)
 val OnErrorContainerLight = Color(0xFF410002)
 
-val BackgroundLight = Color(0xFFF6F9FA)
+val BackgroundLight = Color(0xFFF4F8F9)
 val OnBackgroundLight = Color(0xFF171C1E)
-val SurfaceLight = Color(0xFFF6F9FA)
+val SurfaceLight = Color(0xFFF4F8F9)
 val OnSurfaceLight = Color(0xFF171C1E)
 val SurfaceVariantLight = Color(0xFFDCE4E7)
 val OnSurfaceVariantLight = Color(0xFF40484B)

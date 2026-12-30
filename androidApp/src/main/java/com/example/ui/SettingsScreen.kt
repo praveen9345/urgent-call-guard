@@ -43,6 +43,7 @@ import androidx.compose.material3.Switch
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.material3.TopAppBar
+import androidx.compose.material3.TopAppBarDefaults
 import androidx.compose.material3.minimumInteractiveComponentSize
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
@@ -62,6 +63,7 @@ import com.example.i18n.LocaleHelper
 import com.example.model.AppSettings
 import com.example.model.DialerCandidate
 import com.example.ui.components.DialerPickerDialog
+import com.example.ui.theme.BrandTealDark
 
 private enum class ActiveSettingsDialog {
     MISSED_CALLS,
@@ -106,7 +108,12 @@ fun SettingsScreen(
         contentWindowInsets = WindowInsets.safeDrawing,
         topBar = {
             TopAppBar(
-                title = { Text(stringResource(R.string.settings_title)) },
+                title = { Text("⚙️ " + stringResource(R.string.settings_title)) },
+                colors = TopAppBarDefaults.topAppBarColors(
+                    containerColor = BrandTealDark,
+                    titleContentColor = androidx.compose.ui.graphics.Color.White,
+                    navigationIconContentColor = androidx.compose.ui.graphics.Color.White
+                ),
                 navigationIcon = {
                     IconButton(
                         onClick = onBack,

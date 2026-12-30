@@ -1,0 +1,258 @@
+package com.example.ui.components
+
+import android.provider.Settings
+import androidx.compose.animation.core.Animatable
+import androidx.compose.animation.core.Spring
+import androidx.compose.animation.core.spring
+import androidx.compose.foundation.background
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material3.Card
+import androidx.compose.material3.CardDefaults
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Text
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableIntStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.draw.rotate
+import androidx.compose.ui.draw.scale
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.testTag
+import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.clearAndSetSemantics
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
+import com.example.R
+import com.example.model.ProtectionState
+import kotlinx.coroutines.delay
+import kotlin.math.max
+import kotlin.math.min
+import kotlin.math.pow
+
+/**
+ * Pure, unit-tested decisions for the engaging UI skin
+ * (Calm Teal + Signal Orange, website theme). Skin only:
+ * no protection logic lives here, blueprint core untouched.
+ */
+object UiSkinLogic {
+    /** One friendly emoji per protection state; word label always shown too. */
+    fun emojiForState(state: ProtectionState): String = when (state) {
+        ProtectionState.Ready -> "🛡️"
+        ProtectionState.ProtectionOff -> "😴"
+        ProtectionState.SetupRequired -> "👋"
+        ProtectionState.CallProgress -> "📞"
+        ProtectionState.EmergencyStarting -> "🔔"
+        ProtectionState.EmergencyRinging -> "🔔"
+        ProtectionState.Restoring -> "🌙"
+        ProtectionState.Cooldown -> "☕"
+        ProtectionState.Error -> "⚠️"
+    }
+
+    /** Setup step emoji (0 welcome .. 6 done); clamps out-of-range steps. */
+    fun emojiForSetupStep(step: Int): String = when (step.coerceIn(0, 6)) {
+        0 -> "👋"
+        1 -> "👀"
+        2 -> "🔊"
+        3 -> "📱"
+        4 -> "🔔"
+        5 -> "🎉"
+        else -> "✅"
+    }
+
+    /**
+     * How-it-works strip highlight: 0 silent, 1 missed calls, 2 rings.
+     * Real progress wins over the intro animation frame.
+     */
+    fun howHighlight(activeCount: Int, requiredCount: Int, introFrame: Int): Int = when {
+        requiredCount > 0 && activeCount >= requiredCount -> 2
+        activeCount > 0 -> 1
+        else -> introFrame.coerceIn(0, 2)
+    }
+
+    /** Respect the system animator scale (reduced-motion / battery savers). */
+    fun animationsEnabled(animatorDurationScale: Float): Boolean =
+        animatorDurationScale > 0f
+
+    /** WCAG contrast ratio between two sRGB colours, for AA checks in tests. */
+    fun contrastRatio(foreground: Color, background: Color): Double {
+        val l1 = relativeLuminance(foreground)
+        val l2 = relativeLuminance(background)
+        return (max(l1, l2) + 0.05) / (min(l1, l2) + 0.05)
+    }
+
+    private fun relativeLuminance(color: Color): Double {
+        fun channel(value: Float): Double {
+            val v = value.toDouble()
+            return if (v <= 0.03928) v / 12.92 else ((v + 0.055) / 1.055).pow(2.4)
+        }
+        return 0.2126 * channel(color.red) +
+            0.7152 * channel(color.green) +
+            0.0722 * channel(color.blue)
+    }
+}
+
+@Composable
+fun rememberAnimationsEnabled(): Boolean {
+    val context = LocalContext.current
+    return remember(context) {
+        val scale = runCatching {
+            Settings.Global.getFloat(
+                context.contentResolver,
+                Settings.Global.ANIMATOR_DURATION_SCALE,
+                1f
+            )
+        }.getOrDefault(1f)
+        UiSkinLogic.animationsEnabled(scale)
+    }
+}
+
+/**
+ * Emoji in a soft circle with a short, bounded pulse (3 beats, then still).
+ * Finite on purpose: no endless motion for elderly users, no battery drain,
+ * no never-idle UI tests. Decorative: hidden from TalkBack, words carry meaning.
+ */
+@Composable
+fun AnimatedEmojiBadge(
+    emoji: String,
+    modifier: Modifier = Modifier,
+    badgeSize: Int = 64,
+    background: Color = MaterialTheme.colorScheme.secondaryContainer,
+    swing: Boolean = false
+) {
+    val animationsEnabled = rememberAnimationsEnabled()
+    val scale = remember { Animatable(1f) }
+    val rotation = remember { Animatable(0f) }
+    LaunchedEffect(emoji, animationsEnabled) {
+        if (!animationsEnabled) return@LaunchedEffect
+        repeat(3) {
+            if (swing) {
+                rotation.animateTo(14f, spring(dampingRatio = 0.45f, stiffness = Spring.StiffnessMedium))
+                rotation.animateTo(-14f, spring(dampingRatio = 0.45f, stiffness = Spring.StiffnessMedium))
+                rotation.animateTo(0f, spring(dampingRatio = 0.6f, stiffness = Spring.StiffnessMedium))
+            } else {
+                scale.animateTo(1.14f, spring(dampingRatio = 0.55f, stiffness = Spring.StiffnessMediumLow))
+                scale.animateTo(1f, spring(dampingRatio = 0.55f, stiffness = Spring.StiffnessMediumLow))
+            }
+        }
+    }
+    Box(
+        modifier = modifier
+            .size(badgeSize.dp)
+            .clip(CircleShape)
+            .background(background)
+            .clearAndSetSemantics { }
+            .testTag("animated_emoji_badge"),
+        contentAlignment = Alignment.Center
+    ) {
+        Text(
+            text = emoji,
+            fontSize = (badgeSize * 0.52f).sp,
+            modifier = Modifier
+                .scale(scale.value)
+                .rotate(rotation.value)
+        )
+    }
+}
+
+/**
+ * 1-2-3 story strip: 🔇 Silent → 📞 missed calls → 🔔 RINGS LOUD.
+ * Intro highlight walks the steps once, then rests; real call progress
+ * takes over the highlight. Big emoji + plain word, elderly-simple.
+ */
+@Composable
+fun HowItWorksStrip(
+    requiredCount: Int,
+    activeCount: Int = 0,
+    modifier: Modifier = Modifier
+) {
+    val animationsEnabled = rememberAnimationsEnabled()
+    var introFrame by remember { mutableIntStateOf(0) }
+    LaunchedEffect(animationsEnabled) {
+        if (!animationsEnabled) {
+            introFrame = 2
+            return@LaunchedEffect
+        }
+        for (frame in 1..2) {
+            delay(800)
+            introFrame = frame
+        }
+    }
+    val highlight = UiSkinLogic.howHighlight(activeCount, requiredCount, introFrame)
+    val steps = listOf(
+        "🔇" to stringResource(R.string.how_silent),
+        "📞" to stringResource(R.string.how_missed_calls, requiredCount),
+        "🔔" to stringResource(R.string.how_rings_loud)
+    )
+    Card(
+        modifier = modifier
+            .fillMaxWidth()
+            .testTag("how_it_works_strip"),
+        shape = RoundedCornerShape(24.dp),
+        colors = CardDefaults.cardColors(
+            containerColor = MaterialTheme.colorScheme.surfaceContainerLow
+        )
+    ) {
+        Row(
+            modifier = Modifier
+                .fillMaxWidth()
+                .padding(horizontal = 12.dp, vertical = 16.dp),
+            horizontalArrangement = Arrangement.SpaceEvenly,
+            verticalAlignment = Alignment.CenterVertically
+        ) {
+            steps.forEachIndexed { index, (emoji, label) ->
+                if (index > 0) {
+                    Text(
+                        text = "➜",
+                        style = MaterialTheme.typography.titleLarge,
+                        color = MaterialTheme.colorScheme.secondary,
+                        modifier = Modifier.clearAndSetSemantics { }
+                    )
+                }
+                val isHighlighted = index == highlight
+                Column(
+                    horizontalAlignment = Alignment.CenterHorizontally,
+                    verticalArrangement = Arrangement.spacedBy(6.dp),
+                    modifier = Modifier
+                        .clip(RoundedCornerShape(18.dp))
+                        .background(
+                            if (isHighlighted) {
+                                MaterialTheme.colorScheme.secondaryContainer
+                            } else {
+                                Color.Transparent
+                            }
+                        )
+                        .padding(horizontal = 10.dp, vertical = 8.dp)
+                        .testTag("how_step_$index")
+                ) {
+                    Text(
+                        text = emoji,
+                        fontSize = if (isHighlighted) 36.sp else 30.sp,
+                        modifier = Modifier.clearAndSetSemantics { }
+                    )
+                    Text(
+                        text = label,
+                        style = MaterialTheme.typography.titleSmall,
+                        fontWeight = if (isHighlighted) FontWeight.Bold else FontWeight.Medium,
+                        textAlign = TextAlign.Center
+                    )
+                }
+            }
+        }
+    }
+}

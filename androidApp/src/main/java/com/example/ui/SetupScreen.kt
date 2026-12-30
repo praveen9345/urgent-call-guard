@@ -45,7 +45,9 @@ import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
+import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.TopAppBar
+import androidx.compose.material3.TopAppBarDefaults
 import androidx.compose.material3.minimumInteractiveComponentSize
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
@@ -66,7 +68,11 @@ import com.example.R
 import com.example.domain.TestProtectionUiState
 import com.example.i18n.LocaleHelper
 import com.example.model.DialerCandidate
+import com.example.ui.components.AnimatedEmojiBadge
 import com.example.ui.components.DialerRow
+import com.example.ui.components.HowItWorksStrip
+import com.example.ui.components.UiSkinLogic
+import com.example.ui.theme.BrandTealDark
 import com.example.ui.components.RestrictedSettingsHelperBox
 
 @OptIn(ExperimentalMaterial3Api::class)
@@ -199,7 +205,12 @@ fun SetupScreen(
         contentWindowInsets = WindowInsets.safeDrawing,
         topBar = {
             TopAppBar(
-                title = { Text(stringResource(R.string.setup_title)) },
+                title = { Text("⏰ " + stringResource(R.string.setup_title)) },
+                colors = TopAppBarDefaults.topAppBarColors(
+                    containerColor = BrandTealDark,
+                    titleContentColor = androidx.compose.ui.graphics.Color.White,
+                    navigationIconContentColor = androidx.compose.ui.graphics.Color.White
+                ),
                 navigationIcon = {
                     IconButton(
                         onClick = {
@@ -238,7 +249,8 @@ fun SetupScreen(
                     verticalAlignment = Alignment.CenterVertically
                 ) {
                     Text(
-                        text = stringResource(R.string.setup_step_indicator, step, 6),
+                        text = UiSkinLogic.emojiForSetupStep(step) + " " +
+                            stringResource(R.string.setup_step_indicator, step, 6),
                         style = MaterialTheme.typography.titleMedium,
                         color = MaterialTheme.colorScheme.primary
                     )
@@ -246,6 +258,8 @@ fun SetupScreen(
 
                 LinearProgressIndicator(
                     progress = { step / 6f },
+                    color = MaterialTheme.colorScheme.secondary,
+                    trackColor = MaterialTheme.colorScheme.secondaryContainer,
                     modifier = Modifier.fillMaxWidth()
                 )
                 }
@@ -253,12 +267,7 @@ fun SetupScreen(
                 when (step) {
                     0 -> {
                         Column(verticalArrangement = Arrangement.spacedBy(20.dp)) {
-                            Icon(
-                                imageVector = Icons.Filled.Security,
-                                contentDescription = null,
-                                tint = MaterialTheme.colorScheme.primary,
-                                modifier = Modifier.size(56.dp)
-                            )
+                            AnimatedEmojiBadge(emoji = "🛡️", badgeSize = 88)
                             Text(
                                 text = stringResource(R.string.setup_welcome_title),
                                 style = MaterialTheme.typography.headlineMedium
@@ -270,6 +279,9 @@ fun SetupScreen(
                                     uiState.settings.detectionWindowMinutes
                                 ),
                                 style = MaterialTheme.typography.titleMedium
+                            )
+                            HowItWorksStrip(
+                                requiredCount = uiState.settings.missedCallsRequired
                             )
                             OutlinedButton(
                                 onClick = { showLanguagePicker = true },
@@ -286,12 +298,16 @@ fun SetupScreen(
                             }
                             Button(
                                 onClick = { step = 1 },
+                                colors = ButtonDefaults.buttonColors(
+                                    containerColor = MaterialTheme.colorScheme.secondary,
+                                    contentColor = MaterialTheme.colorScheme.onSecondary
+                                ),
                                 modifier = Modifier.fillMaxWidth()
                                     .heightIn(min = 64.dp)
                                     .testTag("setup_welcome_button")
                             ) {
                                 Text(
-                                    text = stringResource(R.string.setup_welcome_button),
+                                    text = "🚀 " + stringResource(R.string.setup_welcome_button),
                                     style = MaterialTheme.typography.titleMedium
                                 )
                             }

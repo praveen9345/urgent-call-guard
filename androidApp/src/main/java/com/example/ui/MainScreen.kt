@@ -43,7 +43,9 @@ import com.example.R
 import com.example.model.DialerCandidate
 import com.example.model.ProtectionState
 import com.example.model.WarningType
+import androidx.compose.material3.ButtonDefaults
 import com.example.ui.components.CooldownCard
+import com.example.ui.components.HowItWorksStrip
 import com.example.ui.components.DialerPickerDialog
 import com.example.ui.components.EmergencyModeCard
 import com.example.ui.components.ProgressCard
@@ -51,6 +53,7 @@ import com.example.ui.components.QuickSetupSummaryCard
 import com.example.ui.components.RestrictedSettingsHelperBox
 import com.example.ui.components.StatusHeroCard
 import com.example.ui.components.WarningBannerCard
+import com.example.ui.theme.BrandTealDark
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -87,12 +90,13 @@ fun MainScreen(
             TopAppBar(
                 title = {
                     Text(
-                        text = stringResource(R.string.app_name),
+                        text = "⏰ " + stringResource(R.string.app_name),
                         style = MaterialTheme.typography.titleLarge
                     )
                 },
                 colors = TopAppBarDefaults.topAppBarColors(
-                    containerColor = MaterialTheme.colorScheme.surface
+                    containerColor = BrandTealDark,
+                    titleContentColor = androidx.compose.ui.graphics.Color.White
                 )
             )
         }
@@ -120,6 +124,11 @@ fun MainScreen(
                     currentRingerMode = uiState.currentRingerMode,
                     setupCompleted = uiState.settings.setupCompleted,
                     onOpenSetup = onOpenSetup
+                )
+
+                HowItWorksStrip(
+                    requiredCount = uiState.settings.missedCallsRequired,
+                    activeCount = uiState.appState.activeEvents.size
                 )
 
                 if (!uiState.settings.setupCompleted) {
@@ -238,12 +247,16 @@ fun MainScreen(
 
                 Button(
                     onClick = onOpenTestProtection,
+                    colors = ButtonDefaults.buttonColors(
+                        containerColor = MaterialTheme.colorScheme.secondary,
+                        contentColor = MaterialTheme.colorScheme.onSecondary
+                    ),
                     modifier = Modifier.fillMaxWidth()
                         .heightIn(min = 64.dp)
                         .testTag("home_test_button")
                 ) {
                     Text(
-                        text = stringResource(R.string.settings_test_protection_title),
+                        text = "🔊 " + stringResource(R.string.settings_test_protection_title),
                         style = MaterialTheme.typography.titleMedium
                     )
                 }
@@ -257,7 +270,7 @@ fun MainScreen(
                             .testTag("nav_history_button")
                     ) {
                         Text(
-                            text = stringResource(R.string.nav_history_label),
+                            text = "🕘 " + stringResource(R.string.nav_history_label),
                             style = MaterialTheme.typography.titleMedium
                         )
                     }
@@ -267,7 +280,7 @@ fun MainScreen(
                             .testTag("nav_settings_button")
                     ) {
                         Text(
-                            text = stringResource(R.string.nav_settings_label),
+                            text = "⚙️ " + stringResource(R.string.nav_settings_label),
                             style = MaterialTheme.typography.titleMedium
                         )
                     }

@@ -74,6 +74,9 @@ import com.example.model.ProtectionState
 import com.example.model.RingerModeState
 import com.example.model.WarningBanner
 import com.example.model.WarningType
+import com.example.ui.theme.BrandOrange
+import com.example.ui.theme.BrandTeal
+import com.example.ui.theme.BrandTealDark
 import com.example.ui.theme.MonoFontFamily
 import java.time.Instant
 import java.time.ZoneId
@@ -118,9 +121,9 @@ fun StatusHeroCard(
         ProtectionState.Ready -> StatusVisual(
             title = stringResource(R.string.status_ready),
             icon = Icons.Filled.CheckCircle,
-            start = MaterialTheme.colorScheme.primaryContainer,
-            end = MaterialTheme.colorScheme.tertiaryContainer,
-            tint = MaterialTheme.colorScheme.onPrimaryContainer
+            start = BrandTealDark,
+            end = BrandTeal,
+            tint = androidx.compose.ui.graphics.Color.White
         )
         ProtectionState.ProtectionOff -> StatusVisual(
             title = stringResource(R.string.status_protection_off),
@@ -208,20 +211,13 @@ fun StatusHeroCard(
                         horizontalArrangement = Arrangement.spacedBy(12.dp),
                         modifier = Modifier.weight(1f)
                     ) {
-                        Box(
-                            modifier = Modifier
-                                .size(48.dp)
-                                .clip(CircleShape)
-                                .background(contentTint.copy(alpha = 0.14f)),
-                            contentAlignment = Alignment.Center
-                        ) {
-                            Icon(
-                                imageVector = statusIcon,
-                                contentDescription = stringResource(R.string.cd_status_icon),
-                                tint = contentTint,
-                                modifier = Modifier.size(28.dp)
-                            )
-                        }
+                        AnimatedEmojiBadge(
+                            emoji = UiSkinLogic.emojiForState(protectionState),
+                            badgeSize = 64,
+                            background = contentTint.copy(alpha = 0.18f),
+                            swing = protectionState == ProtectionState.EmergencyRinging ||
+                                protectionState == ProtectionState.EmergencyStarting
+                        )
                         Column {
                             Text(
                                 text = statusTitle,
@@ -399,10 +395,11 @@ fun EmergencyModeCard(
                 verticalAlignment = Alignment.CenterVertically,
                 horizontalArrangement = Arrangement.spacedBy(10.dp)
             ) {
-                Icon(
-                    imageVector = Icons.Filled.PhoneInTalk,
-                    contentDescription = null,
-                    tint = MaterialTheme.colorScheme.onErrorContainer
+                AnimatedEmojiBadge(
+                    emoji = "🔔",
+                    badgeSize = 56,
+                    background = BrandOrange.copy(alpha = 0.25f),
+                    swing = true
                 )
                 Text(
                     text = stringResource(R.string.emergency_card_title),
