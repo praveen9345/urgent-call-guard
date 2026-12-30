@@ -1,5 +1,6 @@
 package com.example.ui.components
 
+import android.content.Context
 import android.provider.Settings
 import androidx.compose.animation.core.Animatable
 import androidx.compose.animation.core.Spring
@@ -103,6 +104,12 @@ object UiSkinLogic {
      * UI/UX finding 2026-12-30). The warning card explains why + Allow.
      */
     fun testStartEnabled(dndAccessGranted: Boolean): Boolean = dndAccessGranted
+
+    /** Text size (Settings only, never setup): default Large for elderly. */
+    enum class TextSize(val scale: Float) { NORMAL(1.0f), LARGE(1.15f), EXTRA_LARGE(1.3f) }
+    val DEFAULT_TEXT_SIZE = TextSize.LARGE
+    fun textSizeFromName(name: String?): TextSize =
+        TextSize.entries.firstOrNull { it.name == name } ?: DEFAULT_TEXT_SIZE
 
     /** Respect the system animator scale (reduced-motion / battery savers). */
     fun animationsEnabled(animatorDurationScale: Float): Boolean =
@@ -276,5 +283,18 @@ fun HowItWorksStrip(
                 }
             }
         }
+    }
+}
+
+/** UI-only text-size preference (SharedPreferences; core/settings untouched). */
+object TextSizePreference {
+    private const val PREFS = "ui_prefs"
+    private const val KEY = "text_size"
+    fun load(context: Context): UiSkinLogic.TextSize =
+        UiSkinLogic.textSizeFromName(
+            context.getSharedPreferences(PREFS, Context.MODE_PRIVATE).getString(KEY, null))
+    fun save(context: Context, size: UiSkinLogic.TextSize) {
+        context.getSharedPreferences(PREFS, Context.MODE_PRIVATE).edit()
+            .putString(KEY, size.name).apply()
     }
 }

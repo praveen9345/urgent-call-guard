@@ -57,12 +57,15 @@ import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
 import com.example.BuildConfig
 import com.example.R
 import com.example.i18n.LocaleHelper
 import com.example.model.AppSettings
 import com.example.model.DialerCandidate
 import com.example.ui.components.DialerPickerDialog
+import com.example.ui.components.TextSizePreference
+import com.example.ui.components.UiSkinLogic
 import com.example.ui.theme.BrandTealDark
 
 private enum class ActiveSettingsDialog {
@@ -72,7 +75,8 @@ private enum class ActiveSettingsDialog {
     COOLDOWN,
     RETENTION,
     DIALER,
-    LANGUAGE
+    LANGUAGE,
+    TEXT_SIZE
 }
 
 @OptIn(ExperimentalMaterial3Api::class)
@@ -185,6 +189,17 @@ fun SettingsScreen(
                                 ?: stringResource(R.string.settings_language_system),
                             onClick = { activeDialog = ActiveSettingsDialog.LANGUAGE },
                             modifier = Modifier.testTag("setting_language")
+                        )
+                        HorizontalDivider()
+                        SettingItemRow(
+                            title = "🔠 " + stringResource(R.string.settings_text_size_title),
+                            value = stringResource(when (TextSizePreference.load(context)) {
+                                UiSkinLogic.TextSize.NORMAL -> R.string.settings_text_size_normal
+                                UiSkinLogic.TextSize.LARGE -> R.string.settings_text_size_large
+                                UiSkinLogic.TextSize.EXTRA_LARGE -> R.string.settings_text_size_extra
+                            }),
+                            onClick = { activeDialog = ActiveSettingsDialog.TEXT_SIZE },
+                            modifier = Modifier.testTag("setting_text_size")
                         )
                     }
                 }
@@ -556,6 +571,27 @@ fun SettingsScreen(
             onDismiss = { activeDialog = null }
         )
 
+        ActiveSettingsDialog.TEXT_SIZE -> SingleChoiceSettingDialog(
+            title = stringResource(R.string.settings_text_size_title),
+            options = UiSkinLogic.TextSize.entries,
+            selected = TextSizePreference.load(context),
+            labelFor = { size ->
+                // Live preview: label rendered at that size's scale.
+                stringResource(when (size) {
+                    UiSkinLogic.TextSize.NORMAL -> R.string.settings_text_size_normal
+                    UiSkinLogic.TextSize.LARGE -> R.string.settings_text_size_large
+                    UiSkinLogic.TextSize.EXTRA_LARGE -> R.string.settings_text_size_extra
+                }) + " — " + stringResource(R.string.settings_text_size_preview)
+            },
+            onSelect = { size ->
+                TextSizePreference.save(context, size)
+                activeDialog = null
+                (context as? Activity)?.recreate() // apply everywhere immediately
+            },
+            onDismiss = { activeDialog = null },
+            recommended = UiSkinLogic.DEFAULT_TEXT_SIZE
+        )
+
         null -> Unit
     }
 }
@@ -631,7 +667,7 @@ private fun SettingItemRow(
         modifier = modifier
             .fillMaxWidth()
             .clickable(onClick = onClick)
-            .minimumInteractiveComponentSize()
+            .heightIn(min = UiSkinLogic.ELDERLY_MIN_TARGET_DP.dp)
             .padding(horizontal = 16.dp, vertical = 14.dp),
         verticalAlignment = Alignment.CenterVertically,
         horizontalArrangement = Arrangement.SpaceBetween
@@ -683,7 +719,7 @@ internal fun <T> SingleChoiceSettingDialog(
                         modifier = Modifier
                             .fillMaxWidth()
                             .clickable { onSelect(option) }
-                            .minimumInteractiveComponentSize()
+                            .heightIn(min = UiSkinLogic.ELDERLY_MIN_TARGET_DP.dp)
                             .padding(vertical = 6.dp)
                             .testTag("setting_option_$label"),
                         verticalAlignment = Alignment.CenterVertically
@@ -697,7 +733,12 @@ internal fun <T> SingleChoiceSettingDialog(
                                 text = if (option == recommended) {
                                     label + "  " + stringResource(R.string.settings_recommended)
                                 } else label,
-                                style = MaterialTheme.typography.bodyLarge
+                                // Live preview for text-size options.
+                                style = MaterialTheme.typography.bodyLarge.copy(
+                                    fontSize = if (option is UiSkinLogic.TextSize)
+                                        (18f * option.scale).sp
+                                    else MaterialTheme.typography.bodyLarge.fontSize
+                                )
                             )
                             warningFor(option)?.let { warning ->
                                 Text(

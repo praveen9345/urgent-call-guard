@@ -8,7 +8,11 @@ import androidx.compose.material3.dynamicDarkColorScheme
 import androidx.compose.material3.dynamicLightColorScheme
 import androidx.compose.material3.lightColorScheme
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.unit.Density
+import com.example.ui.components.TextSizePreference
 
 private val DarkColorScheme = darkColorScheme(
     primary = TealPrimaryDark,
@@ -77,9 +81,12 @@ fun UrgentCallGuardTheme(
         else -> LightColorScheme
     }
 
-    MaterialTheme(
-        colorScheme = colorScheme,
-        typography = AppTypography,
-        content = content
-    )
+    // Settings-only text size (default Large) multiplies system font scale.
+    val density = LocalDensity.current
+    val textScale = TextSizePreference.load(LocalContext.current).scale
+    CompositionLocalProvider(
+        LocalDensity provides Density(density.density, density.fontScale * textScale)
+    ) {
+        MaterialTheme(colorScheme = colorScheme, typography = AppTypography, content = content)
+    }
 }

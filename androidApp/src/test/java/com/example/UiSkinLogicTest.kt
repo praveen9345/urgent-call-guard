@@ -81,6 +81,16 @@ class UiSkinLogicTest {
     }
 
     @Test
+    fun textSize_defaultLargeAndSanitized() {
+        assertEquals(UiSkinLogic.TextSize.LARGE, UiSkinLogic.DEFAULT_TEXT_SIZE)
+        assertEquals(UiSkinLogic.TextSize.LARGE, UiSkinLogic.textSizeFromName(null))
+        assertEquals(UiSkinLogic.TextSize.LARGE, UiSkinLogic.textSizeFromName("junk"))
+        assertEquals(UiSkinLogic.TextSize.NORMAL, UiSkinLogic.textSizeFromName("NORMAL"))
+        assertTrue(UiSkinLogic.TextSize.EXTRA_LARGE.scale > UiSkinLogic.TextSize.LARGE.scale)
+        assertTrue(UiSkinLogic.TextSize.LARGE.scale > UiSkinLogic.TextSize.NORMAL.scale)
+    }
+
+    @Test
     fun contrast_darkCtaAndWarningPassWcagAa() {
         // Saturated dark CTA (pale orange looked disabled) + calm amber warning.
         assertTrue(UiSkinLogic.contrastRatio(AmberOnSecondaryDark, AmberSecondaryDark) >= 4.5)

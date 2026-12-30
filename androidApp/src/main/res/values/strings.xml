@@ -184,6 +184,11 @@
     <string name="settings_section_language">Language</string>
     <string name="settings_language_title">App language</string>
     <string name="settings_language_system">Follow system language</string>
+    <string name="settings_text_size_title">Text size</string>
+    <string name="settings_text_size_normal">Normal</string>
+    <string name="settings_text_size_large">Large</string>
+    <string name="settings_text_size_extra">Extra large</string>
+    <string name="settings_text_size_preview">Urgent calls ring loud</string>
     <string name="settings_version_format">Version %1$s (Build %2$d)</string>
 
     <!-- Test Protection Screen -->
