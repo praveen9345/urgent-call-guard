@@ -52,6 +52,13 @@ class InstrumentCommandTest(unittest.TestCase):
         self.assertEqual(
             INSTRUMENT_CLASSES[-1], "com.example.AudibleCoreInstrumentedTest",
             "Audible must run last: leaves monitoring ON + Silent")
+        # Elderly text-size/nav needs the fresh-install setup flow,
+        # so it runs before Audible completes setup (df7f459 check).
+        self.assertIn("com.example.ElderlyUiInstrumentedTest",
+                      INSTRUMENT_CLASSES)
+        self.assertLess(
+            INSTRUMENT_CLASSES.index("com.example.ElderlyUiInstrumentedTest"),
+            INSTRUMENT_CLASSES.index("com.example.AudibleCoreInstrumentedTest"))
         for cls in INSTRUMENT_CLASSES:
             cmd = instrument_command(cls)
             self.assertEqual(cmd[:4], ["shell", "am", "instrument", "-w"])

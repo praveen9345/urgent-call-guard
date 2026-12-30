@@ -17,6 +17,9 @@ RUNNER = "androidx.test.runner.AndroidJUnitRunner"
 # missed-call injection script that runs after instrumentation.
 INSTRUMENT_CLASSES = (
     "com.example.DeepPermissionInstrumentedTest",
+    # Elderly text-size/nav (df7f459): needs fresh-install setup flow,
+    # so before Audible completes setup/monitoring for call injection.
+    "com.example.ElderlyUiInstrumentedTest",
     "com.example.AudibleCoreInstrumentedTest",
 )
 
