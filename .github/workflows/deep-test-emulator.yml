@@ -87,3 +87,5 @@ jobs:
           retention-days: 14
 
 # Trigger deep test for 9250188.
+
+# ci: deep test skin 9250188 + fix 87dec2a (2026-12-30, no Play deploy)
