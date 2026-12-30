@@ -11,6 +11,7 @@ import androidx.compose.ui.test.performScrollTo
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import androidx.test.platform.app.InstrumentationRegistry
 import com.example.ui.components.TextSizePreference
+import kotlinx.coroutines.runBlocking
 import com.example.ui.components.UiSkinLogic
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
@@ -72,8 +73,11 @@ class ElderlyUiInstrumentedTest {
             "com.android.dialer", "com.samsung.android.dialer"
         ).firstOrNull { installed(it) }
             ?: error("no installed dialer found for deep test")
-        container.escalationEngine.selectDialer(dialer, "Phone", fromSetup = true)
-        container.escalationEngine.completeSetup(enableMonitoring = true)
+        // Suspend engine calls (same pattern as AudibleCore test).
+        runBlocking {
+            container.escalationEngine.selectDialer(dialer, "Phone", fromSetup = true)
+            container.escalationEngine.completeSetup(enableMonitoring = true)
+        }
         composeRule.activityRule.scenario.recreate()
 
         // Home nav: History + Settings are big elderly targets.
