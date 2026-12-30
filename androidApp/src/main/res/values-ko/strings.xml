@@ -279,4 +279,7 @@
     <string name="settings_battery_optimized">배터리 최적화됨 — 눌러서 제한 없음 설정</string>
     <string name="setup_step5_battery_tip">백그라운드 감지를 안정적으로 유지하려면 사용하지 않는 앱을 절전하는 기기에서 배터리를 제한 없음으로 설정하세요.</string>
     <string name="setup_step5_battery_button">배터리 설정 열기</string>
+    <string name="how_silent">무음</string>
+    <string name="how_missed_calls">부재중 전화 %1$d통</string>
+    <string name="how_rings_loud">크게 울림</string>
 </resources>

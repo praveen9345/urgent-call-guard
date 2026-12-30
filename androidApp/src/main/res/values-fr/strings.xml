@@ -264,4 +264,7 @@
     <string name="settings_battery_optimized">Batterie optimisée — toucher pour autoriser sans restriction</string>
     <string name="setup_step5_battery_tip">Pour une détection fiable en arrière-plan : réglez la batterie sur Sans restriction si le téléphone met les apps en veille.</string>
     <string name="setup_step5_battery_button">Ouvrir les paramètres batterie</string>
+    <string name="how_silent">Silencieux</string>
+    <string name="how_missed_calls">%1$d appels manqués</string>
+    <string name="how_rings_loud">SONNE FORT</string>
 </resources>

@@ -279,4 +279,7 @@
     <string name="settings_battery_optimized">بیٹری آپٹمائزڈ — بغیر پابندی کے لیے ٹیپ کریں</string>
     <string name="setup_step5_battery_tip">پس منظر میں شناخت قابل اعتماد رکھنے کے لیے: اگر آپ کا فون ایپس روکتا ہے تو بیٹری کو بغیر پابندی پر سیٹ کریں۔</string>
     <string name="setup_step5_battery_button">بیٹری سیٹنگز کھولیں</string>
+    <string name="how_silent">خاموش</string>
+    <string name="how_missed_calls">%1$d مس کالز</string>
+    <string name="how_rings_loud">زور سے بجے گا</string>
 </resources>

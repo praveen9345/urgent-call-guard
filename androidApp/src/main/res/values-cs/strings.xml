@@ -279,4 +279,7 @@
     <string name="settings_battery_optimized">Optimalizováno — klepnutím nastavte bez omezení</string>
     <string name="setup_step5_battery_tip">Pro spolehlivou detekci na pozadí nastavte baterii na Neomezeno, pokud telefon pozastavuje nepoužívané aplikace.</string>
     <string name="setup_step5_battery_button">Otevřít nastavení baterie</string>
+    <string name="how_silent">Ticho</string>
+    <string name="how_missed_calls">%1$d zmeškané hovory</string>
+    <string name="how_rings_loud">ZVONÍ NAHLAS</string>
 </resources>

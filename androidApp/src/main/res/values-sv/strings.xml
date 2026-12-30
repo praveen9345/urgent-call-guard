@@ -279,4 +279,7 @@
     <string name="settings_battery_optimized">Batterioptimerad — tryck för att tillåta obegränsad</string>
     <string name="setup_step5_battery_tip">Håll bakgrundsavkänning tillförlitlig: ställ in Batteri på Obegränsad om mobilen pausar appar.</string>
     <string name="setup_step5_battery_button">Öppna batteriinställningar</string>
+    <string name="how_silent">Tyst</string>
+    <string name="how_missed_calls">%1$d missade samtal</string>
+    <string name="how_rings_loud">RINGER HÖGT</string>
 </resources>

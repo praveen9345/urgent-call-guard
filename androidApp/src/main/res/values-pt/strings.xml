@@ -264,4 +264,7 @@
     <string name="settings_battery_optimized">Bateria otimizada — toque para permitir sem restrições</string>
     <string name="setup_step5_battery_tip">Mantenha a detecção confiável: defina a bateria como Sem restrições se o celular pausar apps.</string>
     <string name="setup_step5_battery_button">Abrir configurações de bateria</string>
+    <string name="how_silent">Silêncio</string>
+    <string name="how_missed_calls">%1$d chamadas perdidas</string>
+    <string name="how_rings_loud">TOCA ALTO</string>
 </resources>

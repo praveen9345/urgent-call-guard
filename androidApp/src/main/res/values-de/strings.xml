@@ -264,4 +264,7 @@
     <string name="settings_battery_optimized">Akku optimiert — tippen für uneingeschränkt</string>
     <string name="setup_step5_battery_tip">Für zuverlässige Erkennung im Hintergrund: Akku auf Nicht eingeschränkt stellen, falls Ihr Gerät Apps pausiert.</string>
     <string name="setup_step5_battery_button">Akku-Einstellungen öffnen</string>
+    <string name="how_silent">Lautlos</string>
+    <string name="how_missed_calls">%1$d verpasste Anrufe</string>
+    <string name="how_rings_loud">KLINGELT LAUT</string>
 </resources>

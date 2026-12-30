@@ -279,4 +279,7 @@
     <string name="settings_battery_optimized">Bateria zoptymalizowana — stuknij, aby zdjąć limit</string>
     <string name="setup_step5_battery_tip">Aby wykrywanie w tle działało niezawodnie, ustaw baterię na Bez ograniczeń, jeśli telefon usypia aplikacje.</string>
     <string name="setup_step5_battery_button">Otwórz ustawienia baterii</string>
+    <string name="how_silent">Cisza</string>
+    <string name="how_missed_calls">%1$d nieodebrane połączenia</string>
+    <string name="how_rings_loud">DZWONI GŁOŚNO</string>
 </resources>

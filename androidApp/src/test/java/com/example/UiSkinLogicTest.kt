@@ -48,6 +48,15 @@ class UiSkinLogicTest {
     }
 
     @Test
+    fun emojiFontSize_staysInBadgeAtLargestFont() {
+        // Rendered size = sp * fontScale must not exceed the 0.52 badge share.
+        listOf(0.85f, 1f, 1.3f, 2f).forEach { scale ->
+            val rendered = UiSkinLogic.emojiFontSizeSp(64, scale) * scale
+            assertTrue("scale $scale rendered $rendered", rendered <= 64 * 0.52f + 0.01f)
+        }
+    }
+
+    @Test
     fun contrast_brandPairsPassWcagAa() {
         // White word on dark-teal hero/header.
         assertTrue(UiSkinLogic.contrastRatio(Color.White, BrandTealDark) >= 4.5)

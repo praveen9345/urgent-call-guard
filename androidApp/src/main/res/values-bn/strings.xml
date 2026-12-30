@@ -279,4 +279,7 @@
     <string name="settings_battery_optimized">ব্যাটারি অপ্টিমাইজড — অবাধ করতে ট্যাপ করুন</string>
     <string name="setup_step5_battery_tip">ব্যাকগ্রাউন্ড শনাক্তকরণ নির্ভরযোগ্য রাখতে: আপনার ফোন অব্যবহৃত অ্যাপ থামালে ব্যাটারি অবাধ করুন।</string>
     <string name="setup_step5_battery_button">ব্যাটারি সেটিংস খুলুন</string>
+    <string name="how_silent">নীরব</string>
+    <string name="how_missed_calls">%1$dটি মিসড কল</string>
+    <string name="how_rings_loud">জোরে বাজবে</string>
 </resources>

@@ -264,4 +264,7 @@
     <string name="settings_battery_optimized">Batería optimizada — toca para permitir sin restricciones</string>
     <string name="setup_step5_battery_tip">Para mantener fiable la detección: pon la batería Sin restricciones si tu teléfono pausa apps inactivas.</string>
     <string name="setup_step5_battery_button">Abrir ajustes de batería</string>
+    <string name="how_silent">Silencio</string>
+    <string name="how_missed_calls">%1$d llamadas perdidas</string>
+    <string name="how_rings_loud">SUENA FUERTE</string>
 </resources>

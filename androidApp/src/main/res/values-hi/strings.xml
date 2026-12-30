@@ -279,4 +279,7 @@
     <string name="settings_battery_optimized">बैटरी ऑप्टिमाइज़्ड — असीमित करने के लिए टैप करें</string>
     <string name="setup_step5_battery_tip">बैकग्राउंड पहचान को भरोसेमंद रखें: यदि आपका फ़ोन निष्क्रिय ऐप्स रोकता है तो बैटरी को असीमित पर सेट करें।</string>
     <string name="setup_step5_battery_button">बैटरी सेटिंग्स खोलें</string>
+    <string name="how_silent">साइलेंट</string>
+    <string name="how_missed_calls">%1$d मिस्ड कॉल</string>
+    <string name="how_rings_loud">ज़ोर से बजेगा</string>
 </resources>

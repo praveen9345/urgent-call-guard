@@ -279,4 +279,7 @@
     <string name="settings_battery_optimized">Оптимизация батареи — нажмите, чтобы снять ограничения</string>
     <string name="setup_step5_battery_tip">Для надёжной работы в фоне выберите режим батареи «Без ограничений», если телефон усыпляет приложения.</string>
     <string name="setup_step5_battery_button">Открыть настройки батареи</string>
+    <string name="how_silent">Без звука</string>
+    <string name="how_missed_calls">%1$d пропущенных звонка</string>
+    <string name="how_rings_loud">ЗВОНИТ ГРОМКО</string>
 </resources>

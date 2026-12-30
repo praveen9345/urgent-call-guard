@@ -279,4 +279,7 @@
     <string name="settings_battery_optimized">Pil optimize edildi — kısıtlamayı kaldırmak için dokunun</string>
     <string name="setup_step5_battery_tip">Arka plan algılamasının güvenilir kalması için telefonunuz uygulamaları duraklatıyorsa pili Kısıtlanmamış yapın.</string>
     <string name="setup_step5_battery_button">Pil Ayarlarını Aç</string>
+    <string name="how_silent">Sessiz</string>
+    <string name="how_missed_calls">%1$d cevapsız arama</string>
+    <string name="how_rings_loud">YÜKSEK SESLE ÇALAR</string>
 </resources>

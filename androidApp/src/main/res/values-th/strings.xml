@@ -279,4 +279,7 @@
     <string name="settings_battery_optimized">ปรับแต่งแบตเตอรี่ — แตะเพื่อตั้งค่าแบบไม่จำกัด</string>
     <string name="setup_step5_battery_tip">เพื่อให้ตรวจจับเบื้องหลังได้เสถียร: ตั้งค่าแบตเตอรี่เป็น ไม่จำกัด หากเครื่องหยุดแอปที่ไม่ได้ใช้งาน</string>
     <string name="setup_step5_battery_button">เปิดการตั้งค่าแบตเตอรี่</string>
+    <string name="how_silent">ปิดเสียง</string>
+    <string name="how_missed_calls">สายที่ไม่ได้รับ %1$d สาย</string>
+    <string name="how_rings_loud">ดังลั่น</string>
 </resources>

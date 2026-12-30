@@ -240,7 +240,7 @@ fun HistoryScreen(
                     leadingIcon = { Icon(Icons.Filled.Search, contentDescription = null) },
                     trailingIcon = {
                         if (uiState.historySearchQuery.isNotEmpty()) {
-                            IconButton(onClick = { onSearchQueryChange("") }) {
+                            IconButton(onClick = { onSearchQueryChange("") }, modifier = Modifier.minimumInteractiveComponentSize()) {
                                 Icon(
                                     imageVector = Icons.Filled.Clear,
                                     contentDescription = stringResource(R.string.cd_clear_search)

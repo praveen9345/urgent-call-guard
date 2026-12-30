@@ -279,4 +279,7 @@
     <string name="settings_battery_optimized">已最佳化電池 — 點選設為無限制</string>
     <string name="setup_step5_battery_tip">為保持背景偵測可靠：若您的手機會暫停閒置應用程式，請將電池設為「無限制」。</string>
     <string name="setup_step5_battery_button">開啟電池設定</string>
+    <string name="how_silent">靜音</string>
+    <string name="how_missed_calls">%1$d通未接來電</string>
+    <string name="how_rings_loud">大聲響鈴</string>
 </resources>

@@ -279,4 +279,7 @@
     <string name="settings_battery_optimized">Baterie optimizată — atingeți pentru nerestricționat</string>
     <string name="setup_step5_battery_tip">Mențineți detectarea fiabilă: setați Bateria pe Nerestricționat dacă telefonul oprește aplicațiile.</string>
     <string name="setup_step5_battery_button">Deschide setările bateriei</string>
+    <string name="how_silent">Silențios</string>
+    <string name="how_missed_calls">%1$d apeluri ratate</string>
+    <string name="how_rings_loud">SUNĂ TARE</string>
 </resources>

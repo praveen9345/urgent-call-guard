@@ -677,14 +677,14 @@ fun SetupScreen(
                     ) {
                         TextButton(
                             onClick = { step -= 1 },
-                            modifier = Modifier.heightIn(min = 48.dp)
+                            modifier = Modifier.heightIn(min = 56.dp)
                         ) {
                             Text(stringResource(R.string.setup_back_button))
                         }
                         if (step == 5) {
                             TextButton(
                                 onClick = { step = 6 },
-                                modifier = Modifier.heightIn(min = 48.dp)
+                                modifier = Modifier.heightIn(min = 56.dp)
                             ) {
                                 Text(stringResource(R.string.setup_step4_skip))
                             }

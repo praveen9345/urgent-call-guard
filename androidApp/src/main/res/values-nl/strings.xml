@@ -264,4 +264,7 @@
     <string name="settings_battery_optimized">Batterij geoptimaliseerd — tik voor onbeperkt</string>
     <string name="setup_step5_battery_tip">Houd detectie betrouwbaar: zet Batterij op Onbeperkt als je telefoon ongebruikte apps pauzeert.</string>
     <string name="setup_step5_battery_button">Batterij-instellingen openen</string>
+    <string name="how_silent">Stil</string>
+    <string name="how_missed_calls">%1$d gemiste oproepen</string>
+    <string name="how_rings_loud">RINKELT LUID</string>
 </resources>

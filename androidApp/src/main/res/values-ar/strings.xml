@@ -279,4 +279,7 @@
     <string name="settings_battery_optimized">محسّن للبطارية — اضغط للسماح بدون قيود</string>
     <string name="setup_step5_battery_tip">للحفاظ على موثوقية الكشف في الخلفية: اضبط البطارية على غير مقيد إذا كان هاتفك يوقف التطبيقات غير المستخدمة.</string>
     <string name="setup_step5_battery_button">فتح إعدادات البطارية</string>
+    <string name="how_silent">صامت</string>
+    <string name="how_missed_calls">%1$d مكالمات فائتة</string>
+    <string name="how_rings_loud">يرن بصوت عالٍ</string>
 </resources>

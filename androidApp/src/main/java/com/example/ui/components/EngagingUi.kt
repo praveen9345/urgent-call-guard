@@ -31,6 +31,9 @@ import androidx.compose.ui.draw.rotate
 import androidx.compose.ui.draw.scale
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.platform.LocalLayoutDirection
+import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.clearAndSetSemantics
@@ -84,6 +87,10 @@ object UiSkinLogic {
         activeCount > 0 -> 1
         else -> introFrame.coerceIn(0, 2)
     }
+
+    /** Emoji glyph size that stays inside its badge at largest font scale. */
+    fun emojiFontSizeSp(badgeSizeDp: Int, fontScale: Float): Float =
+        badgeSizeDp * 0.52f / fontScale.coerceAtLeast(0.85f)
 
     /** Respect the system animator scale (reduced-motion / battery savers). */
     fun animationsEnabled(animatorDurationScale: Float): Boolean =
@@ -162,7 +169,7 @@ fun AnimatedEmojiBadge(
     ) {
         Text(
             text = emoji,
-            fontSize = (badgeSize * 0.52f).sp,
+            fontSize = UiSkinLogic.emojiFontSizeSp(badgeSize, LocalDensity.current.fontScale).sp,
             modifier = Modifier
                 .scale(scale.value)
                 .rotate(rotation.value)
@@ -221,7 +228,9 @@ fun HowItWorksStrip(
                         text = "➜",
                         style = MaterialTheme.typography.titleLarge,
                         color = MaterialTheme.colorScheme.secondary,
-                        modifier = Modifier.clearAndSetSemantics { }
+                        modifier = Modifier
+                            .scale(scaleX = if (LocalLayoutDirection.current == LayoutDirection.Rtl) -1f else 1f, scaleY = 1f)
+                            .clearAndSetSemantics { }
                     )
                 }
                 val isHighlighted = index == highlight
@@ -229,6 +238,7 @@ fun HowItWorksStrip(
                     horizontalAlignment = Alignment.CenterHorizontally,
                     verticalArrangement = Arrangement.spacedBy(6.dp),
                     modifier = Modifier
+                        .weight(1f)
                         .clip(RoundedCornerShape(18.dp))
                         .background(
                             if (isHighlighted) {
@@ -237,12 +247,12 @@ fun HowItWorksStrip(
                                 Color.Transparent
                             }
                         )
-                        .padding(horizontal = 10.dp, vertical = 8.dp)
+                        .padding(horizontal = 4.dp, vertical = 8.dp)
                         .testTag("how_step_$index")
                 ) {
                     Text(
                         text = emoji,
-                        fontSize = if (isHighlighted) 36.sp else 30.sp,
+                        fontSize = ((if (isHighlighted) 36f else 30f) / LocalDensity.current.fontScale.coerceAtLeast(0.85f)).sp,
                         modifier = Modifier.clearAndSetSemantics { }
                     )
                     Text(

@@ -279,4 +279,7 @@
     <string name="settings_battery_optimized">Pin đang tối ưu — chạm để bỏ hạn chế</string>
     <string name="setup_step5_battery_tip">Để phát hiện nền ổn định: đặt Pin thành Không hạn chế nếu điện thoại hay tạm dừng ứng dụng.</string>
     <string name="setup_step5_battery_button">Mở cài đặt pin</string>
+    <string name="how_silent">Im lặng</string>
+    <string name="how_missed_calls">%1$d cuộc gọi nhỡ</string>
+    <string name="how_rings_loud">ĐỔ CHUÔNG LỚN</string>
 </resources>

@@ -279,4 +279,7 @@
     <string name="settings_battery_optimized">已优化电池 — 点击设为无限制</string>
     <string name="setup_step5_battery_tip">为保持后台检测可靠：如果您的手机会暂停闲置应用，请将电池设为“无限制”。</string>
     <string name="setup_step5_battery_button">打开电池设置</string>
+    <string name="how_silent">静音</string>
+    <string name="how_missed_calls">%1$d个未接来电</string>
+    <string name="how_rings_loud">大声响铃</string>
 </resources>

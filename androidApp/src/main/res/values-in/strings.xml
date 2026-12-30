@@ -279,4 +279,7 @@
     <string name="settings_battery_optimized">Baterai dioptimalkan — ketuk untuk tidak dibatasi</string>
     <string name="setup_step5_battery_tip">Jaga deteksi latar belakang tetap andal: atur Baterai ke Tidak Dibatasi jika ponsel menjeda aplikasi.</string>
     <string name="setup_step5_battery_button">Buka Pengaturan Baterai</string>
+    <string name="how_silent">Senyap</string>
+    <string name="how_missed_calls">%1$d panggilan tak terjawab</string>
+    <string name="how_rings_loud">BERDERING KERAS</string>
 </resources>
