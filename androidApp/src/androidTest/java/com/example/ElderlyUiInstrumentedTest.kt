@@ -108,7 +108,13 @@ class ElderlyUiInstrumentedTest {
         // Back from Setup to Main (pushed over it on first run).
         // recreate() retains the ViewModel and resets firstRunRouted,
         // re-routing to Setup before fresh settings emit.
-        androidx.test.espresso.Espresso.pressBack()
+        // Espresso.pressBack waits for window focus; on the emulator a
+        // system window can steal focus for >10s (deep 52970264101,
+        // RootViewWithoutFocus, app itself fine). Dispatch the same
+        // back event through the activity — nav assertion below unchanged.
+        composeRule.runOnUiThread {
+            composeRule.activity.onBackPressedDispatcher.onBackPressed()
+        }
         composeRule.waitForIdle()
 
         // Home nav: History + Settings are big elderly targets.

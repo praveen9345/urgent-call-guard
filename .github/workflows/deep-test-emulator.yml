@@ -1,5 +1,5 @@
 name: Deep Test (Emulator, full permissions)
-# Trigger: v4c header-logo drawable fix (UI paths not in push filter).
+# Trigger: v4d back-dispatch harness fix (UI paths not in push filter).
 
 # Free deep-test route: GitHub Actions emulator has full adb shell, so
 # special accesses Sauce free live sessions block can be granted:
