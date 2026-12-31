@@ -89,3 +89,5 @@ jobs:
 # Trigger deep test for 9250188.
 
 # ci: deep test skin 9250188 + fix 87dec2a (2026-12-30, no Play deploy)
+
+# Trigger deep test for UI concept-match skin eef3394 (2026-12-31)
