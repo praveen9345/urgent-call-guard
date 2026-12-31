@@ -38,7 +38,9 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.testTag
-import androidx.compose.ui.res.painterResource
+import androidx.compose.ui.graphics.asImageBitmap
+import androidx.core.content.ContextCompat
+import androidx.core.graphics.drawable.toBitmap
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.text.font.FontWeight
@@ -232,8 +234,15 @@ fun AppHeaderTitle(title: String) {
         verticalAlignment = Alignment.CenterVertically,
         horizontalArrangement = Arrangement.spacedBy(10.dp)
     ) {
-        Image(
-            painter = painterResource(R.mipmap.ic_launcher),
+        // Adaptive-icon XML cannot load via painterResource (crash in
+        // deep test 52969166063); render the real launcher drawable.
+        val context = LocalContext.current
+        val logo = remember(context) {
+            ContextCompat.getDrawable(context, R.mipmap.ic_launcher)
+                ?.toBitmap(192, 192)?.asImageBitmap()
+        }
+        if (logo != null) Image(
+            bitmap = logo,
             contentDescription = null,
             modifier = Modifier
                 .size(38.dp)
