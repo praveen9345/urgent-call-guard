@@ -5,6 +5,7 @@ import android.app.Activity
 import android.os.Build
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
+import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Row
@@ -20,6 +21,7 @@ import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Button
+import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
@@ -263,6 +265,14 @@ fun MainScreen(
                 ) {
                     OutlinedButton(
                         onClick = onOpenHistory,
+                        colors = ButtonDefaults.outlinedButtonColors(
+                            containerColor = MaterialTheme.colorScheme.surface,
+                            contentColor = MaterialTheme.colorScheme.secondary
+                        ),
+                        border = BorderStroke(
+                            UiSkinLogic.CARD_BORDER_DP.dp,
+                            MaterialTheme.colorScheme.outline
+                        ),
                         modifier = Modifier.weight(1f)
                             .heightIn(min = UiSkinLogic.ELDERLY_MIN_TARGET_DP.dp)
                             .testTag("nav_history_button")
@@ -274,6 +284,14 @@ fun MainScreen(
                     }
                     OutlinedButton(
                         onClick = onOpenSettings,
+                        colors = ButtonDefaults.outlinedButtonColors(
+                            containerColor = MaterialTheme.colorScheme.surface,
+                            contentColor = MaterialTheme.colorScheme.secondary
+                        ),
+                        border = BorderStroke(
+                            UiSkinLogic.CARD_BORDER_DP.dp,
+                            MaterialTheme.colorScheme.outline
+                        ),
                         modifier = Modifier.weight(1f)
                             .heightIn(min = UiSkinLogic.ELDERLY_MIN_TARGET_DP.dp)
                             .testTag("nav_settings_button")

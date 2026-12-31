@@ -4,7 +4,10 @@ import androidx.compose.ui.graphics.Color
 
 // Calm Teal + Signal Orange — concept board1 (2026-12-30), same tokens as
 // urgentcall.pages.dev. The concept look is ALWAYS light: pale background,
-// white cards, dark-teal header/welcome/urgent, saturated orange actions.
+// white cards on a visible teal-wash page, dark-teal header/welcome/
+// urgent, saturated orange actions. White-on-pale was 1.07:1 (invisible
+// card edge, user 2026-12-31): elderly need luminance separation +
+// a >=3:1 border + shadow (WCAG 1.4.11), text target AAA 7:1.
 // System dark mode must never repaint it near-black (Sauce 2026-12-30).
 val BrandTealDark = Color(0xFF0A3D4D)
 val BrandTeal = Color(0xFF14657C)
@@ -21,7 +24,7 @@ val OnSignalOrangeContainer = Color(0xFF3D2400)
 // Secondary = calm teal for headers, icons and calm accents.
 val TealSecondary = Color(0xFF0E556B)
 val OnTealSecondary = Color(0xFFFFFFFF)
-val TealSecondaryContainer = Color(0xFFD9EEF3)
+val TealSecondaryContainer = Color(0xFFBFE0E8)
 val OnTealSecondaryContainer = Color(0xFF0A3D4D)
 
 val EmeraldTertiary = Color(0xFF146C53)
@@ -35,16 +38,16 @@ val OnErrorRed = Color(0xFFFFFFFF)
 val ErrorContainerPale = Color(0xFFFFDAD6)
 val OnErrorContainerPale = Color(0xFF410002)
 
-val BackgroundPale = Color(0xFFF4F8F9)
+val BackgroundPale = Color(0xFFCFE6EC)
 val OnBackgroundDark = Color(0xFF12262D)
 val SurfaceWhite = Color(0xFFFFFFFF)
 val OnSurfaceDark = Color(0xFF12262D)
-val SurfaceVariantPale = Color(0xFFE1ECEF)
-val OnSurfaceVariantDark = Color(0xFF40565E)
-val OutlineTealGrey = Color(0xFF7E97A0)
-val OutlineVariantPale = Color(0xFFC9D8DD)
+val SurfaceVariantPale = Color(0xFFB9D6DE)
+val OnSurfaceVariantDark = Color(0xFF334E57)
+val OutlineTealGrey = Color(0xFF14657C)
+val OutlineVariantPale = Color(0xFF4A7282)
 val SurfaceContainerLowestWhite = Color(0xFFFFFFFF)
 val SurfaceContainerLowWhite = Color(0xFFFFFFFF)
-val SurfaceContainerPale = Color(0xFFEFF5F6)
-val SurfaceContainerHighPale = Color(0xFFE6EFF1)
-val SurfaceContainerHighestPale = Color(0xFFDCE8EB)
+val SurfaceContainerPale = Color(0xFFDCEEF2)
+val SurfaceContainerHighPale = Color(0xFFCFE6EC)
+val SurfaceContainerHighestPale = Color(0xFFB9D6DE)

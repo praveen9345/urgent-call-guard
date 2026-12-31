@@ -106,11 +106,14 @@ class UiSkinLogicTest {
         assertEquals(OnSignalOrange, BrandLightColorScheme.onPrimary)
         assertEquals(TealSecondary, BrandLightColorScheme.secondary)
         assertEquals(BackgroundPale, BrandLightColorScheme.background)
-        assertEquals(Color(0xFFF4F8F9), BrandLightColorScheme.background)
+        assertEquals(Color(0xFFCFE6EC), BrandLightColorScheme.background)
         assertEquals(SurfaceWhite, BrandLightColorScheme.surface)
         assertEquals(Color.White, BrandLightColorScheme.surface)
-        // Cards (surfaceContainerLow) are white on the pale background.
+        // Cards are white on the teal-wash page; the 2dp teal border
+        // (outline) carries the edge, fill alone is only ~1.3:1.
         assertEquals(Color.White, BrandLightColorScheme.surfaceContainerLow)
+        assertTrue(UiSkinLogic.CARD_BORDER_DP >= 2)
+        assertTrue(UiSkinLogic.CARD_ELEVATION_DP >= 4)
         // Error cards pale pink, never dark red.
         assertEquals(ErrorContainerPale, BrandLightColorScheme.errorContainer)
         assertEquals(OnErrorContainerPale, BrandLightColorScheme.onErrorContainer)
@@ -160,5 +163,50 @@ class UiSkinLogicTest {
         // Sanity: identical colours = 1.0, black/white = 21.
         assertEquals(1.0, UiSkinLogic.contrastRatio(Color.White, Color.White), 0.01)
         assertEquals(21.0, UiSkinLogic.contrastRatio(Color.Black, Color.White), 0.1)
+    }
+
+    @Test
+    fun contrast_cardEdgeAndElderlyText() {
+        // User 2026-12-31: white card on white/pale page invisible.
+        // Border must clear WCAG 1.4.11 non-text 3:1 vs page AND card.
+        val bg = BrandLightColorScheme.background
+        val card = BrandLightColorScheme.surface
+        assertTrue(UiSkinLogic.contrastRatio(BrandLightColorScheme.outline, bg) >= 3.0)
+        assertTrue(UiSkinLogic.contrastRatio(BrandLightColorScheme.outline, card) >= 3.0)
+        assertTrue(
+            UiSkinLogic.contrastRatio(BrandLightColorScheme.outlineVariant, bg) >= 3.0
+        )
+        assertTrue(
+            UiSkinLogic.contrastRatio(BrandLightColorScheme.outlineVariant, card) >= 3.0
+        )
+        // Highlight tile orange border vs page/card also >=3:1.
+        assertTrue(UiSkinLogic.contrastRatio(SignalOrange, bg) >= 3.0)
+        assertTrue(UiSkinLogic.contrastRatio(SignalOrange, card) >= 3.0)
+        // Elderly body text target AAA 7:1 on page and card.
+        assertTrue(
+            UiSkinLogic.contrastRatio(BrandLightColorScheme.onBackground, bg) >= 7.0
+        )
+        assertTrue(
+            UiSkinLogic.contrastRatio(BrandLightColorScheme.onSurface, card) >= 7.0
+        )
+        assertTrue(
+            UiSkinLogic.contrastRatio(BrandLightColorScheme.secondary, card) >= 7.0
+        )
+        // Page is visibly tinted, not near-white (regression guard).
+        assertTrue(UiSkinLogic.contrastRatio(card, bg) >= 1.25)
+    }
+
+    @Test
+    fun emojiForSetting_everyRowHasPicture() {
+        listOf(
+            "missed_calls", "window", "apps", "language", "text_size",
+            "loud", "gentle", "health", "autostart", "family", "duration",
+            "cooldown", "restore", "test", "battery", "retention",
+            "setup", "privacy", "rule", "more", "unknown-key"
+        ).forEach { key ->
+            assertTrue(key, UiSkinLogic.emojiForSetting(key).isNotBlank())
+        }
+        assertEquals("📞", UiSkinLogic.emojiForSetting("missed_calls"))
+        assertEquals("🔒", UiSkinLogic.emojiForSetting("privacy"))
     }
 }

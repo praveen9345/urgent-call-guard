@@ -2,6 +2,7 @@ package com.example.ui.components
 
 import android.graphics.drawable.Drawable
 import androidx.compose.animation.AnimatedVisibility
+import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
@@ -189,7 +190,17 @@ fun StatusHeroCard(
             .testTag("status_hero_card"),
         shape = RoundedCornerShape(24.dp),
         colors = CardDefaults.cardColors(containerColor = containerStart),
-        elevation = CardDefaults.cardElevation(defaultElevation = 1.dp)
+        // Elderly edge: teal border + shadow separate the white hero
+        // from the teal-wash page (fill alone ~1.3:1, invisible).
+        border = BorderStroke(
+            UiSkinLogic.CARD_BORDER_DP.dp,
+            if (protectionState == ProtectionState.EmergencyRinging ||
+                protectionState == ProtectionState.EmergencyStarting
+            ) BrandOrange else MaterialTheme.colorScheme.outline
+        ),
+        elevation = CardDefaults.cardElevation(
+            defaultElevation = (UiSkinLogic.CARD_ELEVATION_DP + 2).dp
+        )
     ) {
         Box(
             modifier = Modifier
@@ -315,8 +326,13 @@ fun ProgressCard(
             .fillMaxWidth()
             .testTag("progress_card"),
         shape = RoundedCornerShape(20.dp),
-        colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceContainerLow),
-        elevation = CardDefaults.cardElevation(defaultElevation = 1.dp)
+        colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface),
+        border = BorderStroke(
+            UiSkinLogic.CARD_BORDER_DP.dp, MaterialTheme.colorScheme.outline
+        ),
+        elevation = CardDefaults.cardElevation(
+            defaultElevation = UiSkinLogic.CARD_ELEVATION_DP.dp
+        )
     ) {
         Column(
             modifier = Modifier

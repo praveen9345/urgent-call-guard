@@ -16,6 +16,9 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.BorderStroke
+import androidx.compose.material3.Card
+import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -27,6 +30,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.draw.shadow
 import androidx.compose.ui.draw.rotate
 import androidx.compose.ui.draw.scale
 import androidx.compose.ui.graphics.Color
@@ -37,6 +41,7 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.example.R
@@ -56,6 +61,25 @@ object UiSkinLogic {
     const val ELDERLY_MIN_TARGET_DP = 64
     /** Elderly floor: smallest helper text, sp (was 11-12, unreadable). */
     const val ELDERLY_MIN_HELPER_SP = 13f
+    /** Card edge: 2dp teal border (>=3:1 vs page + card, WCAG 1.4.11)
+     *  plus shadow — white card on pale page alone was 1.07:1, invisible
+     *  to elderly eyes (contrast sensitivity falls with age). */
+    const val CARD_BORDER_DP = 2
+    const val CARD_ELEVATION_DP = 4
+    const val TILE_BORDER_DP = 2
+    const val TILE_HIGHLIGHT_BORDER_DP = 3
+
+    /** Settings row emoji: picture + word, never colour/emoji alone. */
+    fun emojiForSetting(key: String): String = when (key) {
+        "missed_calls" -> "📞"; "window" -> "⏱️"; "apps" -> "📱"
+        "language" -> "🌍"; "text_size" -> "🔠"; "loud" -> "🔊"
+        "gentle" -> "🌙"; "health" -> "🛡️"; "alerts" -> "🔔"
+        "autostart" -> "🚀"; "family" -> "👨‍👩‍👧"; "duration" -> "⏰"
+        "cooldown" -> "☕"; "restore" -> "🔇"; "test" -> "🔊"
+        "battery" -> "🔋"; "retention" -> "🗂️"; "setup" -> "👋"
+        "privacy" -> "🔒"; "rule" -> "🎯"; "more" -> "🧰"
+        else -> "⚙️"
+    }
 
     /** One friendly emoji per protection state; word label always shown too. */
     fun emojiForState(state: ProtectionState): String = when (state) {
@@ -179,6 +203,7 @@ fun AnimatedEmojiBadge(
             .size(badgeSize.dp)
             .clip(CircleShape)
             .background(background)
+            .border(1.5.dp, MaterialTheme.colorScheme.outline, CircleShape)
             .clearAndSetSemantics { }
             .testTag("animated_emoji_badge"),
         contentAlignment = Alignment.Center
@@ -191,6 +216,29 @@ fun AnimatedEmojiBadge(
                 .rotate(rotation.value)
         )
     }
+}
+
+/**
+ * Brand card: white fill, 2dp teal border, soft shadow. The border
+ * (not the fill) separates card from the teal-wash page for elderly
+ * eyes; fill-vs-page alone measured only ~1.3:1.
+ */
+@Composable
+fun EngagingCard(
+    modifier: Modifier = Modifier,
+    containerColor: Color = MaterialTheme.colorScheme.surface,
+    borderColor: Color = MaterialTheme.colorScheme.outline,
+    content: @Composable () -> Unit
+) {
+    Card(
+        modifier = modifier.fillMaxWidth(),
+        shape = RoundedCornerShape(20.dp),
+        colors = CardDefaults.cardColors(containerColor = containerColor),
+        border = BorderStroke(UiSkinLogic.CARD_BORDER_DP.dp, borderColor),
+        elevation = CardDefaults.cardElevation(
+            defaultElevation = UiSkinLogic.CARD_ELEVATION_DP.dp
+        )
+    ) { content() }
 }
 
 /**
@@ -238,6 +286,7 @@ fun HowItWorksStrip(
                 verticalArrangement = Arrangement.spacedBy(4.dp),
                 modifier = Modifier
                     .weight(1f)
+                    .shadow(3.dp, RoundedCornerShape(18.dp))
                     .clip(RoundedCornerShape(18.dp))
                     .background(
                         if (isHighlighted) {
@@ -247,11 +296,15 @@ fun HowItWorksStrip(
                         }
                     )
                     .border(
-                        width = if (isHighlighted) 2.dp else 1.dp,
+                        width = if (isHighlighted) {
+                            UiSkinLogic.TILE_HIGHLIGHT_BORDER_DP.dp
+                        } else {
+                            UiSkinLogic.TILE_BORDER_DP.dp
+                        },
                         color = if (isHighlighted) {
                             MaterialTheme.colorScheme.primary
                         } else {
-                            MaterialTheme.colorScheme.outlineVariant
+                            MaterialTheme.colorScheme.outline
                         },
                         shape = RoundedCornerShape(18.dp)
                     )

@@ -303,7 +303,7 @@
     <string name="setup_welcome_title">Urgent calls ring loud</string>
     <string name="setup_welcome_body">1. Phone on Silent\n2. %1$d missed calls in %2$d minutes\n3. Phone rings loud</string>
     <string name="setup_welcome_button">Start — 1 minute</string>
-    <string name="setup_privacy_line">Offline · No numbers stored · Only Phone &amp; WhatsApp missed calls</string>
+    <string name="setup_privacy_line">Offline · No numbers stored</string>
     <string name="setup_finish_missing_button">Fix missing step</string>
     <string name="setup_not_protected_yet">Not ready yet</string>
     <string name="setup_done_text">Done</string>

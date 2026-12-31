@@ -18,9 +18,10 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.rememberScrollState
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
@@ -30,8 +31,6 @@ import androidx.compose.material.icons.filled.ExpandMore
 import androidx.compose.material.icons.filled.Lock
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Button
-import androidx.compose.material3.Card
-import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
@@ -63,7 +62,9 @@ import com.example.R
 import com.example.i18n.LocaleHelper
 import com.example.model.AppSettings
 import com.example.model.DialerCandidate
+import com.example.ui.components.AnimatedEmojiBadge
 import com.example.ui.components.DialerPickerDialog
+import com.example.ui.components.EngagingCard
 import com.example.ui.components.TextSizePreference
 import com.example.ui.components.UiSkinLogic
 import com.example.ui.theme.BrandTealDark
@@ -146,11 +147,8 @@ fun SettingsScreen(
                     .padding(horizontal = 16.dp, vertical = 12.dp),
                 verticalArrangement = Arrangement.spacedBy(16.dp)
             ) {
-                SectionHeader(stringResource(R.string.settings_section_rule))
-                Card(
-                    shape = RoundedCornerShape(18.dp),
-                    colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceContainerLow)
-                ) {
+                SectionHeader(stringResource(R.string.settings_section_rule), "rule")
+                EngagingCard {
                     Column {
                         SettingItemRow(
                             title = stringResource(R.string.settings_missed_calls_title),
@@ -159,7 +157,8 @@ fun SettingsScreen(
                                 uiState.settings.missedCallsRequired
                             ),
                             onClick = { activeDialog = ActiveSettingsDialog.MISSED_CALLS },
-                            modifier = Modifier.testTag("setting_missed_calls")
+                            modifier = Modifier.testTag("setting_missed_calls"),
+                            emojiKey = "missed_calls"
                         )
                         HorizontalDivider()
                         SettingItemRow(
@@ -169,7 +168,8 @@ fun SettingsScreen(
                                 uiState.settings.detectionWindowMinutes
                             ),
                             onClick = { activeDialog = ActiveSettingsDialog.WINDOW },
-                            modifier = Modifier.testTag("setting_detection_window")
+                            modifier = Modifier.testTag("setting_detection_window"),
+                            emojiKey = "window"
                         )
                         HorizontalDivider()
                         SettingItemRow(
@@ -180,7 +180,8 @@ fun SettingsScreen(
                                 onRefreshDialers()
                                 activeDialog = ActiveSettingsDialog.DIALER
                             },
-                            modifier = Modifier.testTag("setting_call_source")
+                            modifier = Modifier.testTag("setting_call_source"),
+                            emojiKey = "apps"
                         )
                         HorizontalDivider()
                         SettingItemRow(
@@ -188,7 +189,8 @@ fun SettingsScreen(
                             value = LocaleHelper.nativeNameFor(uiState.settings.appLanguageTag)
                                 ?: stringResource(R.string.settings_language_system),
                             onClick = { activeDialog = ActiveSettingsDialog.LANGUAGE },
-                            modifier = Modifier.testTag("setting_language")
+                            modifier = Modifier.testTag("setting_language"),
+                            emojiKey = "language"
                         )
                         HorizontalDivider()
                         SettingItemRow(
@@ -199,23 +201,22 @@ fun SettingsScreen(
                                 UiSkinLogic.TextSize.EXTRA_LARGE -> R.string.settings_text_size_extra
                             }),
                             onClick = { activeDialog = ActiveSettingsDialog.TEXT_SIZE },
-                            modifier = Modifier.testTag("setting_text_size")
+                            modifier = Modifier.testTag("setting_text_size"),
+                            emojiKey = "text_size"
                         )
                     }
                 }
 
-                SectionHeader(stringResource(R.string.settings_section_alerts))
-                Card(
-                    shape = RoundedCornerShape(18.dp),
-                    colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceContainerLow)
-                ) {
+                SectionHeader(stringResource(R.string.settings_section_alerts), "alerts")
+                EngagingCard {
                     Column {
                         SwitchSettingRow(
                             title = stringResource(R.string.settings_escalation_title),
                             subtitle = stringResource(R.string.settings_escalation_subtitle),
                             checked = uiState.settings.escalationAlertEnabled,
                             onCheckedChange = onUpdateEscalationAlert,
-                            testTag = "setting_escalation_alert"
+                            testTag = "setting_escalation_alert",
+                            emojiKey = "loud"
                         )
                         HorizontalDivider()
                         SwitchSettingRow(
@@ -223,7 +224,8 @@ fun SettingsScreen(
                             subtitle = stringResource(R.string.settings_gentle_subtitle),
                             checked = uiState.settings.escalationGentleMode,
                             onCheckedChange = onUpdateGentleMode,
-                            testTag = "setting_gentle_mode"
+                            testTag = "setting_gentle_mode",
+                            emojiKey = "gentle"
                         )
                         HorizontalDivider()
                         SwitchSettingRow(
@@ -231,7 +233,8 @@ fun SettingsScreen(
                             subtitle = stringResource(R.string.settings_health_subtitle),
                             checked = uiState.settings.healthAlertsEnabled,
                             onCheckedChange = onUpdateHealthAlerts,
-                            testTag = "setting_health_alerts"
+                            testTag = "setting_health_alerts",
+                            emojiKey = "health"
                         )
                         if (!uiState.permissionHealth.postNotificationsGranted) {
                             HorizontalDivider()
@@ -250,7 +253,8 @@ fun SettingsScreen(
                                             .openAppNotificationSettings(context)
                                     }
                                 },
-                                modifier = Modifier.testTag("setting_allow_alerts")
+                                modifier = Modifier.testTag("setting_allow_alerts"),
+                            emojiKey = "alerts"
                             )
                         }
                     }
@@ -262,24 +266,20 @@ fun SettingsScreen(
                         uiState.appState.monitoringEnabled
                     )
                 ) {
-                    Card(
-                        shape = RoundedCornerShape(18.dp),
-                        colors = CardDefaults.cardColors(
-                            containerColor = MaterialTheme.colorScheme.surfaceContainerLow
-                        )
-                    ) {
+                    EngagingCard {
                         SettingItemRow(
                             title = stringResource(R.string.settings_autostart_title),
                             value = stringResource(R.string.settings_autostart_value),
                             onClick = {
                                 SystemSettingsNavigator.openAutostartSettings(context)
                             },
-                            modifier = Modifier.testTag("setting_autostart_warning")
+                            modifier = Modifier.testTag("setting_autostart_warning"),
+                            emojiKey = "autostart"
                         )
                     }
                 }
 
-                SectionHeader(stringResource(R.string.nav_share_label))
+                SectionHeader(stringResource(R.string.nav_share_label), "family")
                 Button(
                     onClick = {
                         val shareText = context.getString(
@@ -302,7 +302,8 @@ fun SettingsScreen(
                         .testTag("setting_share_family")
                 ) {
                     Text(
-                        text = stringResource(R.string.setup_share_family_button),
+                        text = UiSkinLogic.emojiForSetting("family") + " " +
+                            stringResource(R.string.setup_share_family_button),
                         style = MaterialTheme.typography.titleMedium
                     )
                 }
@@ -316,7 +317,8 @@ fun SettingsScreen(
                     horizontalArrangement = Arrangement.SpaceBetween
                 ) {
                     Text(
-                        text = stringResource(R.string.settings_more_title),
+                        text = UiSkinLogic.emojiForSetting("more") + " " +
+                            stringResource(R.string.settings_more_title),
                         style = MaterialTheme.typography.titleMedium,
                         color = MaterialTheme.colorScheme.secondary
                     )
@@ -329,10 +331,7 @@ fun SettingsScreen(
                 }
 
                 if (showMore) {
-                    Card(
-                        shape = RoundedCornerShape(18.dp),
-                        colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceContainerLow)
-                    ) {
+                    EngagingCard {
                         Column {
                             SettingItemRow(
                                 title = stringResource(R.string.settings_duration_title),
@@ -345,14 +344,16 @@ fun SettingsScreen(
                                     )
                                 },
                                 onClick = { activeDialog = ActiveSettingsDialog.DURATION },
-                                modifier = Modifier.testTag("setting_emergency_duration")
+                                modifier = Modifier.testTag("setting_emergency_duration"),
+                            emojiKey = "duration"
                             )
                             HorizontalDivider()
                             SettingItemRow(
                                 title = stringResource(R.string.settings_cooldown_title),
                                 value = cooldownLabel(uiState.settings.cooldownMinutes),
                                 onClick = { activeDialog = ActiveSettingsDialog.COOLDOWN },
-                                modifier = Modifier.testTag("setting_cooldown")
+                                modifier = Modifier.testTag("setting_cooldown"),
+                            emojiKey = "cooldown"
                             )
                             HorizontalDivider()
                             Row(
@@ -361,6 +362,11 @@ fun SettingsScreen(
                                 verticalAlignment = Alignment.CenterVertically,
                                 horizontalArrangement = Arrangement.SpaceBetween
                             ) {
+                                AnimatedEmojiBadge(
+                                    emoji = UiSkinLogic.emojiForSetting("restore"),
+                                    badgeSize = 48
+                                )
+                                Spacer(modifier = Modifier.width(12.dp))
                                 Column(modifier = Modifier.weight(1f).padding(end = 12.dp)) {
                                     Text(
                                         text = stringResource(R.string.settings_restore_title),
@@ -384,7 +390,8 @@ fun SettingsScreen(
                                 title = stringResource(R.string.settings_test_protection_title),
                                 value = stringResource(R.string.settings_test_protection_subtitle),
                                 onClick = onOpenTestProtection,
-                                modifier = Modifier.testTag("setting_test_protection")
+                                modifier = Modifier.testTag("setting_test_protection"),
+                            emojiKey = "test"
                             )
                             HorizontalDivider()
                             SettingItemRow(
@@ -401,30 +408,31 @@ fun SettingsScreen(
                                         SystemSettingsNavigator.requestIgnoreBatteryOptimizations(context)
                                     }
                                 },
-                                modifier = Modifier.testTag("setting_battery_optimization")
+                                modifier = Modifier.testTag("setting_battery_optimization"),
+                            emojiKey = "battery"
                             )
                             HorizontalDivider()
                             SettingItemRow(
                                 title = stringResource(R.string.settings_retention_title),
                                 value = retentionLabel(uiState.settings.historyRetentionDays),
                                 onClick = { activeDialog = ActiveSettingsDialog.RETENTION },
-                                modifier = Modifier.testTag("setting_retention")
+                                modifier = Modifier.testTag("setting_retention"),
+                            emojiKey = "retention"
                             )
                             HorizontalDivider()
                             SettingItemRow(
                                 title = stringResource(R.string.settings_rerun_setup),
                                 value = "",
                                 onClick = onOpenSetup,
-                                modifier = Modifier.testTag("setting_rerun_setup")
+                                modifier = Modifier.testTag("setting_rerun_setup"),
+                            emojiKey = "setup"
                             )
                         }
                     }
 
-                    Card(
-                        shape = RoundedCornerShape(18.dp),
-                        colors = CardDefaults.cardColors(
-                            containerColor = MaterialTheme.colorScheme.primaryContainer.copy(alpha = 0.35f)
-                        )
+                    EngagingCard(
+                        containerColor = MaterialTheme.colorScheme.primaryContainer,
+                        borderColor = MaterialTheme.colorScheme.primary
                     ) {
                         Column(
                             modifier = Modifier.fillMaxWidth().padding(16.dp),
@@ -602,13 +610,24 @@ private fun SwitchSettingRow(
     subtitle: String,
     checked: Boolean,
     onCheckedChange: (Boolean) -> Unit,
-    testTag: String
+    testTag: String,
+    emojiKey: String = "alerts"
 ) {
     Row(
         modifier = Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 14.dp),
         verticalAlignment = Alignment.CenterVertically,
         horizontalArrangement = Arrangement.SpaceBetween
     ) {
+        AnimatedEmojiBadge(
+            emoji = UiSkinLogic.emojiForSetting(emojiKey),
+            badgeSize = 48,
+            background = if (checked) {
+                MaterialTheme.colorScheme.primaryContainer
+            } else {
+                MaterialTheme.colorScheme.secondaryContainer
+            }
+        )
+        Spacer(modifier = Modifier.width(12.dp))
         Column(modifier = Modifier.weight(1f).padding(end = 12.dp)) {
             Text(text = title, style = MaterialTheme.typography.bodyLarge)
             Text(
@@ -648,12 +667,19 @@ private fun retentionLabel(days: Int?): String = when (days) {
 }
 
 @Composable
-private fun SectionHeader(title: String) {
-    Text(
-        text = title,
-        style = MaterialTheme.typography.labelLarge,
-        color = MaterialTheme.colorScheme.secondary
-    )
+private fun SectionHeader(title: String, emojiKey: String = "more") {
+    Row(verticalAlignment = Alignment.CenterVertically) {
+        AnimatedEmojiBadge(
+            emoji = UiSkinLogic.emojiForSetting(emojiKey),
+            badgeSize = 40
+        )
+        Spacer(modifier = Modifier.width(10.dp))
+        Text(
+            text = title,
+            style = MaterialTheme.typography.titleMedium,
+            color = MaterialTheme.colorScheme.secondary
+        )
+    }
 }
 
 @Composable
@@ -661,7 +687,8 @@ private fun SettingItemRow(
     title: String,
     value: String,
     onClick: () -> Unit,
-    modifier: Modifier = Modifier
+    modifier: Modifier = Modifier,
+    emojiKey: String = "more"
 ) {
     Row(
         modifier = modifier
@@ -672,6 +699,11 @@ private fun SettingItemRow(
         verticalAlignment = Alignment.CenterVertically,
         horizontalArrangement = Arrangement.SpaceBetween
     ) {
+        AnimatedEmojiBadge(
+            emoji = UiSkinLogic.emojiForSetting(emojiKey),
+            badgeSize = 48
+        )
+        Spacer(modifier = Modifier.width(12.dp))
         Column(modifier = Modifier.weight(1f).padding(end = 12.dp)) {
             Text(
                 text = title,
@@ -688,7 +720,7 @@ private fun SettingItemRow(
         Icon(
             imageVector = Icons.AutoMirrored.Filled.KeyboardArrowRight,
             contentDescription = null,
-            tint = MaterialTheme.colorScheme.onSurfaceVariant
+            tint = MaterialTheme.colorScheme.secondary
         )
     }
 }
