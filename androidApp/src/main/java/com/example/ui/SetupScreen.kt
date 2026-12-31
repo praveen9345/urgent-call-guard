@@ -29,7 +29,6 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material.icons.filled.CheckCircle
 import androidx.compose.material.icons.filled.Phone
-import androidx.compose.material.icons.filled.Security
 import androidx.compose.material.icons.filled.Warning
 import androidx.compose.material3.Button
 import androidx.compose.material3.Card
@@ -69,6 +68,7 @@ import com.example.domain.TestProtectionUiState
 import com.example.i18n.LocaleHelper
 import com.example.model.DialerCandidate
 import com.example.ui.components.AnimatedEmojiBadge
+import com.example.ui.components.AnimatedLogoBadge
 import com.example.ui.components.DialerRow
 import com.example.ui.components.HowItWorksStrip
 import com.example.ui.components.UiSkinLogic
@@ -278,7 +278,7 @@ fun SetupScreen(
                             horizontalAlignment = Alignment.CenterHorizontally,
                             modifier = Modifier.padding(20.dp)
                         ) {
-                            AnimatedEmojiBadge(emoji = "🛡️", badgeSize = 88)
+                            AnimatedLogoBadge(badgeSize = 88)
                             Text(
                                 text = stringResource(R.string.setup_welcome_title),
                                 style = MaterialTheme.typography.headlineMedium,

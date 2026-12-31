@@ -5,6 +5,7 @@ import android.provider.Settings
 import androidx.compose.animation.core.Animatable
 import androidx.compose.animation.core.Spring
 import androidx.compose.animation.core.spring
+import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.Arrangement
@@ -37,6 +38,7 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.testTag
+import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.text.font.FontWeight
@@ -73,17 +75,17 @@ object UiSkinLogic {
     fun emojiForSetting(key: String): String = when (key) {
         "missed_calls" -> "📞"; "window" -> "⏱️"; "apps" -> "📱"
         "language" -> "🌍"; "text_size" -> "🔠"; "loud" -> "🔊"
-        "gentle" -> "🌙"; "health" -> "🛡️"; "alerts" -> "🔔"
-        "autostart" -> "🚀"; "family" -> "👨‍👩‍👧"; "duration" -> "⏰"
+        "gentle" -> "🌙"; "health" -> "❤️"; "alerts" -> "🔔"
+        "autostart" -> "🔄"; "family" -> "👨‍👩‍👧"; "duration" -> "⏰"
         "cooldown" -> "☕"; "restore" -> "🔇"; "test" -> "🔊"
         "battery" -> "🔋"; "retention" -> "🗂️"; "setup" -> "👋"
-        "privacy" -> "🔒"; "rule" -> "🎯"; "more" -> "🧰"
+        "privacy" -> "🔒"; "rule" -> "🔔"; "more" -> "⚙️"
         else -> "⚙️"
     }
 
     /** One friendly emoji per protection state; word label always shown too. */
     fun emojiForState(state: ProtectionState): String = when (state) {
-        ProtectionState.Ready -> "🛡️"
+        ProtectionState.Ready -> "✅" // hero shows real logo, never shield
         ProtectionState.ProtectionOff -> "😴"
         ProtectionState.SetupRequired -> "👋"
         ProtectionState.CallProgress -> "📞"
@@ -218,6 +220,48 @@ fun AnimatedEmojiBadge(
     }
 }
 
+
+/**
+ * Real UrgentCall logo (launcher icon, no new asset/size) with the same
+ * finite 3-beat pulse. Replaces every shield emoji/image (user
+ * 2026-12-31). Decorative: word label always shown beside it.
+ */
+@Composable
+fun AnimatedLogoBadge(
+    modifier: Modifier = Modifier,
+    badgeSize: Int = 88,
+    background: Color = Color.White
+) {
+    val animationsEnabled = rememberAnimationsEnabled()
+    val scale = remember { Animatable(1f) }
+    LaunchedEffect(animationsEnabled) {
+        if (!animationsEnabled) return@LaunchedEffect
+        repeat(3) {
+            scale.animateTo(1.1f, spring(dampingRatio = 0.55f, stiffness = Spring.StiffnessMediumLow))
+            scale.animateTo(1f, spring(dampingRatio = 0.55f, stiffness = Spring.StiffnessMediumLow))
+        }
+    }
+    Box(
+        modifier = modifier
+            .size(badgeSize.dp)
+            .clip(CircleShape)
+            .background(background)
+            .border(2.dp, MaterialTheme.colorScheme.primary, CircleShape)
+            .clearAndSetSemantics { }
+            .testTag("app_logo_badge"),
+        contentAlignment = Alignment.Center
+    ) {
+        Image(
+            painter = painterResource(R.mipmap.ic_launcher),
+            contentDescription = null,
+            modifier = Modifier
+                .size((badgeSize * 0.92f).dp)
+                .clip(CircleShape)
+                .scale(scale.value)
+        )
+    }
+}
+
 /**
  * Brand card: white fill, 2dp teal border, soft shadow. The border
  * (not the fill) separates card from the teal-wash page for elderly
@@ -289,10 +333,13 @@ fun HowItWorksStrip(
                     .shadow(3.dp, RoundedCornerShape(18.dp))
                     .clip(RoundedCornerShape(18.dp))
                     .background(
-                        if (isHighlighted) {
-                            MaterialTheme.colorScheme.primaryContainer
-                        } else {
-                            MaterialTheme.colorScheme.surface
+                        // v4 tint progression cyan -> light peach -> peach;
+                        // dark label stays >=7:1 on every tint.
+                        when {
+                            isHighlighted -> MaterialTheme.colorScheme.primaryContainer
+                            index == 0 -> MaterialTheme.colorScheme.secondaryContainer
+                            index == 1 -> Color(0xFFFFF0DD)
+                            else -> MaterialTheme.colorScheme.primaryContainer
                         }
                     )
                     .border(

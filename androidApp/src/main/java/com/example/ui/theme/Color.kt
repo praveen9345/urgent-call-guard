@@ -14,9 +14,9 @@ val BrandTeal = Color(0xFF14657C)
 /** Concept orange for large graphics only: white text on it is 3.0:1 (fails AA). */
 val BrandOrange = Color(0xFFE07B00)
 
-// Primary = signal orange, darkened just enough that white button text
-// passes WCAG AA (4.53:1) while staying saturated — never pale peach.
-val SignalOrange = Color(0xFFB85E00)
+// Primary = signal orange (website #c2410c family), darkened so white
+// button text is 6.06:1 — elderly AAA-leaning, never pale peach (v4).
+val SignalOrange = Color(0xFF9A4E00)
 val OnSignalOrange = Color(0xFFFFFFFF)
 val SignalOrangeContainer = Color(0xFFFFE3C2)
 val OnSignalOrangeContainer = Color(0xFF3D2400)
@@ -51,3 +51,5 @@ val SurfaceContainerLowWhite = Color(0xFFFFFFFF)
 val SurfaceContainerPale = Color(0xFFDCEEF2)
 val SurfaceContainerHighPale = Color(0xFFCFE6EC)
 val SurfaceContainerHighestPale = Color(0xFFB9D6DE)
+/** 1-2-3 tile progression tints (v4): cyan -> light peach -> peach. */
+val TilePeachLight = Color(0xFFFFF0DD)

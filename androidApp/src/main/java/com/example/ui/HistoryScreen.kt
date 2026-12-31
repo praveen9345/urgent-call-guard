@@ -40,7 +40,7 @@ import androidx.compose.material.icons.filled.PhoneCallback
 import androidx.compose.material.icons.filled.Restore
 import androidx.compose.material.icons.filled.Science
 import androidx.compose.material.icons.filled.Search
-import androidx.compose.material.icons.filled.Security
+import androidx.compose.material.icons.filled.Lock
 import androidx.compose.material.icons.filled.Settings
 import androidx.compose.material.icons.filled.Warning
 import androidx.compose.material3.AlertDialog
@@ -520,7 +520,7 @@ private fun categoryIcon(category: HistoryCategory, severity: HistorySeverity): 
         HistoryCategory.RINGER_CHANGE -> Icons.Filled.CheckCircle
         HistoryCategory.RESTORATION -> Icons.Filled.Restore
         HistoryCategory.COOLDOWN -> Icons.Filled.HourglassBottom
-        HistoryCategory.PERMISSION -> Icons.Filled.Security
+        HistoryCategory.PERMISSION -> Icons.Filled.Lock
         HistoryCategory.SETUP -> Icons.Filled.Settings
         HistoryCategory.SETTING -> Icons.Filled.Settings
         HistoryCategory.TEST -> Icons.Filled.Science

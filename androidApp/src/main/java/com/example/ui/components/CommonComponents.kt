@@ -35,7 +35,6 @@ import androidx.compose.material.icons.filled.PauseCircle
 import androidx.compose.material.icons.filled.PhoneCallback
 import androidx.compose.material.icons.filled.PhoneInTalk
 import androidx.compose.material.icons.filled.Refresh
-import androidx.compose.material.icons.filled.Security
 import androidx.compose.material.icons.filled.SettingsSuggest
 import androidx.compose.material.icons.filled.Warning
 import androidx.compose.material.icons.outlined.Phone
@@ -61,6 +60,7 @@ import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.asImageBitmap
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.platform.testTag
+import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
@@ -122,9 +122,10 @@ fun StatusHeroCard(
         ProtectionState.Ready -> StatusVisual(
             title = stringResource(R.string.status_ready),
             icon = Icons.Filled.CheckCircle,
-            start = MaterialTheme.colorScheme.surface,
-            end = MaterialTheme.colorScheme.surface,
-            tint = MaterialTheme.colorScheme.onSurface
+            // v4: dark-teal hero (white text 11.75:1), never white-on-white.
+            start = BrandTealDark,
+            end = BrandTeal,
+            tint = androidx.compose.ui.graphics.Color.White
         )
         ProtectionState.ProtectionOff -> StatusVisual(
             title = stringResource(R.string.status_protection_off),
@@ -223,7 +224,9 @@ fun StatusHeroCard(
                         horizontalArrangement = Arrangement.spacedBy(12.dp),
                         modifier = Modifier.weight(1f)
                     ) {
-                        AnimatedEmojiBadge(
+                        if (protectionState == ProtectionState.Ready) {
+                            AnimatedLogoBadge(badgeSize = 64)
+                        } else AnimatedEmojiBadge(
                             emoji = UiSkinLogic.emojiForState(protectionState),
                             badgeSize = 64,
                             background = when (protectionState) {
@@ -344,10 +347,10 @@ fun ProgressCard(
                 verticalAlignment = Alignment.CenterVertically,
                 horizontalArrangement = Arrangement.spacedBy(8.dp)
             ) {
-                Icon(
-                    imageVector = Icons.Filled.Security,
+                Image(
+                    painter = painterResource(R.mipmap.ic_launcher),
                     contentDescription = null,
-                    tint = MaterialTheme.colorScheme.secondary
+                    modifier = Modifier.size(28.dp).clip(CircleShape)
                 )
                 Text(
                     text = stringResource(R.string.progress_card_title),

@@ -32,7 +32,7 @@ class UiSkinLogicTest {
         ProtectionState.entries.forEach { state ->
             assertTrue("emoji for $state", UiSkinLogic.emojiForState(state).isNotBlank())
         }
-        assertEquals("🛡️", UiSkinLogic.emojiForState(ProtectionState.Ready))
+        assertEquals("✅", UiSkinLogic.emojiForState(ProtectionState.Ready)) // logo, no shield
         assertEquals("🔔", UiSkinLogic.emojiForState(ProtectionState.EmergencyRinging))
         assertEquals("😴", UiSkinLogic.emojiForState(ProtectionState.ProtectionOff))
     }
@@ -125,7 +125,7 @@ class UiSkinLogicTest {
     @Test
     fun contrast_conceptPairsPassWcagAa() {
         // White word on saturated orange action button (the one action).
-        assertTrue(UiSkinLogic.contrastRatio(OnSignalOrange, SignalOrange) >= 4.5)
+        assertTrue(UiSkinLogic.contrastRatio(OnSignalOrange, SignalOrange) >= 6.0) // v4
         // Concept #E07B00 with white text is only ~3.0:1, so it stays a
         // large-graphic colour; primary must remain the AA orange above.
         assertTrue(UiSkinLogic.contrastRatio(Color.White, BrandOrange) < 4.5)
@@ -208,5 +208,11 @@ class UiSkinLogicTest {
         }
         assertEquals("📞", UiSkinLogic.emojiForSetting("missed_calls"))
         assertEquals("🔒", UiSkinLogic.emojiForSetting("privacy"))
+        // v4 concrete only: no abstract/shield emoji anywhere in Settings.
+        listOf("health", "rule", "more", "autostart").forEach { key ->
+            assertFalse(key, UiSkinLogic.emojiForSetting(key) in listOf("🛡️", "🎯", "🧰", "🚀"))
+        }
+        assertEquals("❤️", UiSkinLogic.emojiForSetting("health"))
+        assertEquals("⚙️", UiSkinLogic.emojiForSetting("more"))
     }
 }
