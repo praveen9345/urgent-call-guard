@@ -1,0 +1,5 @@
+# UrgentCall 1.2.0 (32) — Happy New Year 2027
+en-US: Happy New Year 2027! New clear look matching our website: dark teal + orange, bigger contrast cards, emoji + words in Settings, real logo in header. Same reliable core: Silent + 2 missed calls in 15 min, next call rings loud. Offline, no ads, no numbers stored.
+de-DE: Frohes neues Jahr 2027! Neuer klarer Look wie unsere Website: Dunkles Petrol + Orange, stärkere Kontrast-Karten, Emoji + Wörter in Einstellungen. Gleicher zuverlässiger Kern: Stumm + 2 verpasste Anrufe in 15 Min., nächster Anruf klingelt laut. Offline, keine Werbung, keine Nummern gespeichert.
+hi-IN: नया साल 2027 मुबारक! वेबसाइट जैसा नया साफ़ लुक: गहरा टील + नारंगी, ज़्यादा कंट्रास्ट कार्ड, सेटिंग्स में इमोजी + शब्द। वही भरोसेमंद कोर: साइलेंट + 15 मिनट में 2 मिस्ड कॉल, अगली कॉल ज़ोर से बजेगी। ऑफ़लाइन, कोई विज्ञापन नहीं, कोई नंबर सेव नहीं।
+Evidence: Deep #23 52971381381 PASS; APK #49 52972455791 PASS unit+assemble; Kobiton Pixel10 physical deep PASS recording saved marketing; Sauce Samsung PASS; blueprint core diff empty vs 8cb90d5; APK 2,223,817 bytes.

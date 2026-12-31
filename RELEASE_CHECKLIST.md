@@ -160,3 +160,8 @@ stricter parsing + before-state Silent assertion.
 - [ ] AAB trigger — parent only, exactly once, after this batch
 - [ ] Note: 1.1.0/code 30 still in Google review (managed publishing ON);
       1.1.1 supersedes it — do not publish 30 if 31 is submitted first
+
+## Evidence — 1.2.0 (32) 2026-12-31 user approved Play publish
+- [x] Deep #23 PASS, APK #49 unit PASS, Kobiton physical PASS+recording, Sauce PASS
+- [x] Blueprint core diff empty, contrast text>=7:1 card>=3:1, Settings emoji, header real logo, shield stays
+- [ ] AAB build + Play submit (browser)
