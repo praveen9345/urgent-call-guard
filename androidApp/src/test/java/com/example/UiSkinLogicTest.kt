@@ -3,15 +3,22 @@ package com.example
 import androidx.compose.ui.graphics.Color
 import com.example.model.ProtectionState
 import com.example.ui.components.UiSkinLogic
-import com.example.ui.theme.AmberSecondaryLight
-import com.example.ui.theme.AmberOnSecondaryContainerDark
-import com.example.ui.theme.AmberOnSecondaryContainerLight
-import com.example.ui.theme.AmberOnSecondaryDark
-import com.example.ui.theme.AmberSecondaryContainerDark
-import com.example.ui.theme.AmberSecondaryContainerLight
-import com.example.ui.theme.AmberSecondaryDark
 import com.example.ui.theme.AppTypography
+import com.example.ui.theme.BackgroundPale
+import com.example.ui.theme.BrandLightColorScheme
+import com.example.ui.theme.BrandOrange
 import com.example.ui.theme.BrandTealDark
+import com.example.ui.theme.ErrorContainerPale
+import com.example.ui.theme.OnErrorContainerPale
+import com.example.ui.theme.OnSignalOrange
+import com.example.ui.theme.OnSignalOrangeContainer
+import com.example.ui.theme.OnTealSecondary
+import com.example.ui.theme.OnTealSecondaryContainer
+import com.example.ui.theme.SignalOrange
+import com.example.ui.theme.SignalOrangeContainer
+import com.example.ui.theme.SurfaceWhite
+import com.example.ui.theme.TealSecondary
+import com.example.ui.theme.TealSecondaryContainer
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
@@ -91,19 +98,65 @@ class UiSkinLogicTest {
     }
 
     @Test
-    fun contrast_darkCtaAndWarningPassWcagAa() {
-        // Saturated dark CTA (pale orange looked disabled) + calm amber warning.
-        assertTrue(UiSkinLogic.contrastRatio(AmberOnSecondaryDark, AmberSecondaryDark) >= 4.5)
-        assertTrue(UiSkinLogic.contrastRatio(AmberOnSecondaryContainerLight, AmberSecondaryContainerLight) >= 4.5)
-        assertTrue(UiSkinLogic.contrastRatio(AmberOnSecondaryContainerDark, AmberSecondaryContainerDark) >= 4.5)
+    fun scheme_isForcedConceptLight_orangePrimaryTealSecondary() {
+        // Concept board1 always, even on a dark-mode phone (Sauce
+        // 2026-12-30: near-black bg + pale-cyan buttons was the bug).
+        // There is no dark scheme to fall back to; these tokens ARE it.
+        assertEquals(SignalOrange, BrandLightColorScheme.primary)
+        assertEquals(OnSignalOrange, BrandLightColorScheme.onPrimary)
+        assertEquals(TealSecondary, BrandLightColorScheme.secondary)
+        assertEquals(BackgroundPale, BrandLightColorScheme.background)
+        assertEquals(Color(0xFFF4F8F9), BrandLightColorScheme.background)
+        assertEquals(SurfaceWhite, BrandLightColorScheme.surface)
+        assertEquals(Color.White, BrandLightColorScheme.surface)
+        // Cards (surfaceContainerLow) are white on the pale background.
+        assertEquals(Color.White, BrandLightColorScheme.surfaceContainerLow)
+        // Error cards pale pink, never dark red.
+        assertEquals(ErrorContainerPale, BrandLightColorScheme.errorContainer)
+        assertEquals(OnErrorContainerPale, BrandLightColorScheme.onErrorContainer)
+        // Calm chips/badges pale cyan, warning/private cards pale peach.
+        assertEquals(TealSecondaryContainer, BrandLightColorScheme.secondaryContainer)
+        assertEquals(SignalOrangeContainer, BrandLightColorScheme.primaryContainer)
     }
 
     @Test
-    fun contrast_brandPairsPassWcagAa() {
-        // White word on dark-teal hero/header.
+    fun contrast_conceptPairsPassWcagAa() {
+        // White word on saturated orange action button (the one action).
+        assertTrue(UiSkinLogic.contrastRatio(OnSignalOrange, SignalOrange) >= 4.5)
+        // Concept #E07B00 with white text is only ~3.0:1, so it stays a
+        // large-graphic colour; primary must remain the AA orange above.
+        assertTrue(UiSkinLogic.contrastRatio(Color.White, BrandOrange) < 4.5)
+        assertTrue(UiSkinLogic.contrastRatio(SignalOrange, Color.White) >= 4.5)
+        // White word on dark-teal header/welcome/urgent + teal secondary.
         assertTrue(UiSkinLogic.contrastRatio(Color.White, BrandTealDark) >= 4.5)
-        // White word on signal-orange action button.
-        assertTrue(UiSkinLogic.contrastRatio(Color.White, AmberSecondaryLight) >= 4.5)
+        assertTrue(UiSkinLogic.contrastRatio(OnTealSecondary, TealSecondary) >= 4.5)
+        assertTrue(UiSkinLogic.contrastRatio(TealSecondary, Color.White) >= 4.5)
+        // Container pairs: peach warning, pale-cyan calm, pale-pink error.
+        assertTrue(
+            UiSkinLogic.contrastRatio(OnSignalOrangeContainer, SignalOrangeContainer) >= 4.5
+        )
+        assertTrue(
+            UiSkinLogic.contrastRatio(OnTealSecondaryContainer, TealSecondaryContainer) >= 4.5
+        )
+        assertTrue(
+            UiSkinLogic.contrastRatio(OnErrorContainerPale, ErrorContainerPale) >= 4.5
+        )
+        // Body/helper text on pale background and white cards.
+        assertTrue(
+            UiSkinLogic.contrastRatio(
+                BrandLightColorScheme.onBackground, BrandLightColorScheme.background
+            ) >= 4.5
+        )
+        assertTrue(
+            UiSkinLogic.contrastRatio(
+                BrandLightColorScheme.onSurfaceVariant, BrandLightColorScheme.background
+            ) >= 4.5
+        )
+        assertTrue(
+            UiSkinLogic.contrastRatio(
+                BrandLightColorScheme.onSurface, BrandLightColorScheme.surface
+            ) >= 4.5
+        )
         // Sanity: identical colours = 1.0, black/white = 21.
         assertEquals(1.0, UiSkinLogic.contrastRatio(Color.White, Color.White), 0.01)
         assertEquals(21.0, UiSkinLogic.contrastRatio(Color.Black, Color.White), 0.1)

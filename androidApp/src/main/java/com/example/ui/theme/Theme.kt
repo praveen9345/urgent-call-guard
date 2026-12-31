@@ -1,92 +1,85 @@
 package com.example.ui.theme
 
-import android.os.Build
-import androidx.compose.foundation.isSystemInDarkTheme
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.darkColorScheme
-import androidx.compose.material3.dynamicDarkColorScheme
-import androidx.compose.material3.dynamicLightColorScheme
+import androidx.compose.material3.Shapes
 import androidx.compose.material3.lightColorScheme
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.unit.Density
+import androidx.compose.ui.unit.dp
 import com.example.ui.components.TextSizePreference
 
-private val DarkColorScheme = darkColorScheme(
-    primary = TealPrimaryDark,
-    onPrimary = TealOnPrimaryDark,
-    primaryContainer = TealPrimaryContainerDark,
-    onPrimaryContainer = TealOnPrimaryContainerDark,
-    secondary = AmberSecondaryDark,
-    onSecondary = AmberOnSecondaryDark,
-    secondaryContainer = AmberSecondaryContainerDark,
-    onSecondaryContainer = AmberOnSecondaryContainerDark,
-    tertiary = EmeraldTertiaryDark,
-    onTertiary = EmeraldOnTertiaryDark,
-    tertiaryContainer = EmeraldTertiaryContainerDark,
-    onTertiaryContainer = EmeraldOnTertiaryContainerDark,
-    error = ErrorDark,
-    onError = OnErrorDark,
-    errorContainer = ErrorContainerDark,
-    onErrorContainer = OnErrorContainerDark,
-    background = BackgroundDark,
+/**
+ * The ONE UrgentCall scheme: concept light look on every phone.
+ * Deliberately no dark/dynamic variant — following the system dark theme
+ * repainted the app near-black with pale-cyan buttons (Sauce 2026-12-30),
+ * which is not the approved concept and hurts elderly readability.
+ * Primary = signal orange (main Buttons), secondary = calm teal.
+ */
+val BrandLightColorScheme = lightColorScheme(
+    primary = SignalOrange,
+    onPrimary = OnSignalOrange,
+    primaryContainer = SignalOrangeContainer,
+    onPrimaryContainer = OnSignalOrangeContainer,
+    secondary = TealSecondary,
+    onSecondary = OnTealSecondary,
+    secondaryContainer = TealSecondaryContainer,
+    onSecondaryContainer = OnTealSecondaryContainer,
+    tertiary = EmeraldTertiary,
+    onTertiary = OnEmeraldTertiary,
+    tertiaryContainer = EmeraldTertiaryContainer,
+    onTertiaryContainer = OnEmeraldTertiaryContainer,
+    error = ErrorRed,
+    onError = OnErrorRed,
+    errorContainer = ErrorContainerPale,
+    onErrorContainer = OnErrorContainerPale,
+    background = BackgroundPale,
     onBackground = OnBackgroundDark,
-    surface = SurfaceDark,
+    surface = SurfaceWhite,
     onSurface = OnSurfaceDark,
-    surfaceVariant = SurfaceVariantDark,
+    surfaceVariant = SurfaceVariantPale,
     onSurfaceVariant = OnSurfaceVariantDark,
-    outline = OutlineDark
+    surfaceTint = TealSecondary,
+    inverseSurface = BrandTealDark,
+    inverseOnSurface = Color.White,
+    inversePrimary = Color(0xFFFFB25E),
+    outline = OutlineTealGrey,
+    outlineVariant = OutlineVariantPale,
+    scrim = BrandTealDark,
+    surfaceBright = SurfaceWhite,
+    surfaceDim = SurfaceContainerHighestPale,
+    surfaceContainerLowest = SurfaceContainerLowestWhite,
+    surfaceContainerLow = SurfaceContainerLowWhite,
+    surfaceContainer = SurfaceContainerPale,
+    surfaceContainerHigh = SurfaceContainerHighPale,
+    surfaceContainerHighest = SurfaceContainerHighestPale
 )
 
-private val LightColorScheme = lightColorScheme(
-    primary = TealPrimaryLight,
-    onPrimary = TealOnPrimaryLight,
-    primaryContainer = TealPrimaryContainerLight,
-    onPrimaryContainer = TealOnPrimaryContainerLight,
-    secondary = AmberSecondaryLight,
-    onSecondary = AmberOnSecondaryLight,
-    secondaryContainer = AmberSecondaryContainerLight,
-    onSecondaryContainer = AmberOnSecondaryContainerLight,
-    tertiary = EmeraldTertiaryLight,
-    onTertiary = EmeraldOnTertiaryLight,
-    tertiaryContainer = EmeraldTertiaryContainerLight,
-    onTertiaryContainer = EmeraldOnTertiaryContainerLight,
-    error = ErrorLight,
-    onError = OnErrorLight,
-    errorContainer = ErrorContainerLight,
-    onErrorContainer = OnErrorContainerLight,
-    background = BackgroundLight,
-    onBackground = OnBackgroundLight,
-    surface = SurfaceLight,
-    onSurface = OnSurfaceLight,
-    surfaceVariant = SurfaceVariantLight,
-    onSurfaceVariant = OnSurfaceVariantLight,
-    outline = OutlineLight
+private val BrandShapes = Shapes(
+    extraSmall = RoundedCornerShape(10.dp),
+    small = RoundedCornerShape(14.dp),
+    medium = RoundedCornerShape(18.dp),
+    large = RoundedCornerShape(24.dp),
+    extraLarge = RoundedCornerShape(28.dp)
 )
 
 @Composable
-fun UrgentCallGuardTheme(
-    darkTheme: Boolean = isSystemInDarkTheme(),
-    dynamicColor: Boolean = false,
-    content: @Composable () -> Unit
-) {
-    val colorScheme = when {
-        dynamicColor && Build.VERSION.SDK_INT >= Build.VERSION_CODES.S -> {
-            val context = LocalContext.current
-            if (darkTheme) dynamicDarkColorScheme(context) else dynamicLightColorScheme(context)
-        }
-        darkTheme -> DarkColorScheme
-        else -> LightColorScheme
-    }
-
+fun UrgentCallGuardTheme(content: @Composable () -> Unit) {
     // Settings-only text size (default Large) multiplies system font scale.
     val density = LocalDensity.current
     val textScale = TextSizePreference.load(LocalContext.current).scale
     CompositionLocalProvider(
         LocalDensity provides Density(density.density, density.fontScale * textScale)
     ) {
-        MaterialTheme(colorScheme = colorScheme, typography = AppTypography, content = content)
+        MaterialTheme(
+            colorScheme = BrandLightColorScheme,
+            typography = AppTypography,
+            shapes = BrandShapes,
+            content = content
+        )
     }
 }

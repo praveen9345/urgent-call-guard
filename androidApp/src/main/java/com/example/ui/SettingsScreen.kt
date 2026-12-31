@@ -318,13 +318,13 @@ fun SettingsScreen(
                     Text(
                         text = stringResource(R.string.settings_more_title),
                         style = MaterialTheme.typography.titleMedium,
-                        color = MaterialTheme.colorScheme.primary
+                        color = MaterialTheme.colorScheme.secondary
                     )
                     Icon(
                         imageVector = if (showMore) Icons.Filled.ExpandLess
                         else Icons.Filled.ExpandMore,
                         contentDescription = stringResource(R.string.cd_expand_details),
-                        tint = MaterialTheme.colorScheme.primary
+                        tint = MaterialTheme.colorScheme.secondary
                     )
                 }
 
@@ -437,7 +437,7 @@ fun SettingsScreen(
                                 Icon(
                                     imageVector = Icons.Filled.Lock,
                                     contentDescription = null,
-                                    tint = MaterialTheme.colorScheme.primary
+                                    tint = MaterialTheme.colorScheme.secondary
                                 )
                                 Text(
                                     text = stringResource(R.string.settings_section_privacy),
@@ -621,7 +621,7 @@ private fun SwitchSettingRow(
                     if (checked) R.string.home_on_text else R.string.home_off_text
                 ),
                 style = MaterialTheme.typography.labelMedium,
-                color = MaterialTheme.colorScheme.primary
+                color = MaterialTheme.colorScheme.secondary
             )
         }
         Switch(
@@ -652,7 +652,7 @@ private fun SectionHeader(title: String) {
     Text(
         text = title,
         style = MaterialTheme.typography.labelLarge,
-        color = MaterialTheme.colorScheme.primary
+        color = MaterialTheme.colorScheme.secondary
     )
 }
 

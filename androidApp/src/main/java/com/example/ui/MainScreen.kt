@@ -44,7 +44,6 @@ import com.example.R
 import com.example.model.DialerCandidate
 import com.example.model.ProtectionState
 import com.example.model.WarningType
-import androidx.compose.material3.ButtonDefaults
 import com.example.ui.components.CooldownCard
 import com.example.ui.components.HowItWorksStrip
 import com.example.ui.components.DialerPickerDialog
@@ -249,10 +248,6 @@ fun MainScreen(
 
                 Button(
                     onClick = onOpenTestProtection,
-                    colors = ButtonDefaults.buttonColors(
-                        containerColor = MaterialTheme.colorScheme.secondary,
-                        contentColor = MaterialTheme.colorScheme.onSecondary
-                    ),
                     modifier = Modifier.fillMaxWidth()
                         .heightIn(min = 64.dp)
                         .testTag("home_test_button")

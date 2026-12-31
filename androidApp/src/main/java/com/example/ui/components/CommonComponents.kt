@@ -40,7 +40,6 @@ import androidx.compose.material.icons.filled.Warning
 import androidx.compose.material.icons.outlined.Phone
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Button
-import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.Checkbox
@@ -122,9 +121,9 @@ fun StatusHeroCard(
         ProtectionState.Ready -> StatusVisual(
             title = stringResource(R.string.status_ready),
             icon = Icons.Filled.CheckCircle,
-            start = BrandTealDark,
-            end = BrandTeal,
-            tint = androidx.compose.ui.graphics.Color.White
+            start = MaterialTheme.colorScheme.surface,
+            end = MaterialTheme.colorScheme.surface,
+            tint = MaterialTheme.colorScheme.onSurface
         )
         ProtectionState.ProtectionOff -> StatusVisual(
             title = stringResource(R.string.status_protection_off),
@@ -136,9 +135,9 @@ fun StatusHeroCard(
         ProtectionState.SetupRequired -> StatusVisual(
             title = stringResource(R.string.status_setup_required),
             icon = Icons.Filled.SettingsSuggest,
-            start = MaterialTheme.colorScheme.secondaryContainer,
-            end = MaterialTheme.colorScheme.surfaceVariant,
-            tint = MaterialTheme.colorScheme.onSecondaryContainer
+            start = MaterialTheme.colorScheme.primaryContainer,
+            end = MaterialTheme.colorScheme.primaryContainer,
+            tint = MaterialTheme.colorScheme.onPrimaryContainer
         )
         ProtectionState.CallProgress -> StatusVisual(
             title = stringResource(R.string.status_calls_detected, activeCount, settings.missedCallsRequired),
@@ -150,16 +149,16 @@ fun StatusHeroCard(
         ProtectionState.EmergencyStarting -> StatusVisual(
             title = stringResource(R.string.status_emergency_starting),
             icon = Icons.Filled.NotificationsActive,
-            start = MaterialTheme.colorScheme.errorContainer,
-            end = MaterialTheme.colorScheme.secondaryContainer,
-            tint = MaterialTheme.colorScheme.onErrorContainer
+            start = BrandTealDark,
+            end = BrandTeal,
+            tint = androidx.compose.ui.graphics.Color.White
         )
         ProtectionState.EmergencyRinging -> StatusVisual(
             title = stringResource(R.string.status_emergency_ringing),
             icon = Icons.Filled.PhoneInTalk,
-            start = MaterialTheme.colorScheme.errorContainer,
-            end = MaterialTheme.colorScheme.tertiaryContainer,
-            tint = MaterialTheme.colorScheme.onErrorContainer
+            start = BrandTealDark,
+            end = BrandTeal,
+            tint = androidx.compose.ui.graphics.Color.White
         )
         ProtectionState.Restoring -> StatusVisual(
             title = stringResource(R.string.status_restoring),
@@ -189,7 +188,8 @@ fun StatusHeroCard(
             .fillMaxWidth()
             .testTag("status_hero_card"),
         shape = RoundedCornerShape(24.dp),
-        colors = CardDefaults.cardColors(containerColor = containerStart)
+        colors = CardDefaults.cardColors(containerColor = containerStart),
+        elevation = CardDefaults.cardElevation(defaultElevation = 1.dp)
     ) {
         Box(
             modifier = Modifier
@@ -215,7 +215,13 @@ fun StatusHeroCard(
                         AnimatedEmojiBadge(
                             emoji = UiSkinLogic.emojiForState(protectionState),
                             badgeSize = 64,
-                            background = contentTint.copy(alpha = 0.18f),
+                            background = when (protectionState) {
+                                ProtectionState.Ready ->
+                                    MaterialTheme.colorScheme.secondaryContainer
+                                ProtectionState.EmergencyRinging,
+                                ProtectionState.EmergencyStarting -> BrandOrange
+                                else -> contentTint.copy(alpha = 0.18f)
+                            },
                             swing = protectionState == ProtectionState.EmergencyRinging ||
                                 protectionState == ProtectionState.EmergencyStarting
                         )
@@ -325,7 +331,7 @@ fun ProgressCard(
                 Icon(
                     imageVector = Icons.Filled.Security,
                     contentDescription = null,
-                    tint = MaterialTheme.colorScheme.primary
+                    tint = MaterialTheme.colorScheme.secondary
                 )
                 Text(
                     text = stringResource(R.string.progress_card_title),
@@ -384,7 +390,7 @@ fun EmergencyModeCard(
             .fillMaxWidth()
             .testTag("emergency_mode_card"),
         shape = RoundedCornerShape(20.dp),
-        colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.errorContainer)
+        colors = CardDefaults.cardColors(containerColor = BrandTealDark)
     ) {
         Column(
             modifier = Modifier
@@ -399,13 +405,13 @@ fun EmergencyModeCard(
                 AnimatedEmojiBadge(
                     emoji = "🔔",
                     badgeSize = 56,
-                    background = BrandOrange.copy(alpha = 0.25f),
+                    background = BrandOrange,
                     swing = true
                 )
                 Text(
                     text = stringResource(R.string.emergency_card_title),
                     style = MaterialTheme.typography.titleLarge,
-                    color = MaterialTheme.colorScheme.onErrorContainer
+                    color = androidx.compose.ui.graphics.Color.White
                 )
             }
 
@@ -416,23 +422,19 @@ fun EmergencyModeCard(
                         formatCountdownMillis(remainingMillis)
                     ),
                     style = MaterialTheme.typography.headlineSmall.copy(fontFamily = MonoFontFamily),
-                    color = MaterialTheme.colorScheme.onErrorContainer,
+                    color = androidx.compose.ui.graphics.Color.White,
                     modifier = Modifier.testTag("emergency_countdown_text")
                 )
             } else {
                 Text(
                     text = stringResource(R.string.emergency_until_manual_note),
                     style = MaterialTheme.typography.bodyLarge,
-                    color = MaterialTheme.colorScheme.onErrorContainer
+                    color = androidx.compose.ui.graphics.Color.White
                 )
             }
 
             Button(
                 onClick = onEndEmergencyMode,
-                colors = ButtonDefaults.buttonColors(
-                    containerColor = MaterialTheme.colorScheme.error,
-                    contentColor = MaterialTheme.colorScheme.onError
-                ),
                 modifier = Modifier
                     .fillMaxWidth()
                     .heightIn(min = 64.dp)
@@ -564,13 +566,13 @@ fun RestrictedSettingsHelperBox(
                     Icon(
                         imageVector = Icons.Filled.Info,
                         contentDescription = null,
-                        tint = MaterialTheme.colorScheme.primary,
+                        tint = MaterialTheme.colorScheme.secondary,
                         modifier = Modifier.size(18.dp)
                     )
                     Text(
                         text = stringResource(R.string.warning_restricted_toggle_prompt),
                         style = MaterialTheme.typography.labelLarge,
-                        color = MaterialTheme.colorScheme.primary
+                        color = MaterialTheme.colorScheme.secondary
                     )
                 }
                 Icon(
@@ -675,7 +677,7 @@ fun WarningBannerCard(
             .testTag("warning_card_${warning.type.name.lowercase()}"),
         shape = RoundedCornerShape(16.dp),
         colors = CardDefaults.cardColors(
-            containerColor = MaterialTheme.colorScheme.secondaryContainer
+            containerColor = MaterialTheme.colorScheme.primaryContainer
         )
     ) {
         Column(
@@ -696,14 +698,14 @@ fun WarningBannerCard(
                 Text(
                     text = title,
                     style = MaterialTheme.typography.titleMedium,
-                    color = MaterialTheme.colorScheme.onSecondaryContainer
+                    color = MaterialTheme.colorScheme.onPrimaryContainer
                 )
             }
             if (body.isNotBlank()) {
                 Text(
                     text = body,
                     style = MaterialTheme.typography.bodyLarge,
-                    color = MaterialTheme.colorScheme.onSecondaryContainer
+                    color = MaterialTheme.colorScheme.onPrimaryContainer
                 )
             }
             if (helperContent != null) {

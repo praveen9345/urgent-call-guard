@@ -30,7 +30,6 @@ import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
-import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.TopAppBar
 import androidx.compose.material3.TopAppBarDefaults
 import androidx.compose.foundation.layout.heightIn
@@ -45,6 +44,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import com.example.R
 import com.example.domain.TestProtectionUiState
@@ -113,17 +113,26 @@ fun TestProtectionScreen(
                         modifier = Modifier
                             .fillMaxWidth()
                             .padding(18.dp),
-                        verticalArrangement = Arrangement.spacedBy(12.dp)
+                        verticalArrangement = Arrangement.spacedBy(12.dp),
+                        horizontalAlignment = Alignment.CenterHorizontally
                     ) {
-                        AnimatedEmojiBadge(emoji = "🔊", badgeSize = 72, swing = true)
+                        // Concept Test: speaker in a pale-peach circle, centred.
+                        AnimatedEmojiBadge(
+                            emoji = "🔊",
+                            badgeSize = 96,
+                            swing = true,
+                            background = MaterialTheme.colorScheme.primaryContainer
+                        )
                         Text(
                             text = stringResource(R.string.test_explanation_title),
-                            style = MaterialTheme.typography.titleLarge
+                            style = MaterialTheme.typography.titleLarge,
+                            textAlign = TextAlign.Center
                         )
                         Text(
                             text = stringResource(R.string.test_explanation_body),
                             style = MaterialTheme.typography.bodyLarge,
-                            color = MaterialTheme.colorScheme.onSurfaceVariant
+                            color = MaterialTheme.colorScheme.onSurfaceVariant,
+                            textAlign = TextAlign.Center
                         )
                     }
                 }
@@ -160,10 +169,6 @@ fun TestProtectionScreen(
                         Button(
                             onClick = { showConfirmDialog = true },
                             enabled = UiSkinLogic.testStartEnabled(dndAccessGranted),
-                            colors = ButtonDefaults.buttonColors(
-                                containerColor = MaterialTheme.colorScheme.secondary,
-                                contentColor = MaterialTheme.colorScheme.onSecondary
-                            ),
                             modifier = Modifier
                                 .fillMaxWidth()
                                 .heightIn(min = 64.dp)

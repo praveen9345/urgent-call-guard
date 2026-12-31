@@ -2,64 +2,49 @@ package com.example.ui.theme
 
 import androidx.compose.ui.graphics.Color
 
-// Calm Teal + Signal Orange — same tokens as urgentcall.pages.dev.
-// Teal = calm/protected. Orange = the one action + the urgent moment.
+// Calm Teal + Signal Orange — concept board1 (2026-12-30), same tokens as
+// urgentcall.pages.dev. The concept look is ALWAYS light: pale background,
+// white cards, dark-teal header/welcome/urgent, saturated orange actions.
+// System dark mode must never repaint it near-black (Sauce 2026-12-30).
 val BrandTealDark = Color(0xFF0A3D4D)
 val BrandTeal = Color(0xFF14657C)
+/** Concept orange for large graphics only: white text on it is 3.0:1 (fails AA). */
 val BrandOrange = Color(0xFFE07B00)
-val TealPrimaryLight = Color(0xFF0E556B)
-val TealOnPrimaryLight = Color(0xFFFFFFFF)
-val TealPrimaryContainerLight = Color(0xFFC9ECF6)
-val TealOnPrimaryContainerLight = Color(0xFF001F27)
 
-val AmberSecondaryLight = Color(0xFFA85B00)
-val AmberOnSecondaryLight = Color(0xFFFFFFFF)
-val AmberSecondaryContainerLight = Color(0xFFFFDDB8)
-val AmberOnSecondaryContainerLight = Color(0xFF2C1700)
+// Primary = signal orange, darkened just enough that white button text
+// passes WCAG AA (4.53:1) while staying saturated — never pale peach.
+val SignalOrange = Color(0xFFB85E00)
+val OnSignalOrange = Color(0xFFFFFFFF)
+val SignalOrangeContainer = Color(0xFFFFE3C2)
+val OnSignalOrangeContainer = Color(0xFF3D2400)
 
-val EmeraldTertiaryLight = Color(0xFF146C53)
-val EmeraldOnTertiaryLight = Color(0xFFFFFFFF)
-val EmeraldTertiaryContainerLight = Color(0xFFA3F2D4)
-val EmeraldOnTertiaryContainerLight = Color(0xFF002117)
+// Secondary = calm teal for headers, icons and calm accents.
+val TealSecondary = Color(0xFF0E556B)
+val OnTealSecondary = Color(0xFFFFFFFF)
+val TealSecondaryContainer = Color(0xFFD9EEF3)
+val OnTealSecondaryContainer = Color(0xFF0A3D4D)
 
-val ErrorLight = Color(0xFFBA1A1A)
-val OnErrorLight = Color(0xFFFFFFFF)
-val ErrorContainerLight = Color(0xFFFFDAD6)
-val OnErrorContainerLight = Color(0xFF410002)
+val EmeraldTertiary = Color(0xFF146C53)
+val OnEmeraldTertiary = Color(0xFFFFFFFF)
+val EmeraldTertiaryContainer = Color(0xFFCDEEDD)
+val OnEmeraldTertiaryContainer = Color(0xFF002117)
 
-val BackgroundLight = Color(0xFFF4F8F9)
-val OnBackgroundLight = Color(0xFF171C1E)
-val SurfaceLight = Color(0xFFF4F8F9)
-val OnSurfaceLight = Color(0xFF171C1E)
-val SurfaceVariantLight = Color(0xFFDCE4E7)
-val OnSurfaceVariantLight = Color(0xFF40484B)
-val OutlineLight = Color(0xFF70787B)
+val ErrorRed = Color(0xFFBA1A1A)
+val OnErrorRed = Color(0xFFFFFFFF)
+/** Pale pink, never the dark-red container dark mode used to produce. */
+val ErrorContainerPale = Color(0xFFFFDAD6)
+val OnErrorContainerPale = Color(0xFF410002)
 
-// Dark theme tokens
-val TealPrimaryDark = Color(0xFF7AD0E3)
-val TealOnPrimaryDark = Color(0xFF003642)
-val TealPrimaryContainerDark = Color(0xFF004E5F)
-val TealOnPrimaryContainerDark = Color(0xFFC9ECF6)
-
-val AmberSecondaryDark = Color(0xFFB85E00)
-val AmberOnSecondaryDark = Color(0xFFFFFFFF)
-val AmberSecondaryContainerDark = Color(0xFF693D00)
-val AmberOnSecondaryContainerDark = Color(0xFFFFDDB8)
-
-val EmeraldTertiaryDark = Color(0xFF87D6B9)
-val EmeraldOnTertiaryDark = Color(0xFF00382A)
-val EmeraldTertiaryContainerDark = Color(0xFF00513E)
-val EmeraldOnTertiaryContainerDark = Color(0xFFA3F2D4)
-
-val ErrorDark = Color(0xFFFFB4AB)
-val OnErrorDark = Color(0xFF690005)
-val ErrorContainerDark = Color(0xFF93000A)
-val OnErrorContainerDark = Color(0xFFFFDAD6)
-
-val BackgroundDark = Color(0xFF0F1416)
-val OnBackgroundDark = Color(0xFFDFE3E5)
-val SurfaceDark = Color(0xFF0F1416)
-val OnSurfaceDark = Color(0xFFDFE3E5)
-val SurfaceVariantDark = Color(0xFF40484B)
-val OnSurfaceVariantDark = Color(0xFFC0C8CB)
-val OutlineDark = Color(0xFF8A9295)
+val BackgroundPale = Color(0xFFF4F8F9)
+val OnBackgroundDark = Color(0xFF12262D)
+val SurfaceWhite = Color(0xFFFFFFFF)
+val OnSurfaceDark = Color(0xFF12262D)
+val SurfaceVariantPale = Color(0xFFE1ECEF)
+val OnSurfaceVariantDark = Color(0xFF40565E)
+val OutlineTealGrey = Color(0xFF7E97A0)
+val OutlineVariantPale = Color(0xFFC9D8DD)
+val SurfaceContainerLowestWhite = Color(0xFFFFFFFF)
+val SurfaceContainerLowWhite = Color(0xFFFFFFFF)
+val SurfaceContainerPale = Color(0xFFEFF5F6)
+val SurfaceContainerHighPale = Color(0xFFE6EFF1)
+val SurfaceContainerHighestPale = Color(0xFFDCE8EB)

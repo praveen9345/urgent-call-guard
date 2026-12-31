@@ -310,7 +310,7 @@ fun HistoryScreen(
                                 Text(
                                     text = dateLabel,
                                     style = MaterialTheme.typography.labelLarge,
-                                    color = MaterialTheme.colorScheme.primary,
+                                    color = MaterialTheme.colorScheme.secondary,
                                     modifier = Modifier.padding(top = 8.dp, bottom = 4.dp)
                                 )
                             }
@@ -407,9 +407,9 @@ private fun HistoryEntryCard(entry: HistoryEntry, showDetails: Boolean = false) 
     val icon = categoryIcon(entry.category, entry.severity)
     val iconTint = when (entry.severity) {
         HistorySeverity.ERROR -> MaterialTheme.colorScheme.error
-        HistorySeverity.WARNING -> MaterialTheme.colorScheme.secondary
+        HistorySeverity.WARNING -> MaterialTheme.colorScheme.primary
         HistorySeverity.SUCCESS -> MaterialTheme.colorScheme.tertiary
-        HistorySeverity.INFO -> MaterialTheme.colorScheme.primary
+        HistorySeverity.INFO -> MaterialTheme.colorScheme.secondary
         HistorySeverity.DIAGNOSTIC -> MaterialTheme.colorScheme.onSurfaceVariant
     }
 

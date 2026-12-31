@@ -7,6 +7,7 @@ import android.os.Build
 import androidx.activity.compose.BackHandler
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
+import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -26,9 +27,7 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
-import androidx.compose.material.icons.automirrored.filled.VolumeUp
 import androidx.compose.material.icons.filled.CheckCircle
-import androidx.compose.material.icons.filled.Notifications
 import androidx.compose.material.icons.filled.Phone
 import androidx.compose.material.icons.filled.Security
 import androidx.compose.material.icons.filled.Warning
@@ -59,7 +58,8 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.stringResource
@@ -258,7 +258,7 @@ fun SetupScreen(
 
                 LinearProgressIndicator(
                     progress = { step / 6f },
-                    color = MaterialTheme.colorScheme.secondary,
+                    color = MaterialTheme.colorScheme.primary,
                     trackColor = MaterialTheme.colorScheme.secondaryContainer,
                     modifier = Modifier.fillMaxWidth()
                 )
@@ -266,11 +266,24 @@ fun SetupScreen(
 
                 when (step) {
                     0 -> {
-                        Column(verticalArrangement = Arrangement.spacedBy(20.dp)) {
+                        // Concept Welcome: dark-teal panel, white words,
+                        // numbered white tiles, orange Start.
+                        Surface(
+                            shape = RoundedCornerShape(28.dp),
+                            color = BrandTealDark,
+                            modifier = Modifier.fillMaxWidth()
+                        ) {
+                        Column(
+                            verticalArrangement = Arrangement.spacedBy(20.dp),
+                            horizontalAlignment = Alignment.CenterHorizontally,
+                            modifier = Modifier.padding(20.dp)
+                        ) {
                             AnimatedEmojiBadge(emoji = "🛡️", badgeSize = 88)
                             Text(
                                 text = stringResource(R.string.setup_welcome_title),
-                                style = MaterialTheme.typography.headlineMedium
+                                style = MaterialTheme.typography.headlineMedium,
+                                color = Color.White,
+                                textAlign = TextAlign.Center
                             )
                             Text(
                                 text = stringResource(
@@ -278,13 +291,31 @@ fun SetupScreen(
                                     uiState.settings.missedCallsRequired,
                                     uiState.settings.detectionWindowMinutes
                                 ),
-                                style = MaterialTheme.typography.titleMedium
+                                style = MaterialTheme.typography.titleMedium,
+                                color = MaterialTheme.colorScheme.secondaryContainer,
+                                textAlign = TextAlign.Center
                             )
                             HowItWorksStrip(
                                 requiredCount = uiState.settings.missedCallsRequired
                             )
+                            Surface(
+                                shape = RoundedCornerShape(16.dp),
+                                color = Color.White.copy(alpha = 0.12f),
+                                modifier = Modifier.fillMaxWidth()
+                            ) {
+                                Text(
+                                    text = "🔒 " + stringResource(R.string.setup_privacy_line),
+                                    style = MaterialTheme.typography.bodyLarge,
+                                    color = Color.White,
+                                    modifier = Modifier.padding(14.dp)
+                                )
+                            }
                             OutlinedButton(
                                 onClick = { showLanguagePicker = true },
+                                colors = ButtonDefaults.outlinedButtonColors(
+                                    contentColor = Color.White
+                                ),
+                                border = BorderStroke(1.5.dp, Color.White.copy(alpha = 0.7f)),
                                 modifier = Modifier.fillMaxWidth()
                                     .heightIn(min = 56.dp)
                                     .testTag("setup_language_button")
@@ -298,10 +329,6 @@ fun SetupScreen(
                             }
                             Button(
                                 onClick = { step = 1 },
-                                colors = ButtonDefaults.buttonColors(
-                                    containerColor = MaterialTheme.colorScheme.secondary,
-                                    contentColor = MaterialTheme.colorScheme.onSecondary
-                                ),
                                 modifier = Modifier.fillMaxWidth()
                                     .heightIn(min = 64.dp)
                                     .testTag("setup_welcome_button")
@@ -312,12 +339,13 @@ fun SetupScreen(
                                 )
                             }
                         }
+                        }
                     }
 
                     1 -> {
                         val isAndroid13OrAbove = Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU
                         SetupPermissionStep(
-                            icon = Icons.Filled.Notifications,
+                            emoji = UiSkinLogic.emojiForSetupStep(1),
                             title = stringResource(R.string.setup_step1_title),
                             explanation = stringResource(R.string.setup_step1_body),
                             isGranted = uiState.permissionHealth.notificationAccessGranted,
@@ -340,7 +368,7 @@ fun SetupScreen(
                     }
 
                     2 -> SetupPermissionStep(
-                        icon = Icons.AutoMirrored.Filled.VolumeUp,
+                        emoji = UiSkinLogic.emojiForSetupStep(2),
                         title = stringResource(R.string.setup_step2_title),
                         explanation = stringResource(R.string.setup_step2_body),
                         isGranted = uiState.permissionHealth.dndAccessGranted,
@@ -348,7 +376,7 @@ fun SetupScreen(
                     )
 
                     3 -> SetupPermissionStep(
-                        icon = Icons.Filled.Notifications,
+                        emoji = UiSkinLogic.emojiForSetupStep(3),
                         title = stringResource(R.string.setup_notifications_title),
                         explanation = stringResource(R.string.setup_notifications_body),
                         isGranted = uiState.permissionHealth.postNotificationsGranted &&
@@ -372,7 +400,7 @@ fun SetupScreen(
                                 Icon(
                                     imageVector = Icons.Filled.Phone,
                                     contentDescription = null,
-                                    tint = MaterialTheme.colorScheme.primary
+                                    tint = MaterialTheme.colorScheme.secondary
                                 )
                                 Text(
                                     text = stringResource(R.string.setup_step3_title),
@@ -521,7 +549,7 @@ fun SetupScreen(
                                 },
                                 contentDescription = null,
                                 tint = if (allEssentialsReady) {
-                                    MaterialTheme.colorScheme.primary
+                                    MaterialTheme.colorScheme.tertiary
                                 } else {
                                     MaterialTheme.colorScheme.error
                                 },
@@ -746,7 +774,7 @@ private fun StepGrantedBanner(text: String) {
 // No button here: the single big bottom CTA carries the action
 // ("Allow ..." when not granted, "Continue" once granted).
 private fun SetupPermissionStep(
-    icon: ImageVector,
+    emoji: String,
     title: String,
     explanation: String,
     isGranted: Boolean,
@@ -754,12 +782,7 @@ private fun SetupPermissionStep(
     extraContent: (@Composable () -> Unit)? = null
 ) {
     Column(verticalArrangement = Arrangement.spacedBy(16.dp)) {
-        Icon(
-            imageVector = icon,
-            contentDescription = null,
-            tint = MaterialTheme.colorScheme.primary,
-            modifier = Modifier.size(48.dp)
-        )
+        AnimatedEmojiBadge(emoji = emoji, badgeSize = 88)
         Text(text = title, style = MaterialTheme.typography.headlineMedium)
         Text(
             text = explanation,

@@ -6,6 +6,7 @@ import androidx.compose.animation.core.Animatable
 import androidx.compose.animation.core.Spring
 import androidx.compose.animation.core.spring
 import androidx.compose.foundation.background
+import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -15,8 +16,6 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.material3.Card
-import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -33,8 +32,6 @@ import androidx.compose.ui.draw.scale
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalDensity
-import androidx.compose.ui.platform.LocalLayoutDirection
-import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.clearAndSetSemantics
@@ -197,9 +194,11 @@ fun AnimatedEmojiBadge(
 }
 
 /**
- * 1-2-3 story strip: 🔇 Silent → 📞 missed calls → 🔔 RINGS LOUD.
- * Intro highlight walks the steps once, then rests; real call progress
- * takes over the highlight. Big emoji + plain word, elderly-simple.
+ * 1-2-3 story strip, concept board1: three numbered WHITE tiles
+ * (1 Silent, 2 missed calls, 3 RINGS LOUD); the live/highlighted tile
+ * turns pale peach with an orange border. Intro highlight walks the
+ * steps once, then rests; real call progress takes over. The numeral
+ * badge is decorative for TalkBack — emoji + plain word carry meaning.
  */
 @Composable
 fun HowItWorksStrip(
@@ -225,62 +224,73 @@ fun HowItWorksStrip(
         "📞" to stringResource(R.string.how_missed_calls, requiredCount),
         "🔔" to stringResource(R.string.how_rings_loud)
     )
-    Card(
+    Row(
         modifier = modifier
             .fillMaxWidth()
             .testTag("how_it_works_strip"),
-        shape = RoundedCornerShape(24.dp),
-        colors = CardDefaults.cardColors(
-            containerColor = MaterialTheme.colorScheme.surfaceContainerLow
-        )
+        horizontalArrangement = Arrangement.spacedBy(8.dp),
+        verticalAlignment = Alignment.CenterVertically
     ) {
-        Row(
-            modifier = Modifier
-                .fillMaxWidth()
-                .padding(horizontal = 12.dp, vertical = 16.dp),
-            horizontalArrangement = Arrangement.SpaceEvenly,
-            verticalAlignment = Alignment.CenterVertically
-        ) {
-            steps.forEachIndexed { index, (emoji, label) ->
-                if (index > 0) {
-                    Text(
-                        text = "➜",
-                        style = MaterialTheme.typography.titleLarge,
-                        color = MaterialTheme.colorScheme.secondary,
-                        modifier = Modifier
-                            .scale(scaleX = if (LocalLayoutDirection.current == LayoutDirection.Rtl) -1f else 1f, scaleY = 1f)
-                            .clearAndSetSemantics { }
+        steps.forEachIndexed { index, (emoji, label) ->
+            val isHighlighted = index == highlight
+            Column(
+                horizontalAlignment = Alignment.CenterHorizontally,
+                verticalArrangement = Arrangement.spacedBy(4.dp),
+                modifier = Modifier
+                    .weight(1f)
+                    .clip(RoundedCornerShape(18.dp))
+                    .background(
+                        if (isHighlighted) {
+                            MaterialTheme.colorScheme.primaryContainer
+                        } else {
+                            MaterialTheme.colorScheme.surface
+                        }
                     )
-                }
-                val isHighlighted = index == highlight
-                Column(
-                    horizontalAlignment = Alignment.CenterHorizontally,
-                    verticalArrangement = Arrangement.spacedBy(6.dp),
+                    .border(
+                        width = if (isHighlighted) 2.dp else 1.dp,
+                        color = if (isHighlighted) {
+                            MaterialTheme.colorScheme.primary
+                        } else {
+                            MaterialTheme.colorScheme.outlineVariant
+                        },
+                        shape = RoundedCornerShape(18.dp)
+                    )
+                    .padding(horizontal = 4.dp, vertical = 10.dp)
+                    .testTag("how_step_$index")
+            ) {
+                Box(
                     modifier = Modifier
-                        .weight(1f)
-                        .clip(RoundedCornerShape(18.dp))
+                        .size(24.dp)
+                        .clip(CircleShape)
                         .background(
-                            if (isHighlighted) {
-                                MaterialTheme.colorScheme.secondaryContainer
+                            if (index == 2) {
+                                MaterialTheme.colorScheme.primary
                             } else {
-                                Color.Transparent
+                                MaterialTheme.colorScheme.secondary
                             }
                         )
-                        .padding(horizontal = 4.dp, vertical = 8.dp)
-                        .testTag("how_step_$index")
+                        .clearAndSetSemantics { },
+                    contentAlignment = Alignment.Center
                 ) {
                     Text(
-                        text = emoji,
-                        fontSize = ((if (isHighlighted) 36f else 30f) / LocalDensity.current.fontScale.coerceAtLeast(0.85f)).sp,
-                        modifier = Modifier.clearAndSetSemantics { }
-                    )
-                    Text(
-                        text = label,
-                        style = MaterialTheme.typography.titleSmall,
-                        fontWeight = if (isHighlighted) FontWeight.Bold else FontWeight.Medium,
-                        textAlign = TextAlign.Center
+                        text = "${index + 1}",
+                        color = Color.White,
+                        fontWeight = FontWeight.Bold,
+                        fontSize = (14f / LocalDensity.current.fontScale.coerceAtLeast(0.85f)).sp
                     )
                 }
+                Text(
+                    text = emoji,
+                    fontSize = ((if (isHighlighted) 36f else 30f) / LocalDensity.current.fontScale.coerceAtLeast(0.85f)).sp,
+                    modifier = Modifier.clearAndSetSemantics { }
+                )
+                Text(
+                    text = label,
+                    style = MaterialTheme.typography.titleSmall,
+                    fontWeight = if (isHighlighted) FontWeight.Bold else FontWeight.Medium,
+                    color = MaterialTheme.colorScheme.onSurface,
+                    textAlign = TextAlign.Center
+                )
             }
         }
     }
