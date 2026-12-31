@@ -68,7 +68,7 @@ import com.example.domain.TestProtectionUiState
 import com.example.i18n.LocaleHelper
 import com.example.model.DialerCandidate
 import com.example.ui.components.AnimatedEmojiBadge
-import com.example.ui.components.AnimatedLogoBadge
+import com.example.ui.components.AppHeaderTitle
 import com.example.ui.components.DialerRow
 import com.example.ui.components.HowItWorksStrip
 import com.example.ui.components.UiSkinLogic
@@ -205,7 +205,7 @@ fun SetupScreen(
         contentWindowInsets = WindowInsets.safeDrawing,
         topBar = {
             TopAppBar(
-                title = { Text("⏰ " + stringResource(R.string.setup_title)) },
+                title = { AppHeaderTitle(stringResource(R.string.setup_title)) },
                 colors = TopAppBarDefaults.topAppBarColors(
                     containerColor = BrandTealDark,
                     titleContentColor = androidx.compose.ui.graphics.Color.White,
@@ -278,7 +278,7 @@ fun SetupScreen(
                             horizontalAlignment = Alignment.CenterHorizontally,
                             modifier = Modifier.padding(20.dp)
                         ) {
-                            AnimatedLogoBadge(badgeSize = 88)
+                            AnimatedEmojiBadge(emoji = "🛡️", badgeSize = 88)
                             Text(
                                 text = stringResource(R.string.setup_welcome_title),
                                 style = MaterialTheme.typography.headlineMedium,

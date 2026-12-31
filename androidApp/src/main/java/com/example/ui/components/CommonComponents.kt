@@ -35,6 +35,7 @@ import androidx.compose.material.icons.filled.PauseCircle
 import androidx.compose.material.icons.filled.PhoneCallback
 import androidx.compose.material.icons.filled.PhoneInTalk
 import androidx.compose.material.icons.filled.Refresh
+import androidx.compose.material.icons.filled.Security
 import androidx.compose.material.icons.filled.SettingsSuggest
 import androidx.compose.material.icons.filled.Warning
 import androidx.compose.material.icons.outlined.Phone
@@ -60,7 +61,6 @@ import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.asImageBitmap
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.platform.testTag
-import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
@@ -224,9 +224,7 @@ fun StatusHeroCard(
                         horizontalArrangement = Arrangement.spacedBy(12.dp),
                         modifier = Modifier.weight(1f)
                     ) {
-                        if (protectionState == ProtectionState.Ready) {
-                            AnimatedLogoBadge(badgeSize = 64)
-                        } else AnimatedEmojiBadge(
+                        AnimatedEmojiBadge(
                             emoji = UiSkinLogic.emojiForState(protectionState),
                             badgeSize = 64,
                             background = when (protectionState) {
@@ -347,10 +345,10 @@ fun ProgressCard(
                 verticalAlignment = Alignment.CenterVertically,
                 horizontalArrangement = Arrangement.spacedBy(8.dp)
             ) {
-                Image(
-                    painter = painterResource(R.mipmap.ic_launcher),
+                Icon(
+                    imageVector = Icons.Filled.Security,
                     contentDescription = null,
-                    modifier = Modifier.size(28.dp).clip(CircleShape)
+                    tint = MaterialTheme.colorScheme.secondary
                 )
                 Text(
                     text = stringResource(R.string.progress_card_title),

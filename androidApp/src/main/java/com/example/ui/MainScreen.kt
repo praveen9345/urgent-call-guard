@@ -47,6 +47,7 @@ import com.example.model.DialerCandidate
 import com.example.model.ProtectionState
 import com.example.model.WarningType
 import com.example.ui.components.CooldownCard
+import com.example.ui.components.AppHeaderTitle
 import com.example.ui.components.HowItWorksStrip
 import com.example.ui.components.DialerPickerDialog
 import com.example.ui.components.EmergencyModeCard
@@ -92,10 +93,7 @@ fun MainScreen(
         topBar = {
             TopAppBar(
                 title = {
-                    Text(
-                        text = "⏰ " + stringResource(R.string.app_name),
-                        style = MaterialTheme.typography.titleLarge
-                    )
+                    AppHeaderTitle(stringResource(R.string.app_name))
                 },
                 colors = TopAppBarDefaults.topAppBarColors(
                     containerColor = BrandTealDark,

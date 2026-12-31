@@ -75,7 +75,7 @@ object UiSkinLogic {
     fun emojiForSetting(key: String): String = when (key) {
         "missed_calls" -> "📞"; "window" -> "⏱️"; "apps" -> "📱"
         "language" -> "🌍"; "text_size" -> "🔠"; "loud" -> "🔊"
-        "gentle" -> "🌙"; "health" -> "❤️"; "alerts" -> "🔔"
+        "gentle" -> "🌙"; "health" -> "🛡️"; "alerts" -> "🔔"
         "autostart" -> "🔄"; "family" -> "👨‍👩‍👧"; "duration" -> "⏰"
         "cooldown" -> "☕"; "restore" -> "🔇"; "test" -> "🔊"
         "battery" -> "🔋"; "retention" -> "🗂️"; "setup" -> "👋"
@@ -85,7 +85,7 @@ object UiSkinLogic {
 
     /** One friendly emoji per protection state; word label always shown too. */
     fun emojiForState(state: ProtectionState): String = when (state) {
-        ProtectionState.Ready -> "✅" // hero shows real logo, never shield
+        ProtectionState.Ready -> "🛡️"
         ProtectionState.ProtectionOff -> "😴"
         ProtectionState.SetupRequired -> "👋"
         ProtectionState.CallProgress -> "📞"
@@ -222,43 +222,27 @@ fun AnimatedEmojiBadge(
 
 
 /**
- * Real UrgentCall logo (launcher icon, no new asset/size) with the same
- * finite 3-beat pulse. Replaces every shield emoji/image (user
- * 2026-12-31). Decorative: word label always shown beside it.
+ * Header title: real UrgentCall logo (launcher icon, no new asset)
+ * instead of the ⏰ alarm emoji (user 2026-12-31). Shield stays
+ * everywhere else. Logo decorative; title word carries meaning.
  */
 @Composable
-fun AnimatedLogoBadge(
-    modifier: Modifier = Modifier,
-    badgeSize: Int = 88,
-    background: Color = Color.White
-) {
-    val animationsEnabled = rememberAnimationsEnabled()
-    val scale = remember { Animatable(1f) }
-    LaunchedEffect(animationsEnabled) {
-        if (!animationsEnabled) return@LaunchedEffect
-        repeat(3) {
-            scale.animateTo(1.1f, spring(dampingRatio = 0.55f, stiffness = Spring.StiffnessMediumLow))
-            scale.animateTo(1f, spring(dampingRatio = 0.55f, stiffness = Spring.StiffnessMediumLow))
-        }
-    }
-    Box(
-        modifier = modifier
-            .size(badgeSize.dp)
-            .clip(CircleShape)
-            .background(background)
-            .border(2.dp, MaterialTheme.colorScheme.primary, CircleShape)
-            .clearAndSetSemantics { }
-            .testTag("app_logo_badge"),
-        contentAlignment = Alignment.Center
+fun AppHeaderTitle(title: String) {
+    Row(
+        verticalAlignment = Alignment.CenterVertically,
+        horizontalArrangement = Arrangement.spacedBy(10.dp)
     ) {
         Image(
             painter = painterResource(R.mipmap.ic_launcher),
             contentDescription = null,
             modifier = Modifier
-                .size((badgeSize * 0.92f).dp)
+                .size(38.dp)
                 .clip(CircleShape)
-                .scale(scale.value)
+                .border(1.5.dp, Color.White, CircleShape)
+                .clearAndSetSemantics { }
+                .testTag("header_app_logo")
         )
+        Text(text = title, style = MaterialTheme.typography.titleLarge)
     }
 }
 

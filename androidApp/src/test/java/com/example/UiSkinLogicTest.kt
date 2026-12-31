@@ -32,7 +32,7 @@ class UiSkinLogicTest {
         ProtectionState.entries.forEach { state ->
             assertTrue("emoji for $state", UiSkinLogic.emojiForState(state).isNotBlank())
         }
-        assertEquals("✅", UiSkinLogic.emojiForState(ProtectionState.Ready)) // logo, no shield
+        assertEquals("🛡️", UiSkinLogic.emojiForState(ProtectionState.Ready)) // shield stays
         assertEquals("🔔", UiSkinLogic.emojiForState(ProtectionState.EmergencyRinging))
         assertEquals("😴", UiSkinLogic.emojiForState(ProtectionState.ProtectionOff))
     }
@@ -208,11 +208,11 @@ class UiSkinLogicTest {
         }
         assertEquals("📞", UiSkinLogic.emojiForSetting("missed_calls"))
         assertEquals("🔒", UiSkinLogic.emojiForSetting("privacy"))
-        // v4 concrete only: no abstract/shield emoji anywhere in Settings.
-        listOf("health", "rule", "more", "autostart").forEach { key ->
-            assertFalse(key, UiSkinLogic.emojiForSetting(key) in listOf("🛡️", "🎯", "🧰", "🚀"))
+        // v4 concrete only; shield stays for health (user 2026-12-31).
+        listOf("rule", "more", "autostart").forEach { key ->
+            assertFalse(key, UiSkinLogic.emojiForSetting(key) in listOf("🎯", "🧰", "🚀"))
         }
-        assertEquals("❤️", UiSkinLogic.emojiForSetting("health"))
+        assertEquals("🛡️", UiSkinLogic.emojiForSetting("health"))
         assertEquals("⚙️", UiSkinLogic.emojiForSetting("more"))
     }
 }
